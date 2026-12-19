@@ -92,6 +92,14 @@ input.bib-num::placeholder{color:var(--rule)}
 
 /* หน้าเข้าระบบ : เห็นครบในจอเดียวบนโทรศัพท์ */
 .head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1rem;align-items:center}
+#v-login .head{position:relative}
+.picks{position:absolute;left:0;right:0;top:calc(100% + 4px);z-index:5;background:#fff;border:2px solid var(--ink);border-radius:6px;max-height:min(330px,50vh);overflow:auto;box-shadow:0 10px 24px rgba(11,27,92,.3)}
+.picks p{padding:.55rem .8rem;font-size:.95rem;font-weight:600;background:var(--mist)}
+.picks button{display:grid;grid-template-columns:auto minmax(0,1fr);gap:.8rem;align-items:center;width:100%;min-height:50px;padding:.35rem .8rem;border:0;border-top:1px solid var(--rule);background:#fff;text-align:left}
+.picks button:hover,.picks button:focus-visible{background:#FFF3BF}
+.picks b{font-family:var(--num);font-weight:800;font-size:1.7rem;line-height:1}
+.picks span{overflow-wrap:anywhere}
+.picks .none{display:block;text-align:center;color:var(--track);font-weight:600}
 .head .logo{width:92px;margin:0}
 .head label{margin:0}
 .head input.bib-num{font-size:clamp(4rem,19vw,6rem);height:calc(1.05*clamp(4rem,19vw,6rem))}
@@ -209,8 +217,9 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
     <form id="f-login" novalidate>
       <div class="head"><img class="logo" src="logo.webp" alt="DATA WERUN KAN"><div>
       <label class="center" for="l-bib">เลข BIB</label>
-      <input class="bib-num" id="l-bib" name="bib" maxlength="30" placeholder="0000" autocomplete="off" autocapitalize="characters" spellcheck="false">
-      </div></div>
+      <input class="bib-num" id="l-bib" name="bib" maxlength="30" placeholder="0000" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-controls="picks">
+      </div>
+      <div class="picks" id="picks" hidden></div></div>
       <button type="button" class="btn line scan" data-scan="l-bib">สแกน BIB</button>
       <div class="tear"></div>
       <p class="hint tip">กรอกอย่างน้อย 1 ช่อง ไม่แน่ใจให้เว้นว่าง</p>
@@ -400,7 +409,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
 // ===== ตั้งค่า =====
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 const CLUB_NAME = 'DATA WERUN KAN';
-const APP_VERSION = '1.6';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '1.8';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -492,9 +501,52 @@ function signOut(msg) {
   show('login'); setErr($('f-login'), msg);
 }
 
+/* ---------- ค้นเลข BIB บางส่วน แล้วให้เลือกจากรายชื่อ ---------- */
+let look = { q: '', exact: true, matches: [], wait: null }, lookTimer = 0;
+const typedBib = () => $('l-bib').value.replace(/\s/g, '').toUpperCase();
+function closePicks() { $('picks').hidden = true; }
+function findBib(openList) {
+  const q = typedBib();
+  clearTimeout(lookTimer);
+  if (q.replace(/[^A-Z0-9]/g, '').length < 2) { closePicks(); look = { q, exact: true, matches: [], wait: null }; return Promise.resolve(); }
+  if (look.q !== q || look.failed) {
+    const mine = look = { q, exact: true, matches: [], wait: null };
+    mine.wait = api('lookup', { bib: q }).then(o => Object.assign(mine, o), () => { mine.failed = true; });   // ค้นไม่ได้ : เข้าระบบแบบเดิมต่อได้
+  }
+  const cur = look;
+  return Promise.resolve(cur.wait).then(() => { if (openList && cur === look && cur.q === typedBib() && !$('v-login').hidden) showPicks(); });
+}
+function showPicks() {
+  if (look.exact || !look.matches.length) return closePicks();
+  const none = el('button', 'none', 'ไม่มีชื่อฉันในนี้');
+  none.type = 'button'; none.onclick = closePicks;
+  $('picks').replaceChildren(el('p', '', 'แตะเลือกเลข BIB ของท่าน' + (look.more ? ' (ยังมีอีก พิมพ์เลขเพิ่มเพื่อให้ตรงขึ้น)' : '')),
+    ...look.matches.map(m => {
+      const b = el('button'); b.type = 'button';
+      b.append(el('b', '', m.bib), el('span', '', m.name));
+      b.onclick = () => {
+        $('l-bib').value = m.bib; fitBib($('l-bib')); closePicks(); setErr($('f-login'), '');
+        look = { q: m.bib, exact: true, matches: [], wait: null };
+        $('l-email').focus();
+      };
+      return b;
+    }), none);
+  $('picks').hidden = false;
+}
+$('l-bib').addEventListener('input', () => { closePicks(); clearTimeout(lookTimer); lookTimer = setTimeout(() => findBib(true), 700); });
+$('l-bib').addEventListener('change', () => { if (look.q !== typedBib()) findBib(true); });   // ออกจากช่องก่อนครบเวลาค้น
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#v-login .head')) closePicks(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePicks(); });
+
 onSubmit('f-login', 'กำลังตรวจข้อมูล', async d => {
   if (!d.bib.trim()) throw new Error('ใส่เลข BIB');
   if (!d.email.trim() && !d.phone.trim() && !d.password) throw new Error('ใส่อีเมล เบอร์โทร หรือรหัสผ่าน อย่างน้อยหนึ่งอย่าง');
+  await findBib(false);
+  if (!look.exact && !look.matches.length) { look.q = ''; await findBib(false); }   // อาจเพิ่งเติมข้อมูล ค้นใหม่ก่อนสรุปว่าไม่พบ
+  if (!look.failed && !look.exact) {
+    if (look.matches.length) { showPicks(); throw new Error('เลือกเลข BIB ของท่านจากรายชื่อก่อน แล้วกดเข้าระบบอีกครั้ง'); }
+    throw new Error('ไม่พบเลข BIB นี้ ตรวจเลขอีกครั้ง หรือกดเติมข้อมูลสำรองของท่าน');
+  }
   enter(await api('login', d));
 });
 onSubmit('f-register', 'กำลังบันทึก', async (d, f) => {
@@ -680,6 +732,7 @@ document.querySelectorAll('[data-scan]').forEach(b => b.onclick = async () => {
       const bib = bibFrom(text);
       if (!bib) { setErr(dlg, 'รหัสนี้ไม่ใช่เลข BIB ลองสแกนใหม่'); return; }
       $(scanTarget).value = bib; fitBib($(scanTarget)); dlg.close();
+      if (scanTarget === 'l-bib') findBib(true);
       $(scanTarget === 'l-bib' ? 'l-email' : 'r-first').focus();
     });
     if (!dlg.open) stopScan(mine);
@@ -873,6 +926,7 @@ document.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => {
     setTimeout(() => { if (wantInstall) { wantInstall = false; offerInstall(false); } }, isIOS ? 300 : 5000);
   }
   checkUpdate();
+  if (bib && !store.get()) findBib(true);
   session = store.get();
   // สแกน BIB ของคนอื่นในเครื่องเดิม ให้เข้าระบบ/ตรวจสอบข้อมูลใหม่
   if (session && bib && session.bib !== bib) { api('logout').catch(() => {}); session = null; store.set(null); }
