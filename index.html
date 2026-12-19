@@ -410,7 +410,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
 // ===== ตั้งค่า =====
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 const CLUB_NAME = 'DATA WERUN KAN';
-const APP_VERSION = '2.4';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '2.5';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -637,7 +637,7 @@ const day = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('th-TH', { day
 const pace = r => { const p = Math.round(r.sec / r.km); return Math.floor(p / 60) + ':' + two(p % 60) + ' นาที/กม.'; };
 const DISTANCES = [['5 กม.', 4.95, 5.05], ['10 กม.', 9.9, 10.1], ['ฮาล์ฟมาราธอน', 21, 21.2], ['มาราธอน', 42, 42.3]];
 
-const passText = m => m.hashed ? 'เข้าระบบด้วยรหัสเดิมหนึ่งครั้งเพื่อให้แสดง' : m.password || 'ยังไม่มีข้อมูล';
+const passText = m => m.hashed ? 'รหัสเก่าแสดงไม่ได้' : m.password || 'ยังไม่มีข้อมูล';
 function renderHistory() {
   const cols = ['date', 'time', 'bib', 'first', 'last', 'idcard', 'email', 'phone', 'password'];
   $('rows').replaceChildren(...(full ? records.map((m, i) => {
@@ -670,6 +670,12 @@ function render() {
   const locked = 'ยืนยันเพิ่มเพื่อดู';
   $('d-id').textContent = full ? member.idcard || 'ยังไม่มีข้อมูล' : locked;
   $('d-pass').textContent = full ? passText(member) : locked;
+  if (full && (member.hashed || !member.password)) {
+    // รหัสที่แสดงไม่ได้หรือยังไม่มี : ให้เจ้าของใส่ได้จากตรงนี้
+    const b = el('button', 'text-btn', 'ใส่รหัสผ่าน'); b.type = 'button'; b.style.marginLeft = '.6rem';
+    b.onclick = () => needFull(() => { openEdit(); $('e-pass').focus(); });
+    $('d-pass').append(b);
+  }
   $('unlock').hidden = full; $('hist').hidden = !full;
   renderHistory();
   $('d-total').textContent = num(runs.reduce((a, r) => a + r.km, 0)) + ' กม. จาก ' + runs.length + ' รายการ';
@@ -724,7 +730,7 @@ function openEdit() {
   $('e-bib').textContent = member.bib;
   ['first', 'last', 'email', 'phone', 'password'].forEach(k => f.elements[k].value = member[k] || '');
   f.elements.last4.value = (member.idcard || '').slice(-4);
-  f.elements.password.placeholder = member.hashed ? 'เว้นว่างไว้ ถ้าใช้รหัสเดิม' : '';
+  f.elements.password.placeholder = member.hashed ? 'พิมพ์รหัสที่ต้องการเก็บไว้ดู' : '';
   show('edit');
 }
 $('open-verify').onclick = () => needFull(() => {});
