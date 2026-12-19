@@ -3,12 +3,12 @@
 //  - เปิดจากเบราว์เซอร์    : โหลดรุ่นใหม่จากเน็ตก่อนเสมอ ใช้สำเนาเฉพาะตอนไม่มีเน็ต
 // ไม่เก็บข้อมูลสมาชิกไว้ในเครื่อง
 const CACHE = 'runner-v1';
-const FILES = ['./', 'manifest.json', 'logo.webp', 'icon-192.png', 'icon-512.png'];
+const FILES = ['./', 'manifest.json', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {
   // ไฟล์ที่มีอยู่แล้วไม่โหลดทับ เพื่อไม่ให้อัปเดตก่อนเจ้าของเครื่องตอบตกลง
   e.waitUntil(caches.open(CACHE).then(c => Promise.all(FILES.map(f =>
-    c.match(f).then(hit => hit || c.add(new Request(f, { cache: 'reload' })))))).then(() => self.skipWaiting()));
+    c.match(f).then(hit => hit || c.add(new Request(f, { cache: 'reload' })).catch(() => {}))))).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', e => {
   e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k.startsWith('runner-') && k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim()));
