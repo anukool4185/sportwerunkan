@@ -1,6 +1,6 @@
 // ทำให้เว็บติดตั้งเป็นแอปได้
-//  - เปิดจากแอป (?app=1) : ใช้รุ่นที่อยู่ในเครื่อง หน้าเว็บจะถามก่อนอัปเดต
-//  - เปิดจากเบราว์เซอร์    : โหลดรุ่นใหม่จากเน็ตก่อนเสมอ ใช้สำเนาเฉพาะตอนไม่มีเน็ต
+//  - เครื่องที่ติดตั้งแอปแล้ว : ใช้รุ่นที่อยู่ในเครื่อง แล้วหน้าเว็บจะถามก่อนอัปเดต
+//  - เครื่องที่ยังไม่ติดตั้ง      : โหลดรุ่นใหม่จากเน็ตก่อนเสมอ ใช้สำเนาเฉพาะตอนไม่มีเน็ต
 // ไม่เก็บข้อมูลสมาชิกไว้ในเครื่อง
 const CACHE = 'runner-v1';
 const FILES = ['./', 'manifest.json', 'logo.webp', 'icon-192.png', 'icon-512.png'];
@@ -24,7 +24,11 @@ self.addEventListener('fetch', e => {
     return res;
   });
   const saved = () => caches.open(CACHE).then(c => c.match(key));
-  e.respondWith(isHome && url.searchParams.has('app')
-    ? saved().then(hit => hit || fromNet())
-    : fromNet().catch(() => saved().then(hit => hit || Response.error())));
+  // หน้าเว็บวางเครื่องหมาย app-installed ไว้เมื่อเคยเปิดแบบแอป (รวมแอปที่ติดตั้งไว้ก่อนมีระบบถาม)
+  const isApp = () => url.searchParams.has('app') ? Promise.resolve(true)
+    : caches.open(CACHE).then(c => c.match('app-installed')).then(Boolean);
+  const netFirst = () => fromNet().catch(() => saved().then(hit => hit || Response.error()));
+  e.respondWith(isHome
+    ? isApp().then(app => app ? saved().then(hit => hit || fromNet()) : netFirst())
+    : netFirst());
 });
