@@ -21,7 +21,7 @@
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0;min-height:100vh;background:var(--track);color:var(--ink);font:500 1rem/1.6 var(--body);display:flex;flex-direction:column;position:relative;overflow-x:hidden}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--track);color:var(--ink);font:500 1rem/1.6 var(--body);display:flex;flex-direction:column;position:relative;overflow-x:hidden}
 .lanes{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
 body{z-index:0}
 h1,h2,p,dl,dd,ul{margin:0}
@@ -45,7 +45,10 @@ footer{color:#fff;font-size:.875rem;padding:1rem;text-align:center}
 .btn.line:hover{background:rgba(27,63,214,.08)}
 header .tools{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
 dialog ol{margin:.8rem 0 0;padding-left:1.4rem}
-dialog li{margin-bottom:.35rem}
+dialog li{margin-bottom:.6rem}
+#dlg-install ol{font-size:1.12rem;line-height:1.5}
+#dlg-install .logo,#dlg-installed .logo{width:110px}
+.share{width:1.7em;height:1.7em;vertical-align:-.45em;color:#0A6CFF}
 header .btn{min-height:44px;padding:.35rem 1rem}
 header .btn.line:hover{background:var(--track-deep)}
 .text-btn{background:none;border:0;padding:.6rem .2rem;min-height:44px;color:var(--track);font-weight:600;text-decoration:underline;text-underline-offset:3px}
@@ -85,6 +88,27 @@ input.bib-num::placeholder{color:var(--rule)}
 .enter .btn{padding-left:.7rem;padding-right:.7rem;line-height:1.35}
 .enter #install{flex:none}
 .swap{text-align:center;margin-top:.6rem}
+
+/* หน้าเข้าระบบ : เห็นครบในจอเดียวบนโทรศัพท์ */
+.head{display:grid;grid-template-columns:auto minmax(0,1fr);gap:1rem;align-items:center}
+.head .logo{width:92px;margin:0}
+.head label{margin:0}
+.head input.bib-num{font-size:clamp(4rem,19vw,6rem);height:calc(1.05*clamp(4rem,19vw,6rem))}
+#top[hidden]+main{padding-top:.6rem}
+#v-login form,#v-register form{padding-top:.6rem}
+#v-login .bib-top,#v-register .bib-top{padding-top:.3rem;padding-bottom:.3rem}
+#v-login .scan,#v-register .scan{margin-top:.6rem;min-height:44px;padding:.3rem}
+#v-login form{padding-bottom:.9rem}
+#v-login .tear{margin-top:.8rem;margin-bottom:.6rem}
+#v-login .tip{margin-bottom:.4rem}
+#v-login .field{display:grid;grid-template-columns:4.6rem minmax(0,1fr);align-items:center;gap:.5rem;margin-bottom:.5rem}
+#v-login .field label{margin:0}
+#v-login .field input{min-height:46px}
+#v-login .enter{margin-top:.8rem}
+#v-login .err{margin:.6rem 0 0;padding:.5rem .75rem;line-height:1.4}
+#v-login .swap{margin-top:.15rem}
+#top[hidden]~footer{padding:.4rem 1rem .6rem}
+#top[hidden]+main{padding-bottom:.4rem}
 
 /* หน้าข้อมูลสมาชิก */
 .dash{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:1.5rem;align-items:start}
@@ -152,7 +176,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
   </g>
 </svg>
 
-<header>
+<header id="top">
   <div class="brand" id="brand"><span class="mark" aria-hidden="true"></span><div class="club" id="club"></div></div>
   <div class="tools"><button class="btn line" id="logout" hidden>ออกจากระบบ</button></div>
 </header>
@@ -163,18 +187,19 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
     <span class="pins"></span>
     <h1 class="bib-top" style="font-size:1.1rem">ดูข้อมูลนักวิ่งของฉัน</h1>
     <form id="f-login" novalidate>
-      <img class="logo" src="logo.webp" alt="DATA WERUN KAN" width="546" height="687">
+      <div class="head"><img class="logo" src="logo.webp" alt="DATA WERUN KAN" width="546" height="687"><div>
       <label class="center" for="l-bib">เลข BIB</label>
       <input class="bib-num" id="l-bib" name="bib" maxlength="30" placeholder="0000" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </div></div>
       <button type="button" class="btn line scan" data-scan="l-bib">สแกน BIB</button>
       <div class="tear"></div>
-      <p class="hint" style="margin-bottom:.9rem">กรอกอย่างน้อยหนึ่งช่อง หรือทุกช่องที่จำได้ ใช้ข้อมูลเก่าที่เคยบันทึกไว้ก็ได้ ช่องที่ไม่แน่ใจให้เว้นว่างไว้</p>
+      <p class="hint tip">กรอกอย่างน้อย 1 ช่อง ไม่แน่ใจให้เว้นว่าง</p>
       <div class="field"><label for="l-email">อีเมล</label><input class="f" id="l-email" name="email" type="email" autocomplete="email"></div>
       <div class="field"><label for="l-phone">เบอร์โทร</label><input class="f" id="l-phone" name="phone" type="tel" autocomplete="tel"></div>
       <div class="field"><label for="l-pass">รหัสผ่าน</label><div class="pw"><input class="f hide" id="l-pass" name="password" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore><button type="button" data-eye="l-pass">แสดง</button></div></div>
       <p class="err" role="alert" hidden></p>
       <div class="enter"><button class="btn wide">เข้าระบบ/ตรวจสอบข้อมูล</button><button type="button" class="btn line" id="install" hidden>ติดตั้งแอป</button></div>
-      <p class="swap">ยังไม่มีข้อมูลในระบบ <button type="button" class="text-btn" data-go="register">เติมข้อมูลสำรองของท่าน</button></p>
+      <p class="swap">ยังไม่มีข้อมูล <button type="button" class="text-btn" data-go="register">เติมข้อมูลสำรองของท่าน</button></p>
     </form>
   </section>
 
@@ -183,9 +208,10 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
     <span class="pins"></span>
     <h1 class="bib-top" style="font-size:1.1rem">เติมข้อมูลสำรองของท่าน</h1>
     <form id="f-register" novalidate>
-      <img class="logo" src="logo.webp" alt="DATA WERUN KAN" width="546" height="687">
+      <div class="head"><img class="logo" src="logo.webp" alt="DATA WERUN KAN" width="546" height="687"><div>
       <label class="center" for="r-bib">เลข BIB</label>
       <input class="bib-num" id="r-bib" name="bib" maxlength="30" placeholder="0000" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      </div></div>
       <button type="button" class="btn line scan" data-scan="r-bib">สแกน BIB</button>
       <div class="tear"></div>
       <div class="two">
@@ -316,6 +342,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
   <div class="acts"><button class="btn line" data-close>ไม่ ดูข้อมูลอย่างเดียว</button><button class="btn" id="ask-yes">อัปเดตข้อมูล</button></div>
 </dialog>
 
+<template id="share-ico"><svg class="share" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 6.5 12 2.5l4 4M8 10H5.5v11h13V10H16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></template>
 <dialog id="dlg-install" aria-labelledby="in-h">
   <img class="logo" src="logo.webp" alt="DATA WERUN KAN" width="546" height="687">
   <h2 id="in-h"></h2>
@@ -376,7 +403,7 @@ async function api(action, data = {}) {
 function show(view) {
   ['login', 'register', 'loading', 'dash', 'edit'].forEach(v => $('v-' + v).hidden = v !== view);
   $('logout').hidden = view !== 'dash' && view !== 'edit';
-  $('brand').style.visibility = view === 'login' || view === 'register' ? 'hidden' : '';   // สองหน้านี้มีโลโก้เต็มแล้ว
+  $('top').hidden = view === 'login' || view === 'register';   // สองหน้านี้มีโลโก้เต็มแล้ว
   fitAll();
   window.scrollTo(0, 0);
 }
@@ -629,17 +656,22 @@ $('scan').addEventListener('close', () => stopScan(scanner));
 const ua = navigator.userAgent;
 const isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
 const isAndroid = /Android/.test(ua);
-const inChatApp = /Line\/|FBAN|FBAV|Instagram/i.test(ua);
+const isLine = / Line\//i.test(ua);
+const inChatApp = isLine || /FBAN|FBAV|Instagram|Messenger|BytedanceWebview|musical_ly/i.test(ua);
+const needsChrome = isAndroid && (!/Chrome\//.test(ua) || /; wv\)/.test(ua));
 const inApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
-let installEvent = null;
+let installEvent = null, wantInstall = false;
 
 function showInstallButton() { $('install').hidden = inApp(); }
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; showInstallButton(); });
+addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); installEvent = e; showInstallButton();
+  if (wantInstall) { wantInstall = false; offerInstall(false); }
+});
 addEventListener('appinstalled', () => {
   installEvent = null; showInstallButton(); $('install').hidden = true;
   if ($('dlg-install').open) $('dlg-install').close();
   $('id-text').textContent = (isAndroid ? 'ไอคอน “WERUN KAN” อยู่บนหน้าจอโทรศัพท์ของท่านแล้ว' : 'ไอคอน “WERUN KAN” อยู่ในเครื่องของท่านแล้ว') +
-    ' เปิดแอปแล้วลองเข้าระบบด้วยเลข BIB เพื่อทดสอบการใช้งาน ถ้าแอปไม่เปิดเอง ให้แตะที่ไอคอน';
+    ' แตะปุ่มด้านล่างเพื่อไปที่แอป ถ้าแอปไม่เปิดเอง ให้แตะที่ไอคอน ไม่ต้องใช้หน้าเว็บนี้อีก ปิดได้เลย';
   $('dlg-installed').showModal();
 });
 
@@ -652,26 +684,46 @@ async function autoInstall() {
   try { await e.prompt(); } catch { installEvent = e; offerInstall(true); }
 }
 
+// ลิงก์ที่พาออกจาก LINE / Facebook ไปเปิดใน Chrome หรือ Safari แล้วเปิดหน้าต่างติดตั้งต่อทันที
+function outsideUrl() {
+  const u = new URL('./', location.href), bib = bibFrom($('l-bib').value) || (session && session.bib) || '';
+  u.searchParams.set('install', '1');
+  if (bib) u.searchParams.set('bib', bib);
+  if (isLine) { u.searchParams.set('openExternalBrowser', '1'); return u.href; }
+  if (isAndroid) return 'intent://' + u.host + u.pathname + u.search + '#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=' + encodeURIComponent(u.href) + ';end';
+  return 'x-safari-' + u.href;
+}
+
+let installGo = null;
 function offerInstall(saved) {
-  if (inApp()) return;
-  let steps = [];
-  if (!installEvent) {
-    if (inChatApp) steps = ['กดเมนูของหน้าต่างนี้ (จุดสามจุด หรือปุ่มแชร์)', 'เลือก “เปิดในเบราว์เซอร์”', 'กด “ติดตั้งแอป” ข้างปุ่มเข้าระบบ'];
-    else if (isIOS) steps = ['กดปุ่มแชร์ของเบราว์เซอร์ (สี่เหลี่ยมมีลูกศรชี้ขึ้น)', 'เลือก “เพิ่มไปยังหน้าจอโฮม”', 'กด “เพิ่ม” แล้วเปิดแอปจากหน้าจอโฮม'];
-    else steps = ['เปิดเมนูของเบราว์เซอร์', 'เลือก “ติดตั้งแอป” หรือ “เพิ่มลงในหน้าจอหลัก”', 'เปิดแอปจากไอคอนที่เพิ่มไว้'];
+  if (inApp() || $('dlg-install').open) return;
+  let text = 'แตะปุ่มสีเหลือง แล้วแตะ “ติดตั้ง” อีกครั้ง', go = 'ติดตั้งแอป', steps = [];
+  if (installEvent) {
+    installGo = async () => { const e = installEvent; installEvent = null; if (e) { try { await e.prompt(); } catch {} } };
+  } else if (inChatApp || needsChrome) {
+    const name = isIOS ? 'Safari' : 'Chrome';
+    text = 'ต้องติดตั้งผ่าน ' + name + ' แตะปุ่มสีเหลือง ระบบจะเปิดให้เอง'; go = 'เปิดใน ' + name;
+    if (isIOS) steps = ['ถ้าไม่เปิดเอง แตะเมนูของหน้าต่างนี้ แล้วเลือก “เปิดในเบราว์เซอร์”'];
+    installGo = () => { location.href = outsideUrl(); };
+  } else {
+    go = ''; text = 'ทำตามนี้ทีละข้อ';
+    steps = isIOS
+      ? ['แตะปุ่มแชร์ @ (ถ้าไม่เห็น แตะจุดสามจุดก่อน)', 'เลื่อนลง แล้วแตะ “เพิ่มไปยังหน้าจอโฮม”', 'แตะ “เพิ่ม” มุมขวาบน', 'กลับไปหน้าจอโฮม แตะไอคอน WERUN KAN']
+      : ['ถ้ามีไอคอน WERUN KAN ในเครื่องแล้ว เปิดจากไอคอนได้เลย', 'ถ้ายังไม่มี เปิดเมนูของเบราว์เซอร์ (จุดสามจุด)', 'เลือก “ติดตั้งแอป” หรือ “เพิ่มลงในหน้าจอหลัก”'];
   }
-  $('in-h').textContent = saved ? 'บันทึกข้อมูลแล้ว ติดตั้งแอปไว้ในเครื่อง' : 'ติดตั้งแอปไว้ในเครื่อง';
-  $('in-text').textContent = 'ครั้งต่อไปแตะไอคอนเพื่อเปิดดูข้อมูลได้เลย ไม่ต้องหาลิงก์' + (steps.length ? ' ทำตามขั้นตอนนี้' : '');
-  $('in-steps').replaceChildren(...steps.map(s => el('li', '', s))); $('in-steps').hidden = !steps.length;
-  $('in-go').hidden = !!steps.length; $('in-later').textContent = steps.length ? 'ทราบแล้ว' : 'ไว้ทีหลัง';
+  $('in-h').textContent = saved ? 'บันทึกข้อมูลแล้ว ติดตั้งแอปไว้ในเครื่อง' : 'ติดตั้งแอป DATA WERUN KAN';
+  $('in-text').textContent = text;
+  $('in-steps').replaceChildren(...steps.map(s => {
+    const li = el('li'), p = s.split('@');
+    li.append(p[0]); if (p.length > 1) li.append($('share-ico').content.cloneNode(true), p[1]);
+    return li;
+  }));
+  $('in-steps').hidden = !steps.length;
+  $('in-go').hidden = !go; $('in-go').textContent = go; $('in-later').textContent = go ? 'ไว้ทีหลัง' : 'ทราบแล้ว';
   $('dlg-install').showModal();
 }
 $('install').onclick = () => offerInstall(false);
-$('in-go').onclick = async () => {
-  const e = installEvent; installEvent = null; showInstallButton();
-  $('dlg-install').close();
-  if (e) { try { await e.prompt(); } catch {} }
-};
+$('in-go').onclick = () => { $('dlg-install').close(); installGo(); };
 $('id-go').onclick = () => {
   $('dlg-installed').close();
   if (!isAndroid) return;   // บนคอมพิวเตอร์ เบราว์เซอร์เปิดหน้าต่างแอปให้เอง
@@ -693,6 +745,16 @@ document.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => {
   const bib = bibFrom(new URLSearchParams(location.search).get('bib') || '');
   if (bib) $('l-bib').value = bib;
   else if (inApp()) $('l-bib').value = bibFrom(lastBib.get());
+  // เปิดจาก LINE : ย้ายไป Chrome หรือ Safari ให้เองหนึ่งครั้ง
+  const q = new URLSearchParams(location.search);
+  if (isLine && !q.has('openExternalBrowser')) {
+    const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1'); location.replace(u.href); return;
+  }
+  // มาจากลิงก์ติดตั้ง (?install=1) : เปิดหน้าต่างติดตั้งทันทีที่เบราว์เซอร์พร้อม
+  if (q.has('install') && !inApp()) {
+    wantInstall = true;
+    setTimeout(() => { if (wantInstall) { wantInstall = false; offerInstall(false); } }, isIOS ? 300 : 5000);
+  }
   session = store.get();
   // สแกน BIB ของคนอื่นในเครื่องเดิม ให้เข้าระบบ/ตรวจสอบข้อมูลใหม่
   if (session && bib && session.bib !== bib) { api('logout').catch(() => {}); session = null; store.set(null); }
