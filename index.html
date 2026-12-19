@@ -81,6 +81,9 @@ input.bib-num::placeholder{color:var(--rule)}
 .check{display:flex;gap:.7rem;align-items:flex-start;font-weight:500;font-size:.95rem;margin:.2rem 0 1rem}
 .check input{width:22px;height:22px;flex:none;margin:.1rem 0 0;accent-color:var(--track)}
 .wide{width:100%}
+.enter{display:flex;gap:.6rem}
+.enter .btn{padding-left:.7rem;padding-right:.7rem;line-height:1.35}
+.enter #install{flex:none}
 .swap{text-align:center;margin-top:.6rem}
 
 /* หน้าข้อมูลสมาชิก */
@@ -151,7 +154,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
 
 <header>
   <div class="brand" id="brand"><span class="mark" aria-hidden="true"></span><div class="club" id="club"></div></div>
-  <div class="tools"><button class="btn" id="install" hidden>ติดตั้งแอป</button><button class="btn line" id="logout" hidden>ออกจากระบบ</button></div>
+  <div class="tools"><button class="btn line" id="logout" hidden>ออกจากระบบ</button></div>
 </header>
 
 <main>
@@ -170,7 +173,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
       <div class="field"><label for="l-phone">เบอร์โทร</label><input class="f" id="l-phone" name="phone" type="tel" autocomplete="tel"></div>
       <div class="field"><label for="l-pass">รหัสผ่าน</label><div class="pw"><input class="f hide" id="l-pass" name="password" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore><button type="button" data-eye="l-pass">แสดง</button></div></div>
       <p class="err" role="alert" hidden></p>
-      <button class="btn wide">เข้าระบบ/ตรวจสอบข้อมูล</button>
+      <div class="enter"><button class="btn wide">เข้าระบบ/ตรวจสอบข้อมูล</button><button type="button" class="btn line" id="install" hidden>ติดตั้งแอป</button></div>
       <p class="swap">ยังไม่มีข้อมูลในระบบ <button type="button" class="text-btn" data-go="register">เติมข้อมูลสำรองของท่าน</button></p>
     </form>
   </section>
@@ -403,7 +406,7 @@ function enter(out, isNew) {
   $('f-login').reset(); $('f-register').reset();
   apply(out); show('dash');
   // รับทราบข้อความแจ้งเตือนก่อน แล้วจึงถามเรื่องอัปเดตข้อมูล
-  $('notice').onclose = () => { $('notice').onclose = null; if (session) isNew ? offerInstall(true) : $('ask').showModal(); };
+  $('notice').onclose = () => { $('notice').onclose = null; if (session) isNew ? autoInstall() : $('ask').showModal(); };
   $('notice').showModal();
 }
 function apply(out) {
@@ -630,7 +633,7 @@ const inChatApp = /Line\/|FBAN|FBAV|Instagram/i.test(ua);
 const inApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let installEvent = null;
 
-function showInstallButton() { $('install').hidden = inApp() || !(installEvent || isIOS || inChatApp); }
+function showInstallButton() { $('install').hidden = inApp(); }
 addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; showInstallButton(); });
 addEventListener('appinstalled', () => {
   installEvent = null; showInstallButton(); $('install').hidden = true;
@@ -640,11 +643,20 @@ addEventListener('appinstalled', () => {
   $('dlg-installed').showModal();
 });
 
+// หลังเติมข้อมูลสำรอง : เปิดหน้าต่างติดตั้งของเบราว์เซอร์ทันที เครื่องที่ทำไม่ได้จะแสดงขั้นตอนแทน
+async function autoInstall() {
+  const e = installEvent;
+  if (inApp()) return;
+  if (!e) return offerInstall(true);
+  installEvent = null;
+  try { await e.prompt(); } catch { installEvent = e; offerInstall(true); }
+}
+
 function offerInstall(saved) {
   if (inApp()) return;
   let steps = [];
   if (!installEvent) {
-    if (inChatApp) steps = ['กดเมนูของหน้าต่างนี้ (จุดสามจุด หรือปุ่มแชร์)', 'เลือก “เปิดในเบราว์เซอร์”', 'เข้าระบบ แล้วกด “ติดตั้งแอป” ด้านบน'];
+    if (inChatApp) steps = ['กดเมนูของหน้าต่างนี้ (จุดสามจุด หรือปุ่มแชร์)', 'เลือก “เปิดในเบราว์เซอร์”', 'กด “ติดตั้งแอป” ข้างปุ่มเข้าระบบ'];
     else if (isIOS) steps = ['กดปุ่มแชร์ของเบราว์เซอร์ (สี่เหลี่ยมมีลูกศรชี้ขึ้น)', 'เลือก “เพิ่มไปยังหน้าจอโฮม”', 'กด “เพิ่ม” แล้วเปิดแอปจากหน้าจอโฮม'];
     else steps = ['เปิดเมนูของเบราว์เซอร์', 'เลือก “ติดตั้งแอป” หรือ “เพิ่มลงในหน้าจอหลัก”', 'เปิดแอปจากไอคอนที่เพิ่มไว้'];
   }
