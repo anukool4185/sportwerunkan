@@ -410,7 +410,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
 // ===== ตั้งค่า =====
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 const CLUB_NAME = 'DATA WERUN KAN';
-const APP_VERSION = '2.2';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '2.4';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -531,10 +531,13 @@ function ask(bib, fresh) {
 async function findBib() {
   const bib = typedBib();
   clearTimeout(lookTimer);
-  if (flat(bib).length < 2) { searching(false); return closePicks(); }
+  if (!flat(bib)) { searching(false); return closePicks(); }
   if (!fromSets(bib)) {
     searching(true);
-    try { await ask(bib); } catch { /* ค้นไม่ได้ : ยังเข้าระบบด้วยเลขเต็มได้ */ }
+    // คำค้นที่สั้นกว่ากำลังรอผลอยู่ : รอผลนั้นแล้วกรองต่อ ไม่ต้องถามซ้ำ
+    const before = Object.keys(asking).find(k => k && k !== flat(bib) && flat(bib).includes(k));
+    if (before) { try { await asking[before]; } catch {} }
+    if (!fromSets(bib)) try { await ask(bib); } catch { /* ค้นไม่ได้ : ยังเข้าระบบด้วยเลขเต็มได้ */ }
     if (bib !== typedBib()) return;   // พิมพ์ต่อไปแล้ว รอบใหม่จัดการเอง
   }
   searching(false);
@@ -560,9 +563,9 @@ function showPicks(res) {
 $('l-bib').addEventListener('input', () => {
   clearTimeout(lookTimer);
   const bib = typedBib(), n = flat(bib).length;
-  if (n < 2 || fromSets(bib)) return findBib();          // มีผลอยู่แล้ว แสดงทันที
+  if (!n || fromSets(bib)) return findBib();          // มีผลอยู่แล้ว แสดงทันที
   closePicks();
-  lookTimer = setTimeout(findBib, n === 2 ? 0 : 250);    // ครบ 2 ตัวเริ่มค้นเลย ระหว่างที่ยังพิมพ์ต่อ
+  lookTimer = setTimeout(findBib, n === 1 ? 0 : 250);    // พิมพ์ตัวแรกก็เริ่มค้นเลย
 });
 document.addEventListener('pointerdown', e => { if (!e.target.closest('#v-login .head')) closePicks(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closePicks(); });
