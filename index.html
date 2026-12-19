@@ -400,7 +400,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
 // ===== ตั้งค่า =====
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 const CLUB_NAME = 'DATA WERUN KAN';
-const APP_VERSION = '1.5';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '1.6';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -433,7 +433,6 @@ function show(view) {
   ['login', 'register', 'loading', 'dash', 'edit'].forEach(v => $('v-' + v).hidden = v !== view);
   $('logout').hidden = view !== 'dash' && view !== 'edit';
   $('top').hidden = view === 'login' || view === 'register';   // สองหน้านี้มีโลโก้เต็มแล้ว
-  if (view === 'login') checkUpdate();
   fitAll();
   window.scrollTo(0, 0);
 }
@@ -487,7 +486,7 @@ function apply(out) {
 function signOut(msg) {
   session = member = afterVerify = null; runs = []; records = []; full = false; store.set(null);
   $('notice').onclose = null;
-  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  document.querySelectorAll('dialog[open]:not(#dlg-update)').forEach(d => d.close());
   ['d-bib', 'd-name', 'd-id', 'd-email', 'd-phone', 'd-pass', 'd-total', 'pb', 'runs', 'rows', 'e-bib'].forEach(i => $(i).textContent = '');
   ['f-edit', 'f-verify', 'f-run'].forEach(i => $(i).reset());
   show('login'); setErr($('f-login'), msg);
@@ -808,33 +807,47 @@ $('id-go').onclick = () => { $('dlg-installed').close(); if (isAndroid) openApp(
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 showInstallButton();
 
-/* ---------- ตรวจเวอร์ชันใหม่ (เฉพาะแอปที่ติดตั้ง ที่หน้าเข้าระบบ) ---------- */
-let lastCheck = 0, newPage = '';
+/* ---------- ตรวจเวอร์ชันใหม่ทันทีที่เปิด ทั้งแอปและหน้าเว็บ ---------- */
+let lastCheck = 0, newPage = '', newVersion = '', laterVersion = '', hiddenAt = 0;
 const versionIn = html => (html.match(/const APP_VERSION = '([^']+)'/) || [])[1];
 async function checkUpdate() {
-  if (!inApp() || !navigator.onLine || Date.now() - lastCheck < 30000) return;
+  if (Date.now() - lastCheck < 30000) return;
   lastCheck = Date.now();
   try {
     const res = await fetch('./?check=' + Date.now(), { cache: 'no-store' });
     if (!res.ok) return;
     const html = await res.text(), v = versionIn(html);
-    if (!v || v === APP_VERSION) return;
-    // ไม่ขัดจังหวะ ถ้าออกจากหน้าเข้าระบบแล้ว กำลังกรอกข้อมูล หรือมีหน้าต่างอื่นเปิดอยู่
-    const typing = ['l-email', 'l-phone', 'l-pass'].some(i => $(i).value);
-    if ($('v-login').hidden || typing || document.querySelector('dialog[open]')) { lastCheck = 0; return; }
-    newPage = html;
-    $('up-text').textContent = 'ท่านใช้เวอร์ชัน ' + APP_VERSION + ' อยู่ ต้องการอัปเดตเป็นเวอร์ชัน ' + v + ' เลยหรือไม่ ใช้เวลาไม่กี่วินาที ข้อมูลของท่านไม่หาย';
-    setErr($('dlg-update'), ''); $('dlg-update').showModal();
-  } catch { /* ไม่มีเน็ต : ใช้รุ่นเดิมต่อ */ }
+    if (v && v !== APP_VERSION) { newPage = html; newVersion = v; askUpdate(); }
+  } catch { lastCheck = 0; }   // ไม่มีเน็ต : ใช้รุ่นเดิมต่อ แล้วตรวจใหม่เมื่อเน็ตกลับมา
 }
+function askUpdate() {
+  if (!newVersion || newVersion === laterVersion) return;
+  // กำลังกรอกข้อมูลหรือมีหน้าต่างอื่นเปิดอยู่ : รอให้เสร็จก่อน แล้วถามทันที
+  const filled = id => [...$(id).querySelectorAll('input:not([type=checkbox])')].some(x => x.value);
+  const busy = document.querySelector('dialog[open]') || !$('v-edit').hidden || (!$('v-register').hidden && filled('f-register')) ||
+    ['l-email', 'l-phone', 'l-pass'].some(i => $(i).value);
+  if (busy) { setTimeout(askUpdate, 1500); return; }
+  $('up-text').textContent = 'ท่านใช้เวอร์ชัน ' + APP_VERSION + ' อยู่ ต้องการอัปเดตเป็นเวอร์ชัน ' + newVersion + ' เลยหรือไม่ ใช้เวลาไม่กี่วินาที ข้อมูลของท่านไม่หาย';
+  setErr($('dlg-update'), ''); $('dlg-update').showModal();
+}
+$('dlg-update').addEventListener('close', () => { laterVersion = newVersion; });   // กดภายหลัง : ไม่ถามซ้ำจนกว่าจะเปิดใหม่
 $('up-go').onclick = () => run($('dlg-update'), $('up-go'), 'กำลังอัปเดต', async () => {
-  if ('caches' in window) {
+  const u = new URL(location.href);
+  if ('caches' in window && navigator.serviceWorker && navigator.serviceWorker.controller) {
     const c = await caches.open('runner-v1');
     await c.put('./', new Response(newPage, { headers: { 'Content-Type': 'text/html; charset=utf-8' } }));
+    u.searchParams.set('app', '1');   // เปิดรุ่นที่เพิ่งโหลดมา ไม่ต้องรอ GitHub ล้างของเก่า
   }
-  location.reload();
+  u.searchParams.delete('install');
+  u.href === location.href ? location.reload() : location.replace(u.href);
+  await pause(8000);
 });
-document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('v-login').hidden) checkUpdate(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { hiddenAt = Date.now(); return; }
+  if (Date.now() - hiddenAt > 600000) laterVersion = '';   // กลับมาเปิดใหม่หลังทิ้งไว้ 10 นาที ถามอีกครั้ง
+  newVersion ? askUpdate() : checkUpdate();
+});
+addEventListener('online', checkUpdate);
 $('ver').textContent = 'เวอร์ชัน ' + APP_VERSION;
 
 /* ---------- ทั่วไป ---------- */
@@ -859,6 +872,7 @@ document.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => {
     wantInstall = true;
     setTimeout(() => { if (wantInstall) { wantInstall = false; offerInstall(false); } }, isIOS ? 300 : 5000);
   }
+  checkUpdate();
   session = store.get();
   // สแกน BIB ของคนอื่นในเครื่องเดิม ให้เข้าระบบ/ตรวจสอบข้อมูลใหม่
   if (session && bib && session.bib !== bib) { api('logout').catch(() => {}); session = null; store.set(null); }
