@@ -129,7 +129,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
 </header>
 
 <main>
-  <!-- เข้าสู่ระบบ -->
+  <!-- เข้าระบบ/ตรวจสอบข้อมูล -->
   <section class="bib gate" id="v-login" hidden>
     <span class="pins"></span>
     <h1 class="bib-top" style="font-size:1.1rem">ดูข้อมูลนักวิ่งของฉัน</h1>
@@ -143,15 +143,15 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
       <div class="field"><label for="l-phone">เบอร์โทร</label><input class="f" id="l-phone" name="phone" type="tel" autocomplete="tel"></div>
       <div class="field"><label for="l-pass">รหัสผ่าน</label><div class="pw"><input class="f" id="l-pass" name="password" type="password" autocomplete="current-password"><button type="button" data-eye="l-pass">แสดง</button></div></div>
       <p class="err" role="alert" hidden></p>
-      <button class="btn wide">เข้าสู่ระบบ</button>
-      <p class="swap">ยังไม่มีข้อมูลในระบบ <button type="button" class="text-btn" data-go="register">สมัครสมาชิก</button></p>
+      <button class="btn wide">เข้าระบบ/ตรวจสอบข้อมูล</button>
+      <p class="swap">ยังไม่มีข้อมูลในระบบ <button type="button" class="text-btn" data-go="register">เติมข้อมูลสำรองของท่าน</button></p>
     </form>
   </section>
 
   <!-- สมัคร -->
   <section class="bib gate" id="v-register" hidden>
     <span class="pins"></span>
-    <h1 class="bib-top" style="font-size:1.1rem">สมัครสมาชิก</h1>
+    <h1 class="bib-top" style="font-size:1.1rem">เติมข้อมูลสำรองของท่าน</h1>
     <form id="f-register" novalidate>
       <label class="center" for="r-bib">เลข BIB</label>
       <input class="bib-num" id="r-bib" name="bib" maxlength="12" placeholder="0000" autocomplete="off" autocapitalize="characters" spellcheck="false">
@@ -163,12 +163,12 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
       </div>
       <div class="field"><label for="r-email">อีเมล</label><input class="f" id="r-email" name="email" type="email" autocomplete="email"></div>
       <div class="field"><label for="r-phone">เบอร์โทร</label><input class="f" id="r-phone" name="phone" type="tel" autocomplete="tel"></div>
-      <div class="field"><label for="r-pass">ตั้งรหัสผ่านของระบบนี้</label><div class="pw"><input class="f" id="r-pass" name="password" type="password" autocomplete="new-password" aria-describedby="r-pass-h"><button type="button" data-eye="r-pass">แสดง</button></div>
-        <p class="hint" id="r-pass-h">อย่างน้อย 8 ตัว ตั้งใหม่ ไม่ใช้ซ้ำกับรหัสของ We Run Thailand หรือเว็บอื่น</p></div>
+      <div class="field"><label for="r-pass">รหัสผ่าน (ไม่ใส่ก็ได้)</label><div class="pw"><input class="f" id="r-pass" name="password" type="password" autocomplete="new-password" aria-describedby="r-pass-h"><button type="button" data-eye="r-pass">แสดง</button></div>
+        <p class="hint" id="r-pass-h">ถ้าต้องการใช้รหัสผ่าน ให้ตั้งใหม่อย่างน้อย 8 ตัว ไม่ซ้ำกับรหัสของ We Run Thailand หรือเว็บอื่น</p></div>
       <label class="check"><input type="checkbox" name="consent"><span>ยินยอมให้เก็บชื่อ อีเมล เบอร์โทร และสถิติการวิ่ง เพื่อให้ฉันสืบค้นข้อมูลของตนเอง และขอให้ผู้ดูแลลบได้ทุกเมื่อ</span></label>
       <p class="err" role="alert" hidden></p>
-      <button class="btn wide">สมัครสมาชิก</button>
-      <p class="swap">มีข้อมูลแล้ว <button type="button" class="text-btn" data-go="login">เข้าสู่ระบบ</button></p>
+      <button class="btn wide">เติมข้อมูลสำรองของท่าน</button>
+      <p class="swap">มีข้อมูลแล้ว <button type="button" class="text-btn" data-go="login">เข้าระบบ/ตรวจสอบข้อมูล</button></p>
     </form>
   </section>
 
@@ -328,7 +328,7 @@ onSubmit('f-login', 'กำลังตรวจข้อมูล', async d => 
   enter(await api('login', d));
 });
 onSubmit('f-register', 'กำลังบันทึก', async (d, f) => {
-  if (!f.consent.checked) throw new Error('ต้องยินยอมให้เก็บข้อมูลก่อนสมัคร');
+  if (!f.consent.checked) throw new Error('ต้องยินยอมให้เก็บข้อมูลก่อนบันทึก');
   enter(await api('register', { ...d, consent: true }));
 });
 $('logout').onclick = () => { api('logout').catch(() => {}); signOut(''); };
@@ -454,7 +454,7 @@ document.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => {
   const bib = bibFrom(new URLSearchParams(location.search).get('bib') || '');
   if (bib) $('l-bib').value = bib;
   session = store.get();
-  // สแกน BIB ของคนอื่นในเครื่องเดิม ให้เข้าสู่ระบบใหม่
+  // สแกน BIB ของคนอื่นในเครื่องเดิม ให้เข้าระบบ/ตรวจสอบข้อมูลใหม่
   if (session && bib && session.bib !== bib) { api('logout').catch(() => {}); session = null; store.set(null); }
   if (!session) { show('login'); if (bib) $('l-email').focus(); return; }
   show('loading');
