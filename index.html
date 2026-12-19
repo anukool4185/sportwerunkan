@@ -54,7 +54,7 @@ header .btn.line:hover{background:var(--track-deep)}
 label{display:block;font-weight:600;margin-bottom:.25rem}
 input.f{width:100%;min-height:48px;padding:.5rem .8rem;border:2px solid var(--rule);border-radius:4px;background:#fff}
 input.f:focus{border-color:var(--track)}
-input.bib-num{display:block;width:100%;border:0;border-bottom:3px solid var(--ink);background:transparent;font-size:clamp(5rem,26vw,8rem);height:1.05em;padding:0;text-transform:uppercase;border-radius:0}
+input.bib-num{display:block;width:100%;border:0;border-bottom:3px solid var(--ink);background:transparent;font-size:clamp(5rem,26vw,8rem);height:calc(1.05*clamp(5rem,26vw,8rem));padding:0;text-transform:uppercase;border-radius:0}
 input.bib-num::placeholder{color:var(--rule)}
 .center{text-align:center}
 .scan{width:100%;margin:.9rem 0 0}
@@ -74,13 +74,12 @@ input.bib-num::placeholder{color:var(--rule)}
 /* หน้าข้อมูลสมาชิก */
 .dash{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:1.5rem;align-items:start}
 .card-bib .in{padding:1rem 1.6rem 2.4rem}
-.card-bib .bib-num{font-size:clamp(5rem,22vw,7.5rem);overflow-wrap:anywhere}
-.card-bib .bib-num.long{font-size:3.4rem}
+.card-bib .bib-num{font-size:clamp(5rem,22vw,7.5rem);white-space:nowrap}
 .card-bib h1{font-size:1.35rem;line-height:1.35;text-align:center;overflow-wrap:anywhere}
 dl.info{border-top:3px dashed var(--rule);margin:1.1rem -1.6rem 1rem;padding:1rem 1.6rem 0}
 dl.info dt{color:var(--muted);font-size:.9rem}
 dl.info dd{font-weight:600;margin-bottom:.7rem;overflow-wrap:anywhere}
-.side{display:grid;gap:1.5rem}
+.side{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem}
 .side h2{font-size:1.25rem;line-height:1.35}
 .pb{color:#fff;background:var(--track)}
 .pb ul{margin-top:.6rem;border-top:3px solid #fff}
@@ -110,7 +109,7 @@ dialog .acts .btn{flex:1}
 fieldset{border:0;padding:0;margin:0 0 .9rem;min-width:0}
 legend{font-weight:600;padding:0;margin-bottom:.25rem}
 .time3 label{font-weight:500;font-size:.9rem;margin:0}
-@media (max-width:800px){.dash{grid-template-columns:1fr}}
+@media (max-width:800px){.dash{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:430px){.pb li{grid-template-columns:1fr auto;gap:0 .8rem}.pb .where{grid-column:1;grid-row:2}.pb .t{grid-column:2;grid-row:1/3}}
 </style>
 </head>
@@ -284,6 +283,7 @@ async function api(action, data = {}) {
 function show(view) {
   ['login', 'register', 'loading', 'dash'].forEach(v => $('v-' + v).hidden = v !== view);
   $('logout').hidden = view !== 'dash';
+  fitAll();
   window.scrollTo(0, 0);
 }
 function setErr(root, msg) { const p = root.querySelector('.err'); p.textContent = msg || ''; p.hidden = !msg; }
@@ -337,6 +337,22 @@ document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
   $(dst).value = $(from).value; show(to);
 });
 
+/* ---------- ย่อเลข BIB ให้พอดีกรอบเสมอ ---------- */
+const pen = document.createElement('canvas').getContext('2d');
+function fitBib(n) {
+  n.style.fontSize = '';
+  const text = (n.value || n.textContent || '').toUpperCase(), room = n.clientWidth;
+  if (!text || !room) return;
+  const cs = getComputedStyle(n), size = parseFloat(cs.fontSize);
+  pen.font = cs.fontWeight + ' ' + size + 'px ' + cs.fontFamily;
+  const need = pen.measureText(text).width + text.length * size * .01 + 8;
+  if (need > room) n.style.fontSize = Math.floor(size * room / need) + 'px';
+}
+function fitAll() { ['l-bib', 'r-bib', 'd-bib'].forEach(i => fitBib($(i))); }
+['l-bib', 'r-bib'].forEach(i => $(i).addEventListener('input', () => fitBib($(i))));
+addEventListener('resize', fitAll);
+if (document.fonts) { document.fonts.ready.then(fitAll); document.fonts.addEventListener('loadingdone', fitAll); }
+
 /* ---------- แสดงข้อมูล ---------- */
 const two = n => String(n).padStart(2, '0');
 const hms = s => Math.floor(s / 3600) + ':' + two(Math.floor(s / 60) % 60) + ':' + two(s % 60);
@@ -347,7 +363,7 @@ const DISTANCES = [['5 กม.', 4.95, 5.05], ['10 กม.', 9.9, 10.1], ['ฮ�
 
 function render() {
   $('d-bib').textContent = member.bib;
-  $('d-bib').classList.toggle('long', member.bib.length > 6);
+  fitBib($('d-bib'));
   $('d-name').textContent = (member.first + ' ' + member.last).trim();
   $('d-email').textContent = member.email || 'ยังไม่มีข้อมูล';
   $('d-phone').textContent = member.phone || 'ยังไม่มีข้อมูล';
@@ -427,7 +443,7 @@ document.querySelectorAll('[data-scan]').forEach(b => b.onclick = async () => {
     await mine.start({ facingMode: 'environment' }, { fps: 10, qrbox: (w, h) => ({ width: Math.floor(w * .85), height: Math.floor(h * .6) }) }, text => {
       const bib = bibFrom(text);
       if (!bib) { setErr(dlg, 'รหัสนี้ไม่ใช่เลข BIB ลองสแกนใหม่'); return; }
-      $(scanTarget).value = bib; dlg.close();
+      $(scanTarget).value = bib; fitBib($(scanTarget)); dlg.close();
       $(scanTarget === 'l-bib' ? 'l-email' : 'r-first').focus();
     });
     if (!dlg.open) stopScan(mine);
