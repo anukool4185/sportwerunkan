@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>พิมพ์ QR ติดป้าย BIB</title>
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@500;700&family=Saira+Extra+Condensed:wght@800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}
+body{margin:0;font:500 1rem/1.6 "Bai Jamjuree","Loma",sans-serif;color:#0B1B5C;background:#EDF1FF}
+.tool{background:#1B3FD6;color:#fff;padding:1.5rem clamp(1rem,4vw,2.5rem)}
+h1{margin:0 0 1rem;font-size:1.4rem}
+form{display:flex;gap:1rem;flex-wrap:wrap;align-items:end;max-width:900px}
+label{flex:1 1 220px;font-weight:700}
+input{display:block;width:100%;min-height:48px;margin-top:.25rem;padding:.5rem .8rem;border:0;border-radius:4px;font:inherit;color:#0B1B5C}
+button{min-height:48px;padding:.6rem 1.3rem;border:0;border-radius:4px;background:#FFD21F;color:#0B1B5C;font:inherit;font-weight:700;cursor:pointer}
+button.line{background:none;border:2px solid #fff;color:#fff}
+:focus-visible{outline:3px solid #FFD21F;outline-offset:2px}
+#msg{margin:.8rem 0 0}
+#out{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:1rem;padding:1.5rem clamp(1rem,4vw,2.5rem)}
+.q{background:#fff;border-radius:6px;padding:1rem;text-align:center;break-inside:avoid}
+.q svg{width:100%;height:auto;display:block}
+.q b{display:block;font:800 2.4rem/1 "Saira Extra Condensed",sans-serif;margin-top:.4rem}
+@media print{.tool{display:none}body{background:#fff}#out{grid-template-columns:repeat(4,1fr);padding:0;gap:6mm}.q{border:1px dashed #999}}
+</style>
+</head>
+<body>
+<div class="tool">
+  <h1>พิมพ์ QR ติดป้าย BIB</h1>
+  <form id="f">
+    <label>เลข BIB<input id="bibs" value="1001-1012"></label>
+    <button>สร้าง QR</button><button type="button" class="line" onclick="print()">พิมพ์</button>
+  </form>
+  <p id="msg" role="status">ใส่ช่วงเลข เช่น 1001-1050 หรือคั่นด้วยจุลภาค เช่น 1001, 1005, A12</p>
+</div>
+<div id="out"></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js" integrity="sha384-8FWZA6BGMXhsfO+BLtrJK0We6gg5o1JyO8xQm6peWDEUs17ACA5ziE/NIAkl9z2k" crossorigin="anonymous"></script>
+<script>
+const $ = id => document.getElementById(id);
+function parse(text) {
+  const out = new Set();
+  for (const raw of text.toUpperCase().split(/[,\n]/)) {
+    const part = raw.trim().replace(/\s/g, '');
+    if (!part) continue;
+    const m = part.match(/^(\d+)-(\d+)$/);
+    if (m) {
+      if (+m[2] < +m[1] || +m[2] - +m[1] >= 1000) throw Error('ช่วงเลขต้องเรียงจากน้อยไปมาก และไม่เกิน 1,000 เลขต่อครั้ง');
+      for (let n = +m[1]; n <= +m[2]; n++) out.add(String(n).padStart(m[1].length, '0'));
+    } else if (/^[A-Z0-9][A-Z0-9-]{0,11}$/.test(part)) out.add(part);
+    else throw Error('เลข BIB “' + part + '” ไม่ถูกต้อง');
+  }
+  return [...out];
+}
+function make() {
+  $('out').replaceChildren();
+  try {
+    if (!window.qrcode) throw Error('โหลดตัวสร้าง QR ไม่ได้ ตรวจอินเทอร์เน็ตแล้วเปิดหน้านี้ใหม่');
+    if (!location.protocol.startsWith('http')) throw Error('เปิดหน้านี้จากลิงก์ GitHub Pages เพื่อให้ QR ชี้ไปที่เว็บจริง');
+    const list = parse($('bibs').value);
+    for (const bib of list) {
+      const u = new URL('./', location.href); u.search = '?bib=' + encodeURIComponent(bib);
+      const q = qrcode(0, 'M'); q.addData(u.href); q.make();
+      const d = document.createElement('div'), b = document.createElement('b');
+      d.className = 'q'; d.innerHTML = q.createSvgTag({ scalable: true, margin: 2 }); b.textContent = bib;
+      d.append(b); $('out').append(d);
+    }
+    $('msg').textContent = 'สร้างแล้ว ' + list.length + ' รายการ';
+  } catch (e) { $('msg').textContent = e.message; }
+}
+$('f').onsubmit = e => { e.preventDefault(); make(); };
+make();
+</script>
+</body>
+</html>

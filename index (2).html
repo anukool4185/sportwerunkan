@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#1B3FD6">
+<title>สมุดสถิตินักวิ่ง</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;600;700&family=Saira+Extra+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --track:#1B3FD6; --track-deep:#1430A8; --ink:#0B1B5C; --muted:#4F5B8C;
+  --paper:#FFFFFF; --mist:#EDF1FF; --rule:#C9D3F7; --mat:#FFD21F; --bad:#B3152A;
+  --body:"Bai Jamjuree","Loma",sans-serif; --num:"Saira Extra Condensed","Bai Jamjuree",sans-serif;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;min-height:100vh;background:var(--track);color:var(--ink);font:500 1rem/1.6 var(--body);display:flex;flex-direction:column;position:relative;overflow-x:hidden}
+.lanes{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+body{z-index:0}
+h1,h2,p,dl,dd,ul{margin:0}
+ul{padding:0;list-style:none}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--mat);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+
+header{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem clamp(1rem,4vw,2.5rem);color:#fff}
+.club{font-weight:700;font-size:1.15rem}
+main{flex:1;width:100%;max-width:1080px;margin:0 auto;padding:.5rem 1rem 2.5rem}
+footer{color:#fff;font-size:.875rem;padding:1rem;text-align:center}
+
+.btn{min-height:48px;padding:.6rem 1.2rem;border:0;border-radius:4px;background:var(--mat);color:var(--ink);font-weight:700}
+.btn:hover{background:#FFE063}
+.btn:disabled{opacity:.6;cursor:progress}
+.btn.line{background:transparent;border:2px solid currentColor;color:inherit;font-weight:600}
+.btn.line:hover{background:rgba(27,63,214,.08)}
+header .btn{min-height:44px;padding:.35rem 1rem}
+header .btn.line:hover{background:var(--track-deep)}
+.text-btn{background:none;border:0;padding:.6rem .2rem;min-height:44px;color:var(--track);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.text-btn.del{color:var(--bad);font-size:.9rem}
+
+/* ป้าย BIB */
+.bib{position:relative;background:var(--paper);border-radius:6px;width:100%}
+.bib::before,.bib::after,.bib>.pins::before,.bib>.pins::after{content:"";position:absolute;width:14px;height:14px;border-radius:50%;background:var(--track);top:12px;z-index:1;box-shadow:inset 0 2px 0 var(--track-deep)}
+.bib::before,.bib>.pins::before{left:12px}
+.bib::after,.bib>.pins::after{right:12px}
+.bib>.pins::before,.bib>.pins::after{top:auto;bottom:12px}
+.bib-top{background:var(--mat);border-radius:6px 6px 0 0;padding:.45rem 2.5rem;text-align:center;font-weight:700}
+.gate{max-width:480px;margin:0 auto}
+.gate form{padding:1rem clamp(1.25rem,6vw,2.25rem) 2.25rem}
+.bib-num{font-family:var(--num);font-weight:800;line-height:1;text-align:center;letter-spacing:.01em}
+label{display:block;font-weight:600;margin-bottom:.25rem}
+input.f{width:100%;min-height:48px;padding:.5rem .8rem;border:2px solid var(--rule);border-radius:4px;background:#fff}
+input.f:focus{border-color:var(--track)}
+input.bib-num{display:block;width:100%;border:0;border-bottom:3px solid var(--ink);background:transparent;font-size:clamp(5rem,26vw,8rem);height:1.05em;padding:0;text-transform:uppercase;border-radius:0}
+input.bib-num::placeholder{color:var(--rule)}
+.center{text-align:center}
+.scan{width:100%;margin:.9rem 0 0}
+.tear{border-top:3px dashed var(--rule);margin:1.4rem calc(-1*clamp(1.25rem,6vw,2.25rem)) 1.1rem}
+.field{margin-bottom:.9rem}
+.hint{color:var(--muted);font-size:.925rem}
+.pw{position:relative}
+.pw input{padding-right:4.6rem}
+.pw button{position:absolute;right:4px;top:2px;bottom:2px;border:0;background:none;color:var(--track);font-weight:600;padding:0 .8rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:0 .8rem}
+.err{background:#FDECEE;color:var(--bad);border-radius:4px;padding:.65rem .85rem;margin:0 0 .9rem;font-weight:600}
+.check{display:flex;gap:.7rem;align-items:flex-start;font-weight:500;font-size:.95rem;margin:.2rem 0 1rem}
+.check input{width:22px;height:22px;flex:none;margin:.1rem 0 0;accent-color:var(--track)}
+.wide{width:100%}
+.swap{text-align:center;margin-top:.6rem}
+
+/* หน้าข้อมูลสมาชิก */
+.dash{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:1.5rem;align-items:start}
+.card-bib .in{padding:1rem 1.6rem 2.4rem}
+.card-bib .bib-num{font-size:clamp(5rem,22vw,7.5rem);overflow-wrap:anywhere}
+.card-bib .bib-num.long{font-size:3.4rem}
+.card-bib h1{font-size:1.35rem;line-height:1.35;text-align:center;overflow-wrap:anywhere}
+dl.info{border-top:3px dashed var(--rule);margin:1.1rem -1.6rem 1rem;padding:1rem 1.6rem 0}
+dl.info dt{color:var(--muted);font-size:.9rem}
+dl.info dd{font-weight:600;margin-bottom:.7rem;overflow-wrap:anywhere}
+.side{display:grid;gap:1.5rem}
+.side h2{font-size:1.25rem;line-height:1.35}
+.pb{color:#fff;background:var(--track)}
+.pb ul{margin-top:.6rem;border-top:3px solid #fff}
+.pb li{display:grid;grid-template-columns:minmax(6.5rem,auto) 1fr auto;gap:1rem;align-items:center;border-bottom:3px solid #fff;padding:.3rem .25rem;min-height:68px}
+.pb .dist{font-weight:700;font-size:1.05rem;line-height:1.3}
+.pb .where{font-size:.9rem;line-height:1.4;overflow-wrap:anywhere}
+.pb .t{font-family:var(--num);font-weight:800;font-size:2.7rem;line-height:1}
+.pb li.none .t{font:500 .95rem var(--body)}
+.log{background:#fff;border-radius:6px;padding:1.25rem clamp(1rem,3vw,1.6rem)}
+.log-head{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+.run{display:grid;grid-template-columns:1fr auto;gap:.1rem 1rem;padding:.9rem 0;border-top:1px solid var(--rule)}
+.run:first-child{margin-top:1rem}
+.run b{overflow-wrap:anywhere}
+.run .t{font-family:var(--num);font-weight:800;font-size:1.9rem;line-height:1.1;text-align:right}
+.run .r{text-align:right}
+.empty{padding:1.4rem 0 .4rem;color:var(--muted)}
+
+dialog{border:0;border-radius:6px;padding:1.5rem;width:min(460px,calc(100vw - 2rem));color:var(--ink);max-height:calc(100vh - 2rem);overflow:auto}
+dialog::backdrop{background:rgba(8,18,70,.72)}
+dialog h2{font-size:1.3rem;line-height:1.35;margin-bottom:.7rem}
+dialog .acts{display:flex;gap:.7rem;margin-top:1.1rem;flex-wrap:wrap}
+dialog .acts .btn{flex:1}
+#notice{border-top:14px solid var(--mat)}
+#reader{min-height:220px;background:var(--mist);border-radius:4px;overflow:hidden}
+#reader video{display:block}
+.time3{display:grid;grid-template-columns:repeat(3,1fr);gap:.6rem}
+fieldset{border:0;padding:0;margin:0 0 .9rem;min-width:0}
+legend{font-weight:600;padding:0;margin-bottom:.25rem}
+.time3 label{font-weight:500;font-size:.9rem;margin:0}
+@media (max-width:800px){.dash{grid-template-columns:1fr}}
+@media (max-width:430px){.pb li{grid-template-columns:1fr auto;gap:0 .8rem}.pb .where{grid-column:1;grid-row:2}.pb .t{grid-column:2;grid-row:1/3}}
+</style>
+</head>
+<body>
+<svg class="lanes" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <g fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="3">
+    <path d="M-60 250C420 250 760 420 820 960"/><path d="M-60 130C500 130 900 340 960 960"/>
+    <path d="M-60 10C580 10 1040 260 1100 960"/><path d="M-60 -110C660 -110 1180 180 1240 960"/>
+    <path d="M-60 370C340 370 620 500 680 960"/>
+  </g>
+</svg>
+
+<header>
+  <div class="club" id="club"></div>
+  <button class="btn line" id="logout" hidden>ออกจากระบบ</button>
+</header>
+
+<main>
+  <!-- เข้าสู่ระบบ -->
+  <section class="bib gate" id="v-login" hidden>
+    <span class="pins"></span>
+    <h1 class="bib-top" style="font-size:1.1rem">ดูข้อมูลนักวิ่งของฉัน</h1>
+    <form id="f-login" novalidate>
+      <label class="center" for="l-bib">เลข BIB</label>
+      <input class="bib-num" id="l-bib" name="bib" maxlength="12" placeholder="0000" autocomplete="username" autocapitalize="characters" spellcheck="false">
+      <button type="button" class="btn line scan" data-scan="l-bib">สแกน BIB</button>
+      <div class="tear"></div>
+      <p class="hint" style="margin-bottom:.9rem">กรอกอย่างน้อยหนึ่งช่อง หรือทุกช่องที่จำได้ ช่องที่ไม่แน่ใจให้เว้นว่างไว้</p>
+      <div class="field"><label for="l-email">อีเมล</label><input class="f" id="l-email" name="email" type="email" autocomplete="email"></div>
+      <div class="field"><label for="l-phone">เบอร์โทร</label><input class="f" id="l-phone" name="phone" type="tel" autocomplete="tel"></div>
+      <div class="field"><label for="l-pass">รหัสผ่าน</label><div class="pw"><input class="f" id="l-pass" name="password" type="password" autocomplete="current-password"><button type="button" data-eye="l-pass">แสดง</button></div></div>
+      <p class="err" role="alert" hidden></p>
+      <button class="btn wide">เข้าสู่ระบบ</button>
+      <p class="swap">ยังไม่มีข้อมูลในระบบ <button type="button" class="text-btn" data-go="register">สมัครสมาชิก</button></p>
+    </form>
+  </section>
+
+  <!-- สมัคร -->
+  <section class="bib gate" id="v-register" hidden>
+    <span class="pins"></span>
+    <h1 class="bib-top" style="font-size:1.1rem">สมัครสมาชิก</h1>
+    <form id="f-register" novalidate>
+      <label class="center" for="r-bib">เลข BIB</label>
+      <input class="bib-num" id="r-bib" name="bib" maxlength="12" placeholder="0000" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <button type="button" class="btn line scan" data-scan="r-bib">สแกน BIB</button>
+      <div class="tear"></div>
+      <div class="two">
+        <div class="field"><label for="r-first">ชื่อ</label><input class="f" id="r-first" name="first" maxlength="60" autocomplete="given-name"></div>
+        <div class="field"><label for="r-last">นามสกุล</label><input class="f" id="r-last" name="last" maxlength="60" autocomplete="family-name"></div>
+      </div>
+      <div class="field"><label for="r-email">อีเมล</label><input class="f" id="r-email" name="email" type="email" autocomplete="email"></div>
+      <div class="field"><label for="r-phone">เบอร์โทร</label><input class="f" id="r-phone" name="phone" type="tel" autocomplete="tel"></div>
+      <div class="field"><label for="r-pass">ตั้งรหัสผ่านของระบบนี้</label><div class="pw"><input class="f" id="r-pass" name="password" type="password" autocomplete="new-password" aria-describedby="r-pass-h"><button type="button" data-eye="r-pass">แสดง</button></div>
+        <p class="hint" id="r-pass-h">อย่างน้อย 8 ตัว ตั้งใหม่ ไม่ใช้ซ้ำกับรหัสของ We Run Thailand หรือเว็บอื่น</p></div>
+      <label class="check"><input type="checkbox" name="consent"><span>ยินยอมให้เก็บชื่อ อีเมล เบอร์โทร และสถิติการวิ่ง เพื่อให้ฉันสืบค้นข้อมูลของตนเอง และขอให้ผู้ดูแลลบได้ทุกเมื่อ</span></label>
+      <p class="err" role="alert" hidden></p>
+      <button class="btn wide">สมัครสมาชิก</button>
+      <p class="swap">มีข้อมูลแล้ว <button type="button" class="text-btn" data-go="login">เข้าสู่ระบบ</button></p>
+    </form>
+  </section>
+
+  <p id="v-loading" style="color:#fff;text-align:center;padding:4rem 0" hidden>กำลังเปิดข้อมูลของคุณ</p>
+
+  <!-- ข้อมูลสมาชิก -->
+  <section class="dash" id="v-dash" hidden>
+    <div class="bib card-bib">
+      <span class="pins"></span>
+      <div class="bib-top">เลข BIB</div>
+      <div class="in">
+        <div class="bib-num" id="d-bib"></div>
+        <h1 id="d-name"></h1>
+        <dl class="info">
+          <dt>อีเมล</dt><dd id="d-email"></dd>
+          <dt>เบอร์โทร</dt><dd id="d-phone"></dd>
+          <dt>รหัสผ่าน</dt><dd id="d-pass"></dd>
+          <dt>ระยะสะสม</dt><dd id="d-total"></dd>
+        </dl>
+        <button class="btn line wide" id="open-pass">ตั้งรหัสผ่านใหม่</button>
+      </div>
+    </div>
+    <div class="side">
+      <section class="pb"><h2>เวลาดีที่สุด</h2><ul id="pb"></ul></section>
+      <section class="log">
+        <div class="log-head"><h2>สถิติการวิ่ง</h2><button class="btn" id="open-run">เพิ่มสถิติ</button></div>
+        <ul id="runs"></ul>
+      </section>
+    </div>
+  </section>
+</main>
+
+<footer>ระบบนี้ไม่ได้เชื่อมโยงกับ We Run Thailand</footer>
+
+<dialog id="notice" aria-labelledby="n-h">
+  <h2 id="n-h">ระบบนี้ไม่ได้เชื่อมโยงกับ We Run Thailand</h2>
+  <p>จัดทำขึ้นเพียงเพื่อให้สมาชิกสามารถสืบค้นข้อมูลของตนเองที่อาจลืมไปแล้ว</p>
+  <div class="acts"><button class="btn" data-close autofocus>รับทราบ</button></div>
+</dialog>
+
+<dialog id="scan" aria-labelledby="s-h">
+  <h2 id="s-h">สแกน BIB</h2>
+  <div id="reader"></div>
+  <p class="hint" style="margin-top:.6rem">เล็งกล้องไปที่ QR หรือบาร์โค้ดบนป้าย BIB</p>
+  <p class="err" role="alert" hidden style="margin-top:.7rem"></p>
+  <div class="acts"><button class="btn line" data-close>ปิด แล้วพิมพ์เลขเอง</button></div>
+</dialog>
+
+<dialog id="dlg-run" aria-labelledby="ru-h">
+  <h2 id="ru-h">เพิ่มสถิติ</h2>
+  <form id="f-run" novalidate>
+    <div class="field"><label for="u-event">รายการวิ่ง</label><input class="f" id="u-event" name="event" maxlength="100"></div>
+    <div class="two">
+      <div class="field"><label for="u-date">วันที่</label><input class="f" id="u-date" name="date" type="date"></div>
+      <div class="field"><label for="u-km">ระยะ (กม.)</label><input class="f" id="u-km" name="km" inputmode="decimal" list="kms"><datalist id="kms"><option value="5"><option value="10"><option value="21.1"><option value="42.195"></datalist></div>
+    </div>
+    <fieldset><legend>เวลาที่ทำได้</legend><div class="time3">
+      <label>ชั่วโมง<input class="f" name="h" inputmode="numeric" maxlength="2" placeholder="0"></label>
+      <label>นาที<input class="f" name="m" inputmode="numeric" maxlength="2" placeholder="00"></label>
+      <label>วินาที<input class="f" name="s" inputmode="numeric" maxlength="2" placeholder="00"></label></div></fieldset>
+    <div class="field"><label for="u-note">หมายเหตุ (ไม่ใส่ก็ได้)</label><input class="f" id="u-note" name="note" maxlength="200"></div>
+    <p class="err" role="alert" hidden></p>
+    <div class="acts"><button type="button" class="btn line" data-close>ยกเลิก</button><button class="btn">บันทึกสถิติ</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-del" aria-labelledby="de-h">
+  <h2 id="de-h">ลบสถิตินี้</h2>
+  <p id="del-name"></p>
+  <p class="err" role="alert" hidden style="margin-top:.8rem"></p>
+  <div class="acts"><button class="btn line" data-close>เก็บไว้</button><button class="btn" id="do-del">ลบสถิติ</button></div>
+</dialog>
+
+<dialog id="dlg-pass" aria-labelledby="pa-h">
+  <h2 id="pa-h">ตั้งรหัสผ่านใหม่</h2>
+  <form id="f-pass" novalidate>
+    <p class="hint" style="margin-bottom:.8rem">ยืนยันอีเมลและเบอร์โทรที่บันทึกไว้ให้ตรงทั้งสองช่อง</p>
+    <div class="field"><label for="p-email">อีเมล</label><input class="f" id="p-email" name="email" type="email" autocomplete="email"></div>
+    <div class="field"><label for="p-phone">เบอร์โทร</label><input class="f" id="p-phone" name="phone" type="tel" autocomplete="tel"></div>
+    <div class="field"><label for="p-pass">รหัสผ่านใหม่ อย่างน้อย 8 ตัว</label><div class="pw"><input class="f" id="p-pass" name="password" type="password" autocomplete="new-password"><button type="button" data-eye="p-pass">แสดง</button></div></div>
+    <p class="err" role="alert" hidden></p>
+    <div class="acts"><button type="button" class="btn line" data-close>ยกเลิก</button><button class="btn">บันทึกรหัสผ่าน</button></div>
+  </form>
+</dialog>
+
+<script>
+// ===== ตั้งค่า =====
+const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
+const CLUB_NAME = 'สมุดสถิตินักวิ่ง';
+// ===================
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
+const store = {
+  get() { try { return JSON.parse(sessionStorage.getItem('runner')) || null; } catch { return null; } },
+  set(v) { try { v ? sessionStorage.setItem('runner', JSON.stringify(v)) : sessionStorage.removeItem('runner'); } catch {} }
+};
+let session = null, member = null, runs = [], toDelete = null;
+
+async function api(action, data = {}) {
+  let out;
+  try {
+    // ส่งเป็นข้อความธรรมดา เพื่อให้ Apps Script รับข้ามโดเมนได้
+    const res = await fetch(API, { method: 'POST', body: JSON.stringify({ ...data, action, token: session && session.token }) });
+    out = await res.json();
+  } catch {
+    throw new Error('เชื่อมต่อระบบไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่');
+  }
+  if (!out.ok) { const e = new Error(out.error || 'ทำรายการไม่สำเร็จ'); e.code = out.code; throw e; }
+  return out;
+}
+
+function show(view) {
+  ['login', 'register', 'loading', 'dash'].forEach(v => $('v-' + v).hidden = v !== view);
+  $('logout').hidden = view !== 'dash';
+  window.scrollTo(0, 0);
+}
+function setErr(root, msg) { const p = root.querySelector('.err'); p.textContent = msg || ''; p.hidden = !msg; }
+
+// ใช้กับทุกฟอร์ม : กันกดซ้ำ และแสดงข้อผิดพลาดในฟอร์มนั้น
+async function run(root, btn, busy, fn) {
+  if (btn.disabled) return;
+  const label = btn.textContent;
+  btn.disabled = true; btn.textContent = busy; setErr(root, '');
+  try { await fn(); }
+  catch (e) { e.code === 'session' ? signOut(e.message) : setErr(root, e.message); }
+  finally { btn.disabled = false; btn.textContent = label; }
+}
+function onSubmit(id, busy, fn) {
+  const f = $(id);
+  f.addEventListener('submit', ev => {
+    ev.preventDefault();
+    run(f, f.querySelector('button.btn:not([type=button])'), busy, () => fn(Object.fromEntries(new FormData(f)), f));
+  });
+}
+
+/* ---------- เข้า / ออก ---------- */
+function enter(out) {
+  session = { token: out.token, bib: out.member.bib };
+  store.set(session);
+  $('f-login').reset(); $('f-register').reset();
+  apply(out); show('dash');
+  $('notice').showModal();
+}
+function apply(out) { if (out.member) member = out.member; if (out.runs) runs = out.runs; render(); }
+function signOut(msg) {
+  session = member = null; runs = []; store.set(null);
+  document.querySelectorAll('dialog[open]').forEach(d => d.close());
+  ['d-bib', 'd-name', 'd-email', 'd-phone', 'd-total', 'pb', 'runs'].forEach(i => $(i).textContent = '');
+  $('f-pass').reset(); $('f-run').reset();
+  show('login'); setErr($('f-login'), msg);
+}
+
+onSubmit('f-login', 'กำลังตรวจข้อมูล', async d => {
+  if (!d.bib.trim()) throw new Error('ใส่เลข BIB');
+  if (!d.email.trim() && !d.phone.trim() && !d.password) throw new Error('ใส่อีเมล เบอร์โทร หรือรหัสผ่าน อย่างน้อยหนึ่งอย่าง');
+  enter(await api('login', d));
+});
+onSubmit('f-register', 'กำลังบันทึก', async (d, f) => {
+  if (!f.consent.checked) throw new Error('ต้องยินยอมให้เก็บข้อมูลก่อนสมัคร');
+  enter(await api('register', { ...d, consent: true }));
+});
+$('logout').onclick = () => { api('logout').catch(() => {}); signOut(''); };
+document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
+  const to = b.dataset.go, from = to === 'login' ? 'r-bib' : 'l-bib', dst = to === 'login' ? 'l-bib' : 'r-bib';
+  $(dst).value = $(from).value; show(to);
+});
+
+/* ---------- แสดงข้อมูล ---------- */
+const two = n => String(n).padStart(2, '0');
+const hms = s => Math.floor(s / 3600) + ':' + two(Math.floor(s / 60) % 60) + ':' + two(s % 60);
+const num = n => n.toLocaleString('th-TH', { maximumFractionDigits: 3 });
+const day = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('th-TH', { day: 'numeric', month: 'short', year: 'numeric' }) : 'ไม่ระบุวันที่';
+const pace = r => { const p = Math.round(r.sec / r.km); return Math.floor(p / 60) + ':' + two(p % 60) + ' นาที/กม.'; };
+const DISTANCES = [['5 กม.', 4.95, 5.05], ['10 กม.', 9.9, 10.1], ['ฮาล์ฟมาราธอน', 21, 21.2], ['มาราธอน', 42, 42.3]];
+
+function render() {
+  $('d-bib').textContent = member.bib;
+  $('d-bib').classList.toggle('long', member.bib.length > 6);
+  $('d-name').textContent = (member.first + ' ' + member.last).trim();
+  $('d-email').textContent = member.email || 'ยังไม่มีข้อมูล';
+  $('d-phone').textContent = member.phone || 'ยังไม่มีข้อมูล';
+  $('d-pass').textContent = member.hasPassword ? 'ตั้งไว้แล้ว (เข้ารหัส แสดงไม่ได้)' : 'ยังไม่ได้ตั้ง';
+  $('d-total').textContent = num(runs.reduce((a, r) => a + r.km, 0)) + ' กม. จาก ' + runs.length + ' รายการ';
+
+  $('pb').replaceChildren(...DISTANCES.map(([name, lo, hi]) => {
+    const best = runs.filter(r => r.sec && r.km >= lo && r.km <= hi).sort((a, b) => a.sec - b.sec)[0];
+    const li = el('li', best ? '' : 'none');
+    li.append(el('span', 'dist', name), el('span', 'where', best ? best.event + ' ' + day(best.date) : ''), el('span', 't', best ? hms(best.sec) : 'ยังไม่มีเวลา'));
+    return li;
+  }));
+
+  $('runs').replaceChildren(...(runs.length ? runs.map(r => {
+    const li = el('li', 'run');
+    li.append(el('b', '', r.event || 'ไม่ระบุรายการ'), el('span', 't', r.sec ? hms(r.sec) : '-'));
+    li.append(el('span', 'hint', day(r.date) + ' ระยะ ' + num(r.km) + ' กม.'), el('span', 'hint r', r.sec && r.km ? pace(r) : ''));
+    li.append(el('span', 'hint', r.note));
+    if (r.id) {
+      const b = el('button', 'text-btn del r', 'ลบ');
+      b.setAttribute('aria-label', 'ลบ ' + r.event);
+      b.onclick = () => { toDelete = r; $('del-name').textContent = r.event + ' ' + day(r.date); setErr($('dlg-del'), ''); $('dlg-del').showModal(); };
+      li.append(b);
+    }
+    return li;
+  }) : [el('li', 'empty', 'ยังไม่มีสถิติ กด “เพิ่มสถิติ” เพื่อบันทึกรายการแรก')]));
+}
+
+/* ---------- เพิ่ม ลบ และรหัสผ่าน ---------- */
+$('open-run').onclick = () => {
+  const n = new Date();
+  $('u-date').max = n.getFullYear() + '-' + two(n.getMonth() + 1) + '-' + two(n.getDate());
+  setErr($('f-run'), ''); $('dlg-run').showModal();
+};
+onSubmit('f-run', 'กำลังบันทึก', async (d, f) => {
+  const t = [d.h, d.m, d.s].map(v => v.trim() || '0');
+  if (t.some(v => !/^\d{1,2}$/.test(v)) || +t[1] > 59 || +t[2] > 59) throw new Error('ใส่เวลาเป็นตัวเลข นาทีและวินาทีไม่เกิน 59');
+  const out = await api('addRun', { event: d.event, date: d.date, km: d.km.replace(',', '.'), time: t.join(':'), note: d.note });
+  apply(out); f.reset(); $('dlg-run').close();
+});
+$('do-del').onclick = () => run($('dlg-del'), $('do-del'), 'กำลังลบ', async () => {
+  apply(await api('deleteRun', { id: toDelete.id })); $('dlg-del').close();
+});
+$('open-pass').onclick = () => { $('f-pass').reset(); setErr($('f-pass'), ''); $('dlg-pass').showModal(); };
+onSubmit('f-pass', 'กำลังบันทึก', async (d, f) => {
+  await api('setPassword', d); f.reset(); $('dlg-pass').close();
+  member.hasPassword = true; render(); $('d-pass').textContent = 'บันทึกรหัสผ่านใหม่แล้ว';
+});
+
+/* ---------- สแกน ---------- */
+let scanner = null, scanTarget = null;
+function bibFrom(text) {
+  text = String(text).trim();
+  try { const b = new URL(text).searchParams.get('bib'); if (b) text = b; } catch {}
+  text = text.replace(/\s/g, '').toUpperCase();
+  return /^[A-Z0-9][A-Z0-9-]{0,11}$/.test(text) ? text : '';
+}
+function loadScanner() {
+  if (window.Html5Qrcode) return Promise.resolve();
+  return new Promise((ok, no) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js';
+    s.integrity = 'sha384-c9d8RFSL+u3exBOJ4Yp3HUJXS4znl9f+z66d1y54ig+ea249SpqR+w1wyvXz/lk+';
+    s.crossOrigin = 'anonymous'; s.onload = ok;
+    s.onerror = () => { s.remove(); no(new Error('โหลดตัวสแกนไม่ได้ ตรวจอินเทอร์เน็ต หรือพิมพ์เลขเอง')); };
+    document.head.append(s);
+  });
+}
+document.querySelectorAll('[data-scan]').forEach(b => b.onclick = async () => {
+  scanTarget = b.dataset.scan;
+  const dlg = $('scan'); setErr(dlg, ''); dlg.showModal();
+  let mine = null;
+  try {
+    await loadScanner();
+    if (!dlg.open || scanner) return;
+    mine = scanner = new Html5Qrcode('reader');
+    await mine.start({ facingMode: 'environment' }, { fps: 10, qrbox: (w, h) => ({ width: Math.floor(w * .85), height: Math.floor(h * .6) }) }, text => {
+      const bib = bibFrom(text);
+      if (!bib) { setErr(dlg, 'รหัสนี้ไม่ใช่เลข BIB ลองสแกนใหม่'); return; }
+      $(scanTarget).value = bib; dlg.close();
+      $(scanTarget === 'l-bib' ? 'l-email' : 'r-first').focus();
+    });
+    if (!dlg.open) stopScan(mine);
+  } catch (e) {
+    if (mine && scanner === mine) scanner = null;
+    setErr(dlg, /ตัวสแกน/.test(e && e.message) ? e.message : 'เปิดกล้องไม่ได้ อนุญาตให้ใช้กล้องในเบราว์เซอร์ หรือพิมพ์เลขเอง');
+  }
+});
+function stopScan(s) {
+  if (!s) return;
+  try { s.stop().then(() => { s.clear(); if (scanner === s) scanner = null; }).catch(() => {}); } catch {}
+}
+$('scan').addEventListener('close', () => stopScan(scanner));
+
+/* ---------- ทั่วไป ---------- */
+document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
+document.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => {
+  const i = $(b.dataset.eye), open = i.type === 'password';
+  i.type = open ? 'text' : 'password'; b.textContent = open ? 'ซ่อน' : 'แสดง';
+});
+
+(async function start() {
+  document.title = $('club').textContent = CLUB_NAME;
+  const bib = bibFrom(new URLSearchParams(location.search).get('bib') || '');
+  if (bib) $('l-bib').value = bib;
+  session = store.get();
+  // สแกน BIB ของคนอื่นในเครื่องเดิม ให้เข้าสู่ระบบใหม่
+  if (session && bib && session.bib !== bib) { api('logout').catch(() => {}); session = null; store.set(null); }
+  if (!session) { show('login'); if (bib) $('l-email').focus(); return; }
+  show('loading');
+  try { apply(await api('me')); show('dash'); }
+  catch (e) { signOut(e.message); }
+})();
+</script>
+</body>
+</html>
