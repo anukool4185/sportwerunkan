@@ -4,7 +4,7 @@
   "short_name": "WERUN KAN",
   "description": "ดูข้อมูลและสถิติการวิ่งของตนเองด้วยเลข BIB",
   "lang": "th",
-  "start_url": "./",
+  "start_url": "./?app=1",
   "scope": "./",
   "display": "standalone",
   "background_color": "#FFFFFF",
