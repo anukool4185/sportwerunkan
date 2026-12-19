@@ -71,7 +71,7 @@ input.f:focus{border-color:var(--track)}
 input.bib-num{display:block;width:100%;border:0;border-bottom:3px solid var(--ink);background:transparent;font-size:clamp(5rem,26vw,8rem);height:calc(1.05*clamp(5rem,26vw,8rem));padding:0 8px;text-transform:uppercase;border-radius:0}
 input.bib-num::placeholder{color:var(--rule)}
 .center{text-align:center}
-.scan{width:100%;margin:.9rem 0 0}
+.scan{display:block;width:fit-content;margin:.9rem auto 0}
 .tear{border-top:3px dashed var(--rule);margin:1.4rem calc(-1*clamp(1.25rem,6vw,2.25rem)) 1.1rem}
 .field{margin-bottom:.9rem}
 .hint{color:var(--muted);font-size:.925rem}
@@ -106,7 +106,7 @@ input.bib-num::placeholder{color:var(--rule)}
 #top[hidden]+main{padding-top:.6rem}
 #v-login form,#v-register form{padding-top:.6rem}
 #v-login .bib-top,#v-register .bib-top{padding-top:.3rem;padding-bottom:.3rem}
-#v-login .scan,#v-register .scan{margin-top:.6rem;min-height:44px;padding:.3rem}
+#v-login .scan,#v-register .scan{margin-top:.6rem;min-height:44px;padding:.3rem 1.3rem}
 #v-login form{padding-bottom:.9rem}
 #v-login .tear{margin-top:.8rem;margin-bottom:.6rem}
 #v-login .tip{margin-bottom:.4rem}
@@ -116,7 +116,7 @@ input.bib-num::placeholder{color:var(--rule)}
 #v-login .enter{margin-top:.8rem}
 #v-login .err{margin:.6rem 0 0;padding:.5rem .75rem;line-height:1.4}
 #v-login .swap{margin-top:.15rem}
-#top[hidden]~footer{padding:.4rem 1rem .6rem}
+#top[hidden]~footer{padding:.4rem .5rem .6rem}
 #top[hidden]+main{padding-bottom:.4rem}
 
 /* โทรศัพท์ : ยืดป้ายให้เต็มความสูงจอ */
@@ -190,6 +190,7 @@ dialog .acts .btn{flex:1}
 fieldset{border:0;padding:0;margin:0 0 .9rem;min-width:0}
 legend{font-weight:600;padding:0;margin-bottom:.25rem}
 .time3 label{font-weight:500;font-size:.9rem;margin:0}
+@media (max-width:380px){footer{font-size:.8rem;padding-left:.4rem;padding-right:.4rem}}
 @media (max-width:430px){.brand{gap:.5rem}.mark{width:42px;height:50px}.club{font-size:.95rem;max-width:6.2em}header{gap:.6rem}header .btn{padding:.35rem .5rem;font-size:.85rem}header .tools{gap:.4rem}}
 @media (max-width:800px){.dash{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:430px){.pb li{grid-template-columns:1fr auto;gap:0 .8rem}.pb .where{grid-column:1;grid-row:2}.pb .t{grid-column:2;grid-row:1/3}}
@@ -409,7 +410,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
 // ===== ตั้งค่า =====
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 const CLUB_NAME = 'DATA WERUN KAN';
-const APP_VERSION = '1.9';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '2.1';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
