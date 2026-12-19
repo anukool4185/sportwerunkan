@@ -178,8 +178,8 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
       <div class="field"><label for="r-email">อีเมล</label><input class="f" id="r-email" name="email" type="email" autocomplete="email"></div>
       <div class="field"><label for="r-phone">เบอร์โทร</label><input class="f" id="r-phone" name="phone" type="tel" autocomplete="tel"></div>
       <div class="field"><label for="r-pass">รหัสผ่าน (ไม่ใส่ก็ได้)</label><div class="pw"><input class="f" id="r-pass" name="password" type="password" autocomplete="new-password" aria-describedby="r-pass-h"><button type="button" data-eye="r-pass">แสดง</button></div>
-        <p class="hint" id="r-pass-h">อย่างน้อย 8 ตัว ระบบเข้ารหัสไว้ และแสดงให้ท่านดูได้เมื่อเข้าระบบ อย่าใช้รหัสเดียวกับอีเมล ธนาคาร หรือ We Run Thailand</p></div>
-      <label class="check"><input type="checkbox" name="consent"><span>ยินยอมให้เก็บชื่อ เลขประจำตัวประชาชน 4 ตัวท้าย อีเมล เบอร์โทร รหัสผ่าน (เข้ารหัสไว้และถอดกลับมาแสดงได้) สถิติการวิ่ง และประวัติการแก้ไข เพื่อให้ฉันสืบค้นข้อมูลของตนเอง ผู้ดูแลระบบเข้าถึงข้อมูลนี้ได้ และฉันขอให้ลบได้ทุกเมื่อ</span></label>
+        <p class="hint" id="r-pass-h">อย่างน้อย 8 ตัว ระบบเข้ารหัสไว้ และแสดงเมื่อเข้าระบบ ผู้ที่รู้เลข BIB กับอีเมลหรือเบอร์โทรของท่านจะเห็นรหัสนี้ได้ อย่าใช้รหัสเดียวกับอีเมล ธนาคาร หรือ We Run Thailand</p></div>
+      <label class="check"><input type="checkbox" name="consent"><span>ยินยอมให้เก็บชื่อ เลขประจำตัวประชาชน 4 ตัวท้าย อีเมล เบอร์โทร รหัสผ่าน (เข้ารหัสไว้และถอดกลับมาแสดงได้) สถิติการวิ่ง และประวัติการแก้ไข เพื่อให้ฉันสืบค้นข้อมูลของตนเอง ผู้ดูแลระบบและผู้ที่รู้เลข BIB กับอีเมลหรือเบอร์โทรของฉันเข้าถึงข้อมูลนี้ได้ และฉันขอให้ลบได้ทุกเมื่อ</span></label>
       <p class="err" role="alert" hidden></p>
       <button class="btn wide">เติมข้อมูลสำรองของท่าน</button>
       <p class="swap">มีข้อมูลแล้ว <button type="button" class="text-btn" data-go="login">เข้าระบบ/ตรวจสอบข้อมูล</button></p>
@@ -202,7 +202,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
       <div class="field"><label for="e-email">อีเมล</label><input class="f" id="e-email" name="email" type="email" autocomplete="email"></div>
       <div class="field"><label for="e-phone">เบอร์โทร</label><input class="f" id="e-phone" name="phone" type="tel" autocomplete="tel"></div>
       <div class="field"><label for="e-pass">รหัสผ่าน</label><input class="f" id="e-pass" name="password" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="e-pass-h">
-        <p class="hint" id="e-pass-h">รหัสใหม่ต้องยาวอย่างน้อย 8 ตัว ระบบเข้ารหัสไว้ และแสดงให้ท่านดูได้เมื่อเข้าระบบ อย่าใช้รหัสเดียวกับอีเมล ธนาคาร หรือ We Run Thailand</p></div>
+        <p class="hint" id="e-pass-h">รหัสใหม่ต้องยาวอย่างน้อย 8 ตัว ระบบเข้ารหัสไว้ และแสดงเมื่อเข้าระบบ ผู้ที่รู้เลข BIB กับอีเมลหรือเบอร์โทรของท่านจะเห็นรหัสนี้ได้ อย่าใช้รหัสเดียวกับอีเมล ธนาคาร หรือ We Run Thailand</p></div>
       <p class="err" role="alert" hidden></p>
       <button class="btn wide">บันทึกข้อมูล</button>
       <p class="swap"><button type="button" class="text-btn" id="edit-back">กลับโดยไม่บันทึก</button></p>
@@ -433,7 +433,7 @@ const day = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('th-TH', { day
 const pace = r => { const p = Math.round(r.sec / r.km); return Math.floor(p / 60) + ':' + two(p % 60) + ' นาที/กม.'; };
 const DISTANCES = [['5 กม.', 4.95, 5.05], ['10 กม.', 9.9, 10.1], ['ฮาล์ฟมาราธอน', 21, 21.2], ['มาราธอน', 42, 42.3]];
 
-const passText = m => m.hashed ? 'รหัสเดิมแสดงไม่ได้ กรุณาบันทึกใหม่' : m.password || 'ยังไม่มีข้อมูล';
+const passText = m => m.hashed ? 'เข้าระบบด้วยรหัสเดิมหนึ่งครั้งเพื่อให้แสดง' : m.password || 'ยังไม่มีข้อมูล';
 function renderHistory() {
   const cols = ['date', 'time', 'bib', 'first', 'last', 'idcard', 'email', 'phone', 'password'];
   $('rows').replaceChildren(...(full ? records.map((m, i) => {
