@@ -410,7 +410,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
 // ===== ตั้งค่า =====
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 const CLUB_NAME = 'DATA WERUN KAN';
-const APP_VERSION = '2.1';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '2.2';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -897,7 +897,7 @@ if ('serviceWorker' in navigator && location.protocol.startsWith('http')) naviga
 showInstallButton();
 
 /* ---------- ตรวจเวอร์ชันใหม่ทันทีที่เปิด ทั้งแอปและหน้าเว็บ ---------- */
-let lastCheck = 0, newPage = '', newVersion = '', laterVersion = '', hiddenAt = 0;
+let lastCheck = 0, newPage = '', newVersion = '', laterVersion = '', hiddenAt = 0, askTimer = 0;
 const versionIn = html => (html.match(/const APP_VERSION = '([^']+)'/) || [])[1];
 async function checkUpdate() {
   if (Date.now() - lastCheck < 30000) return;
@@ -915,7 +915,8 @@ function askUpdate() {
   const filled = id => [...$(id).querySelectorAll('input:not([type=checkbox])')].some(x => x.value);
   const busy = document.querySelector('dialog[open]') || !$('v-edit').hidden || (!$('v-register').hidden && filled('f-register')) ||
     ['l-email', 'l-phone', 'l-pass'].some(i => $(i).value);
-  if (busy) { setTimeout(askUpdate, 1500); return; }
+  clearTimeout(askTimer);
+  if (busy) { askTimer = setTimeout(askUpdate, 1500); return; }
   $('up-text').textContent = 'ท่านใช้เวอร์ชัน ' + APP_VERSION + ' อยู่ ต้องการอัปเดตเป็นเวอร์ชัน ' + newVersion + ' เลยหรือไม่ ใช้เวลาไม่กี่วินาที ข้อมูลของท่านไม่หาย';
   setErr($('dlg-update'), ''); $('dlg-update').showModal();
 }
@@ -937,6 +938,10 @@ document.addEventListener('visibilitychange', () => {
   newVersion ? askUpdate() : checkUpdate();
 });
 addEventListener('online', checkUpdate);
+// แอปในคอมพิวเตอร์มักเปิดค้างไว้ : ตรวจเมื่อคลิกกลับมาที่หน้าต่าง และทุก 5 นาที
+addEventListener('focus', () => { newVersion ? askUpdate() : checkUpdate(); });
+setInterval(() => { if (!document.hidden && !newVersion) checkUpdate(); }, 300000);
+if (inApp() && 'caches' in window) caches.open('runner-v1').then(c => c.put('app-installed', new Response('1'))).catch(() => {});
 $('ver').textContent = 'เวอร์ชัน ' + APP_VERSION;
 
 /* ---------- ทั่วไป ---------- */
