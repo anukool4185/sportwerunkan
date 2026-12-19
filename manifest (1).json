@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "DATA WERUN KAN",
+  "short_name": "WERUN KAN",
+  "description": "ดูข้อมูลและสถิติการวิ่งของตนเองด้วยเลข BIB",
+  "lang": "th",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#1B3FD6",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
