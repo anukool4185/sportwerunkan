@@ -71,7 +71,8 @@ input.f:focus{border-color:var(--track)}
 input.bib-num{display:block;width:100%;border:0;border-bottom:3px solid var(--ink);background:transparent;font-size:clamp(5rem,26vw,8rem);height:calc(1.05*clamp(5rem,26vw,8rem));padding:0 8px;text-transform:uppercase;border-radius:0}
 input.bib-num::placeholder{color:var(--rule)}
 .center{text-align:center}
-.scan{display:block;width:fit-content;margin:.9rem auto 0}
+.scan{display:flex;justify-content:center;flex-wrap:wrap;gap:.5rem;margin:.9rem 0 0}
+.scan .btn{padding:.3rem 1rem}
 .tear{border-top:3px dashed var(--rule);margin:1.4rem calc(-1*clamp(1.25rem,6vw,2.25rem)) 1.1rem}
 .field{margin-bottom:.9rem}
 .hint{color:var(--muted);font-size:.925rem}
@@ -106,7 +107,8 @@ input.bib-num::placeholder{color:var(--rule)}
 #top[hidden]+main{padding-top:.6rem}
 #v-login form,#v-register form{padding-top:.6rem}
 #v-login .bib-top,#v-register .bib-top{padding-top:.3rem;padding-bottom:.3rem}
-#v-login .scan,#v-register .scan{margin-top:.6rem;min-height:44px;padding:.3rem 1.3rem}
+#v-login .scan,#v-register .scan{margin-top:.6rem}
+#v-login .scan .btn,#v-register .scan .btn{min-height:44px}
 #v-login form{padding-bottom:.9rem}
 #v-login .tear{margin-top:.8rem;margin-bottom:.6rem}
 #v-login .tip{margin-bottom:.4rem}
@@ -221,7 +223,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
       <input class="bib-num" id="l-bib" name="bib" maxlength="30" placeholder="0000" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-controls="picks">
       </div>
       <div class="picks" id="picks" hidden></div></div>
-      <button type="button" class="btn line scan" data-scan="l-bib">สแกน BIB</button>
+      <div class="scan"><button type="button" class="btn line" data-scan="l-bib">สแกน BIB</button><button type="button" class="btn line" data-photo="l-bib">แนบบาร์โค้ด BIB</button></div>
       <div class="tear"></div>
       <p class="hint tip">กรอกอย่างน้อย 1 ช่อง ไม่แน่ใจให้เว้นว่าง</p>
       <div class="field"><label for="l-email">อีเมล</label><input class="f" id="l-email" name="email" type="email" autocomplete="email"></div>
@@ -242,7 +244,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
       <label class="center" for="r-bib">เลข BIB</label>
       <input class="bib-num" id="r-bib" name="bib" maxlength="30" placeholder="0000" autocomplete="off" autocapitalize="characters" spellcheck="false">
       </div></div>
-      <button type="button" class="btn line scan" data-scan="r-bib">สแกน BIB</button>
+      <div class="scan"><button type="button" class="btn line" data-scan="r-bib">สแกน BIB</button><button type="button" class="btn line" data-photo="r-bib">แนบบาร์โค้ด BIB</button></div>
       <div class="tear"></div>
       <div class="two">
         <div class="field"><label for="r-first">ชื่อ</label><input class="f" id="r-first" name="first" maxlength="60" autocomplete="given-name"></div>
@@ -333,6 +335,8 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
   <div class="acts"><button class="btn" id="n-ok" data-close autofocus>รับทราบ</button></div>
 </dialog>
 
+<input type="file" id="photo" accept="image/*" hidden>
+
 <dialog id="scan" aria-labelledby="s-h">
   <h2 id="s-h">สแกน BIB</h2>
   <div id="reader"></div>
@@ -410,7 +414,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
 // ===== ตั้งค่า =====
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 const CLUB_NAME = 'DATA WERUN KAN';
-const APP_VERSION = '2.5';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '2.7';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -791,6 +795,78 @@ function stopScan(s) {
   try { s.stop().then(() => { s.clear(); if (scanner === s) scanner = null; }).catch(() => {}); } catch {}
 }
 $('scan').addEventListener('close', () => stopScan(scanner));
+
+/* ---------- อ่านบาร์โค้ดหรือ QR จากรูปในเครื่อง (อ่านในเครื่อง ไม่ส่งรูปออกไปไหน) ---------- */
+let photoBtn = null;
+document.querySelectorAll('[data-photo]').forEach(b => b.onclick = () => { photoBtn = b; $('photo').value = ''; $('photo').click(); });
+$('photo').onchange = async () => {
+  const file = $('photo').files[0], b = photoBtn;
+  if (!file || !b || b.disabled) return;
+  const form = b.closest('form'), target = b.dataset.photo, label = b.textContent;
+  setErr(form, ''); b.disabled = true; b.textContent = 'กำลังอ่านรูป';
+  try {
+    const text = await readPhoto(file), bib = bibFrom(text);
+    if (!bib) throw new Error('อ่านรหัสได้ แต่ไม่ใช่เลข BIB: ' + text.slice(0, 40));
+    $(target).value = bib; fitBib($(target));
+    if (target === 'l-bib') { closePicks(); findBib(); }
+    $(target === 'l-bib' ? 'l-email' : 'r-first').focus({ preventScroll: true });
+  } catch (e) { setErr(form, e.message); }
+  finally { b.disabled = false; b.textContent = label; }
+};
+
+async function readPhoto(file) {
+  let img;
+  try { img = await createImageBitmap(file); } catch { throw new Error('เปิดรูปนี้ไม่ได้ ใช้รูป JPG หรือ PNG'); }
+  // ตัวอ่านในเครื่อง (มีใน Chrome บน Android) เร็วและอ่านรูปเอียงได้ดี
+  if ('BarcodeDetector' in window) {
+    try {
+      const all = await new BarcodeDetector().detect(img);
+      const hit = all.find(x => bibFrom(x.rawValue)) || all[0];
+      if (hit) return hit.rawValue;
+    } catch {}
+  }
+  await loadPhotoReader();
+  // ลองทั้งรูปก่อน แล้วลองเอียงและขยาย เผื่อถ่ายไม่ตรงหรือบาร์โค้ดเล็ก
+  const whole = [0, 0, 1, 1];
+  const tries = [[whole, 1600, 0], [whole, 2800, 0], [whole, 1600, 15], [whole, 1600, -15], [whole, 1600, 30], [whole, 1600, -30], [[.15, .15, .7, .7], 2400, 0]];
+  let other = '';
+  for (const t of tries) {
+    const found = await ZXingWASM.readBarcodes(await variant(img, ...t), { tryHarder: true, tryRotate: true, tryInvert: true, tryDownscale: true, maxNumberOfSymbols: 8 });
+    const good = found.filter(x => x.isValid && x.text);
+    const hit = good.find(x => bibFrom(x.text));
+    if (hit) return hit.text;
+    if (good[0]) other = other || good[0].text;
+  }
+  if (other) return other;
+  throw new Error('ไม่พบบาร์โค้ดในรูป ใช้รูปที่ชัดและเห็นบาร์โค้ดเต็ม หรือพิมพ์เลขเอง');
+}
+// ตัวอ่านบาร์โค้ดจากรูป โหลดเฉพาะเมื่อใช้ ระบุรุ่นและตรวจลายเซ็นไฟล์กันถูกแก้ไข
+let photoReader = null;
+function loadPhotoReader() {
+  return photoReader = photoReader || (async () => {
+    const base = 'https://cdn.jsdelivr.net/npm/zxing-wasm@3.1.9/dist/';
+    const wasm = fetch(base + 'reader/zxing_reader.wasm', { integrity: 'sha384-e1dVFHrX4R8BrSuqYyKC65taezRJ6znlrUR+y30+08/evqUQM6lF441rMNJmrBbu' }).then(r => r.arrayBuffer());
+    const code = new Promise((ok, no) => {
+      const s = document.createElement('script');
+      s.src = base + 'iife/reader/index.js'; s.crossOrigin = 'anonymous';
+      s.integrity = 'sha384-4bgR7L4gLLFj4JAqkIitb1UdvY6YljSWi2e40joYsNNWINRFTKQuWvMBMVIeFOgh';
+      s.onload = ok; s.onerror = no; document.head.append(s);
+    });
+    const [wasmBinary] = await Promise.all([wasm, code]);
+    await ZXingWASM.prepareZXingModule({ overrides: { wasmBinary }, fireImmediately: true });
+  })().catch(() => { photoReader = null; throw new Error('โหลดตัวอ่านรูปไม่ได้ ตรวจอินเทอร์เน็ต หรือพิมพ์เลขเอง'); });
+}
+function variant(img, [x, y, w, h], max, deg) {
+  const sw = img.width * w, sh = img.height * h, k = Math.min(max / Math.max(sw, sh), 3), cw = sw * k, ch = sh * k;
+  const a = deg * Math.PI / 180, c = document.createElement('canvas'), pad = 40;
+  c.width = Math.round(Math.abs(cw * Math.cos(a)) + Math.abs(ch * Math.sin(a))) + pad * 2;
+  c.height = Math.round(Math.abs(cw * Math.sin(a)) + Math.abs(ch * Math.cos(a))) + pad * 2;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+  g.translate(c.width / 2, c.height / 2); g.rotate(a);
+  g.drawImage(img, img.width * x, img.height * y, sw, sh, -cw / 2, -ch / 2, cw, ch);
+  return g.getImageData(0, 0, c.width, c.height);
+}
 
 /* ---------- ติดตั้งเป็นแอป ---------- */
 const ua = navigator.userAgent;
