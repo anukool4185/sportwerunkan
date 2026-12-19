@@ -320,7 +320,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
 <dialog id="notice" aria-labelledby="n-h">
   <h2 id="n-h">ระบบนี้ไม่ได้เชื่อมโยงกับ We Run Thailand</h2>
   <p>จัดทำขึ้นเพียงเพื่อให้สมาชิกสามารถสืบค้นข้อมูลของตนเองที่อาจลืมไปแล้ว</p>
-  <div class="acts"><button class="btn" data-close autofocus>รับทราบ</button></div>
+  <div class="acts"><button class="btn" id="n-ok" data-close autofocus>รับทราบ</button></div>
 </dialog>
 
 <dialog id="scan" aria-labelledby="s-h">
@@ -374,7 +374,8 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
 <dialog id="dlg-installed" aria-labelledby="id-h">
   <img class="logo" src="logo.webp" alt="DATA WERUN KAN">
   <h2 id="id-h">ติดตั้งแอปแล้ว</h2>
-  <p id="id-text"></p>
+  <p>แตะปุ่มด้านล่างเพื่อไปที่แอป ถ้าแอปไม่เปิดเอง ให้แตะไอคอน WERUN KAN</p>
+  <p class="hint" style="margin-top:.7rem">ระบบนี้ไม่ได้เชื่อมโยงกับ We Run Thailand จัดทำขึ้นเพียงเพื่อให้สมาชิกสืบค้นข้อมูลของตนเองที่อาจลืมไปแล้ว</p>
   <div class="acts"><button class="btn" id="id-go">ทราบแล้ว ไปที่แอป</button></div>
 </dialog>
 
@@ -399,7 +400,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
 // ===== ตั้งค่า =====
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 const CLUB_NAME = 'DATA WERUN KAN';
-const APP_VERSION = '1.4';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '1.5';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -461,8 +462,21 @@ function enter(out, isNew) {
   store.set(session); lastBib.set(out.bib);
   $('f-login').reset(); $('f-register').reset();
   apply(out); show('dash');
+  if (isNew && installEvent && !inApp()) installAfterSave(); else showNotice(isNew);
+}
+// เติมข้อมูลเสร็จ : ติดตั้งก่อน แล้วแจ้งทุกเรื่องรวมในหน้าต่างเดียวเมื่อติดตั้งเสร็จ
+async function installAfterSave() {
+  const e = installEvent; installEvent = null;
+  try {
+    await e.prompt();
+    const c = await e.userChoice;
+    if (c && c.outcome === 'dismissed' && session) showNotice(true, true);
+  } catch { installEvent = e; showNotice(true); }   // เบราว์เซอร์ต้องการให้แตะก่อน
+}
+function showNotice(isNew, noInstall) {
   // รับทราบข้อความแจ้งเตือนก่อน แล้วจึงถามเรื่องอัปเดตข้อมูล
-  $('notice').onclose = () => { $('notice').onclose = null; if (session) isNew ? installOrOpen(true) : $('ask').showModal(); };
+  $('n-ok').textContent = isNew && !noInstall && installEvent ? 'รับทราบ และติดตั้งแอป' : 'รับทราบ';
+  $('notice').onclose = () => { $('notice').onclose = null; if (session) isNew ? noInstall || installOrOpen(true) : $('ask').showModal(); };
   $('notice').showModal();
 }
 function apply(out) {
@@ -696,12 +710,17 @@ addEventListener('beforeinstallprompt', e => {
   e.preventDefault(); installEvent = e; wasInstalled.set(false); showInstallButton();
   if (wantInstall) { wantInstall = false; offerInstall(false); }
 });
-addEventListener('appinstalled', () => {
-  installEvent = null; wasInstalled.set(true);
-  if ($('dlg-install').open) $('dlg-install').close();
-  $('id-text').textContent = (isAndroid ? 'ไอคอน “WERUN KAN” อยู่บนหน้าจอโทรศัพท์ของท่านแล้ว' : 'ไอคอน “WERUN KAN” อยู่ในเครื่องของท่านแล้ว') +
-    ' แตะปุ่มด้านล่างเพื่อไปที่แอป ถ้าแอปไม่เปิดเอง ให้แตะที่ไอคอน ไม่ต้องใช้หน้าเว็บนี้อีก ปิดได้เลย';
+let toldInstalled = false;
+addEventListener('appinstalled', async () => {
+  installEvent = null; wantInstall = false; wasInstalled.set(true);
+  if (toldInstalled) return;   // บางเครื่องส่งสัญญาณซ้ำ แจ้งครั้งเดียวพอ
+  toldInstalled = true;
+  $('notice').onclose = null;
+  ['notice', 'ask', 'dlg-install'].forEach(i => { if ($(i).open) $(i).close(); });
+  const b = $('id-go');
+  b.disabled = isAndroid; b.textContent = isAndroid ? 'กำลังเตรียมแอป' : 'ทราบแล้ว ไปที่แอป';
   $('dlg-installed').showModal();
+  if (isAndroid) { await pause(2500); b.disabled = false; b.textContent = 'ทราบแล้ว ไปที่แอป'; }   // รอ Android วางแอปให้เสร็จ
 });
 
 const pause = ms => new Promise(ok => setTimeout(ok, ms));
@@ -717,7 +736,7 @@ function say(title, text) {
 function openApp() {
   const home = new URL('./', location.href);
   if (isAndroid) {
-    location.href = 'intent://' + home.host + home.pathname + '#Intent;scheme=https;S.browser_fallback_url=' + encodeURIComponent(home.href + '?install=1') + ';end';
+    location.href = 'intent://' + home.host + home.pathname + '#Intent;scheme=https;S.browser_fallback_url=' + encodeURIComponent(home.href + (wasInstalled.get() ? '' : '?install=1')) + ';end';
     return;
   }
   location.href = 'web+werunkan:open';
