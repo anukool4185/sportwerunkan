@@ -5,7 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#1B3FD6">
-<title>สมุดสถิตินักวิ่ง</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="apple-mobile-web-app-title" content="WERUN KAN">
+<title>DATA WERUN KAN</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;600;700&family=Saira+Extra+Condensed:wght@700;800&display=swap" rel="stylesheet">
@@ -27,7 +31,10 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--mat);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
 
 header{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem clamp(1rem,4vw,2.5rem);color:#fff}
-.club{font-weight:700;font-size:1.15rem}
+.brand{display:flex;align-items:center;gap:.7rem}
+.mark{flex:none;width:56px;height:56px;border-radius:50%;background:#fff url(logo.webp) 50.0% -3.4%/104.9% auto no-repeat}
+.logo{display:block;width:min(190px,52%);height:auto;margin:.2rem auto .8rem}
+.club{font-weight:700;font-size:1.2rem;line-height:1.2}
 main{flex:1;width:100%;max-width:1240px;margin:0 auto;padding:.5rem 1rem 2.5rem}
 footer{color:#fff;font-size:.875rem;padding:1rem;text-align:center}
 
@@ -36,6 +43,9 @@ footer{color:#fff;font-size:.875rem;padding:1rem;text-align:center}
 .btn:disabled{opacity:.6;cursor:progress}
 .btn.line{background:transparent;border:2px solid currentColor;color:inherit;font-weight:600}
 .btn.line:hover{background:rgba(27,63,214,.08)}
+header .tools{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
+dialog ol{margin:.8rem 0 0;padding-left:1.4rem}
+dialog li{margin-bottom:.35rem}
 header .btn{min-height:44px;padding:.35rem 1rem}
 header .btn.line:hover{background:var(--track-deep)}
 .text-btn{background:none;border:0;padding:.6rem .2rem;min-height:44px;color:var(--track);font-weight:600;text-decoration:underline;text-underline-offset:3px}
@@ -63,6 +73,8 @@ input.bib-num::placeholder{color:var(--rule)}
 .hint{color:var(--muted);font-size:.925rem}
 .pw{position:relative}
 .pw input{padding-right:4.6rem}
+/* ซ่อนรหัสด้วยหน้าตาแทน type=password เพื่อไม่ให้เบราว์เซอร์เติมหรือจำรหัสเอง */
+.pw input.hide{-webkit-text-security:disc}
 .pw button{position:absolute;right:4px;top:2px;bottom:2px;border:0;background:none;color:var(--track);font-weight:600;padding:0 .8rem}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 .8rem}
 .err{background:#FDECEE;color:var(--bad);border-radius:4px;padding:.65rem .85rem;margin:0 0 .9rem;font-weight:600}
@@ -123,6 +135,7 @@ dialog .acts .btn{flex:1}
 fieldset{border:0;padding:0;margin:0 0 .9rem;min-width:0}
 legend{font-weight:600;padding:0;margin-bottom:.25rem}
 .time3 label{font-weight:500;font-size:.9rem;margin:0}
+@media (max-width:430px){.brand{gap:.5rem}.mark{width:46px;height:46px}.club{font-size:.95rem;max-width:6.2em}header{gap:.6rem}header .btn{padding:.35rem .5rem;font-size:.85rem}header .tools{gap:.4rem}}
 @media (max-width:800px){.dash{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:430px){.pb li{grid-template-columns:1fr auto;gap:0 .8rem}.pb .where{grid-column:1;grid-row:2}.pb .t{grid-column:2;grid-row:1/3}}
 </style>
@@ -137,8 +150,8 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
 </svg>
 
 <header>
-  <div class="club" id="club"></div>
-  <button class="btn line" id="logout" hidden>ออกจากระบบ</button>
+  <div class="brand" id="brand"><span class="mark" aria-hidden="true"></span><div class="club" id="club"></div></div>
+  <div class="tools"><button class="btn" id="install" hidden>ติดตั้งแอป</button><button class="btn line" id="logout" hidden>ออกจากระบบ</button></div>
 </header>
 
 <main>
@@ -147,14 +160,15 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
     <span class="pins"></span>
     <h1 class="bib-top" style="font-size:1.1rem">ดูข้อมูลนักวิ่งของฉัน</h1>
     <form id="f-login" novalidate>
+      <img class="logo" src="logo.webp" alt="DATA WERUN KAN" width="546" height="687">
       <label class="center" for="l-bib">เลข BIB</label>
-      <input class="bib-num" id="l-bib" name="bib" maxlength="30" placeholder="0000" autocomplete="username" autocapitalize="characters" spellcheck="false">
+      <input class="bib-num" id="l-bib" name="bib" maxlength="30" placeholder="0000" autocomplete="off" autocapitalize="characters" spellcheck="false">
       <button type="button" class="btn line scan" data-scan="l-bib">สแกน BIB</button>
       <div class="tear"></div>
       <p class="hint" style="margin-bottom:.9rem">กรอกอย่างน้อยหนึ่งช่อง หรือทุกช่องที่จำได้ ใช้ข้อมูลเก่าที่เคยบันทึกไว้ก็ได้ ช่องที่ไม่แน่ใจให้เว้นว่างไว้</p>
       <div class="field"><label for="l-email">อีเมล</label><input class="f" id="l-email" name="email" type="email" autocomplete="email"></div>
       <div class="field"><label for="l-phone">เบอร์โทร</label><input class="f" id="l-phone" name="phone" type="tel" autocomplete="tel"></div>
-      <div class="field"><label for="l-pass">รหัสผ่าน</label><div class="pw"><input class="f" id="l-pass" name="password" type="password" autocomplete="current-password"><button type="button" data-eye="l-pass">แสดง</button></div></div>
+      <div class="field"><label for="l-pass">รหัสผ่าน</label><div class="pw"><input class="f hide" id="l-pass" name="password" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore><button type="button" data-eye="l-pass">แสดง</button></div></div>
       <p class="err" role="alert" hidden></p>
       <button class="btn wide">เข้าระบบ/ตรวจสอบข้อมูล</button>
       <p class="swap">ยังไม่มีข้อมูลในระบบ <button type="button" class="text-btn" data-go="register">เติมข้อมูลสำรองของท่าน</button></p>
@@ -166,6 +180,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
     <span class="pins"></span>
     <h1 class="bib-top" style="font-size:1.1rem">เติมข้อมูลสำรองของท่าน</h1>
     <form id="f-register" novalidate>
+      <img class="logo" src="logo.webp" alt="DATA WERUN KAN" width="546" height="687">
       <label class="center" for="r-bib">เลข BIB</label>
       <input class="bib-num" id="r-bib" name="bib" maxlength="30" placeholder="0000" autocomplete="off" autocapitalize="characters" spellcheck="false">
       <button type="button" class="btn line scan" data-scan="r-bib">สแกน BIB</button>
@@ -177,7 +192,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
       <div class="field"><label for="r-id">เลขประจำตัวประชาชน เฉพาะ 4 ตัวท้าย</label><input class="f" id="r-id" name="last4" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="r-id-h"><p class="hint" id="r-id-h">บันทึกเป็น xxxxxxxxx-1234 ไม่ต้องใส่เลขเต็ม</p></div>
       <div class="field"><label for="r-email">อีเมล</label><input class="f" id="r-email" name="email" type="email" autocomplete="email"></div>
       <div class="field"><label for="r-phone">เบอร์โทร</label><input class="f" id="r-phone" name="phone" type="tel" autocomplete="tel"></div>
-      <div class="field"><label for="r-pass">รหัสผ่าน (ไม่ใส่ก็ได้)</label><div class="pw"><input class="f" id="r-pass" name="password" type="password" autocomplete="new-password" aria-describedby="r-pass-h"><button type="button" data-eye="r-pass">แสดง</button></div>
+      <div class="field"><label for="r-pass">รหัสผ่าน (ไม่ใส่ก็ได้)</label><div class="pw"><input class="f hide" id="r-pass" name="password" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore aria-describedby="r-pass-h"><button type="button" data-eye="r-pass">แสดง</button></div>
         <p class="hint" id="r-pass-h">อย่างน้อย 8 ตัว ระบบเข้ารหัสไว้ และแสดงเมื่อเข้าระบบ ผู้ที่รู้เลข BIB กับอีเมลหรือเบอร์โทรของท่านจะเห็นรหัสนี้ได้ อย่าใช้รหัสเดียวกับอีเมล ธนาคาร หรือ We Run Thailand</p></div>
       <label class="check"><input type="checkbox" name="consent"><span>ยินยอมให้เก็บชื่อ เลขประจำตัวประชาชน 4 ตัวท้าย อีเมล เบอร์โทร รหัสผ่าน (เข้ารหัสไว้และถอดกลับมาแสดงได้) สถิติการวิ่ง และประวัติการแก้ไข เพื่อให้ฉันสืบค้นข้อมูลของตนเอง ผู้ดูแลระบบและผู้ที่รู้เลข BIB กับอีเมลหรือเบอร์โทรของฉันเข้าถึงข้อมูลนี้ได้ และฉันขอให้ลบได้ทุกเมื่อ</span></label>
       <p class="err" role="alert" hidden></p>
@@ -298,6 +313,21 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
   <div class="acts"><button class="btn line" data-close>ไม่ ดูข้อมูลอย่างเดียว</button><button class="btn" id="ask-yes">อัปเดตข้อมูล</button></div>
 </dialog>
 
+<dialog id="dlg-install" aria-labelledby="in-h">
+  <img class="logo" src="logo.webp" alt="DATA WERUN KAN" width="546" height="687">
+  <h2 id="in-h"></h2>
+  <p id="in-text"></p>
+  <ol id="in-steps" hidden></ol>
+  <div class="acts"><button class="btn line" data-close id="in-later">ไว้ทีหลัง</button><button class="btn" id="in-go">ติดตั้งแอป</button></div>
+</dialog>
+
+<dialog id="dlg-installed" aria-labelledby="id-h">
+  <img class="logo" src="logo.webp" alt="DATA WERUN KAN" width="546" height="687">
+  <h2 id="id-h">ติดตั้งแอปแล้ว</h2>
+  <p id="id-text"></p>
+  <div class="acts"><button class="btn" id="id-go">ทราบแล้ว ไปที่แอป</button></div>
+</dialog>
+
 <dialog id="dlg-verify" aria-labelledby="ve-h">
   <h2 id="ve-h">ยืนยันเพิ่มอีกหนึ่งอย่าง</h2>
   <form id="f-verify" novalidate>
@@ -311,7 +341,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
 <script>
 // ===== ตั้งค่า =====
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
-const CLUB_NAME = 'สมุดสถิตินักวิ่ง';
+const CLUB_NAME = 'DATA WERUN KAN';
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -319,6 +349,11 @@ const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls)
 const store = {
   get() { try { return JSON.parse(sessionStorage.getItem('runner')) || null; } catch { return null; } },
   set(v) { try { v ? sessionStorage.setItem('runner', JSON.stringify(v)) : sessionStorage.removeItem('runner'); } catch {} }
+};
+// จำเฉพาะเลข BIB ล่าสุด ให้แอปที่ติดตั้งเติมให้ ไม่จำรหัสผ่าน
+const lastBib = {
+  get() { try { return localStorage.getItem('runner-bib') || ''; } catch { return ''; } },
+  set(v) { try { localStorage.setItem('runner-bib', v); } catch {} }
 };
 let session = null, member = null, records = [], runs = [], full = false, toDelete = null, afterVerify = null;
 
@@ -338,6 +373,7 @@ async function api(action, data = {}) {
 function show(view) {
   ['login', 'register', 'loading', 'dash', 'edit'].forEach(v => $('v-' + v).hidden = v !== view);
   $('logout').hidden = view !== 'dash' && view !== 'edit';
+  $('brand').style.visibility = view === 'login' || view === 'register' ? 'hidden' : '';   // สองหน้านี้มีโลโก้เต็มแล้ว
   fitAll();
   window.scrollTo(0, 0);
 }
@@ -363,11 +399,11 @@ function onSubmit(id, busy, fn) {
 /* ---------- เข้า / ออก ---------- */
 function enter(out, isNew) {
   session = { token: out.token, bib: out.bib };
-  store.set(session);
+  store.set(session); lastBib.set(out.bib);
   $('f-login').reset(); $('f-register').reset();
   apply(out); show('dash');
   // รับทราบข้อความแจ้งเตือนก่อน แล้วจึงถามเรื่องอัปเดตข้อมูล
-  $('notice').onclose = () => { $('notice').onclose = null; if (!isNew && session) $('ask').showModal(); };
+  $('notice').onclose = () => { $('notice').onclose = null; if (session) isNew ? offerInstall(true) : $('ask').showModal(); };
   $('notice').showModal();
 }
 function apply(out) {
@@ -391,7 +427,12 @@ onSubmit('f-login', 'กำลังตรวจข้อมูล', async d => 
 });
 onSubmit('f-register', 'กำลังบันทึก', async (d, f) => {
   if (!f.consent.checked) throw new Error('ต้องยินยอมให้เก็บข้อมูลก่อนบันทึก');
-  enter(await api('register', { ...d, consent: true }), true);
+  try { enter(await api('register', { ...d, consent: true }), true); }
+  catch (e) {
+    if (e.code !== 'dup') throw e;
+    // มีข้อมูลแล้ว : ไม่บันทึกซ้ำ พาไปหน้าเข้าระบบพร้อมเลข BIB เดิม
+    f.reset(); $('l-bib').value = bibFrom(d.bib); show('login'); setErr($('f-login'), e.message);
+  }
 });
 $('logout').onclick = () => { api('logout').catch(() => {}); signOut(''); };
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
@@ -581,17 +622,65 @@ function stopScan(s) {
 }
 $('scan').addEventListener('close', () => stopScan(scanner));
 
+/* ---------- ติดตั้งเป็นแอป ---------- */
+const ua = navigator.userAgent;
+const isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+const isAndroid = /Android/.test(ua);
+const inChatApp = /Line\/|FBAN|FBAV|Instagram/i.test(ua);
+const inApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+let installEvent = null;
+
+function showInstallButton() { $('install').hidden = inApp() || !(installEvent || isIOS || inChatApp); }
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installEvent = e; showInstallButton(); });
+addEventListener('appinstalled', () => {
+  installEvent = null; showInstallButton(); $('install').hidden = true;
+  if ($('dlg-install').open) $('dlg-install').close();
+  $('id-text').textContent = (isAndroid ? 'ไอคอน “WERUN KAN” อยู่บนหน้าจอโทรศัพท์ของท่านแล้ว' : 'ไอคอน “WERUN KAN” อยู่ในเครื่องของท่านแล้ว') +
+    ' เปิดแอปแล้วลองเข้าระบบด้วยเลข BIB เพื่อทดสอบการใช้งาน ถ้าแอปไม่เปิดเอง ให้แตะที่ไอคอน';
+  $('dlg-installed').showModal();
+});
+
+function offerInstall(saved) {
+  if (inApp()) return;
+  let steps = [];
+  if (!installEvent) {
+    if (inChatApp) steps = ['กดเมนูของหน้าต่างนี้ (จุดสามจุด หรือปุ่มแชร์)', 'เลือก “เปิดในเบราว์เซอร์”', 'เข้าระบบ แล้วกด “ติดตั้งแอป” ด้านบน'];
+    else if (isIOS) steps = ['กดปุ่มแชร์ของเบราว์เซอร์ (สี่เหลี่ยมมีลูกศรชี้ขึ้น)', 'เลือก “เพิ่มไปยังหน้าจอโฮม”', 'กด “เพิ่ม” แล้วเปิดแอปจากหน้าจอโฮม'];
+    else steps = ['เปิดเมนูของเบราว์เซอร์', 'เลือก “ติดตั้งแอป” หรือ “เพิ่มลงในหน้าจอหลัก”', 'เปิดแอปจากไอคอนที่เพิ่มไว้'];
+  }
+  $('in-h').textContent = saved ? 'บันทึกข้อมูลแล้ว ติดตั้งแอปไว้ในเครื่อง' : 'ติดตั้งแอปไว้ในเครื่อง';
+  $('in-text').textContent = 'ครั้งต่อไปแตะไอคอนเพื่อเปิดดูข้อมูลได้เลย ไม่ต้องหาลิงก์' + (steps.length ? ' ทำตามขั้นตอนนี้' : '');
+  $('in-steps').replaceChildren(...steps.map(s => el('li', '', s))); $('in-steps').hidden = !steps.length;
+  $('in-go').hidden = !!steps.length; $('in-later').textContent = steps.length ? 'ทราบแล้ว' : 'ไว้ทีหลัง';
+  $('dlg-install').showModal();
+}
+$('install').onclick = () => offerInstall(false);
+$('in-go').onclick = async () => {
+  const e = installEvent; installEvent = null; showInstallButton();
+  $('dlg-install').close();
+  if (e) { try { await e.prompt(); } catch {} }
+};
+$('id-go').onclick = () => {
+  $('dlg-installed').close();
+  if (!isAndroid) return;   // บนคอมพิวเตอร์ เบราว์เซอร์เปิดหน้าต่างแอปให้เอง
+  const home = new URL('./', location.href);
+  location.href = 'intent://' + home.host + home.pathname + '#Intent;scheme=https;S.browser_fallback_url=' + encodeURIComponent(home.href) + ';end';
+};
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
+showInstallButton();
+
 /* ---------- ทั่วไป ---------- */
 document.querySelectorAll('[data-close]').forEach(b => b.onclick = () => b.closest('dialog').close());
 document.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => {
-  const i = $(b.dataset.eye), open = i.type === 'password';
-  i.type = open ? 'text' : 'password'; b.textContent = open ? 'ซ่อน' : 'แสดง';
+  const hidden = $(b.dataset.eye).classList.toggle('hide');
+  b.textContent = hidden ? 'แสดง' : 'ซ่อน';
 });
 
 (async function start() {
   document.title = $('club').textContent = CLUB_NAME;
   const bib = bibFrom(new URLSearchParams(location.search).get('bib') || '');
   if (bib) $('l-bib').value = bib;
+  else if (inApp()) $('l-bib').value = bibFrom(lastBib.get());
   session = store.get();
   // สแกน BIB ของคนอื่นในเครื่องเดิม ให้เข้าระบบ/ตรวจสอบข้อมูลใหม่
   if (session && bib && session.bib !== bib) { api('logout').catch(() => {}); session = null; store.set(null); }
