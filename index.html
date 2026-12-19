@@ -28,7 +28,7 @@ button{cursor:pointer}
 
 header{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem clamp(1rem,4vw,2.5rem);color:#fff}
 .club{font-weight:700;font-size:1.15rem}
-main{flex:1;width:100%;max-width:1080px;margin:0 auto;padding:.5rem 1rem 2.5rem}
+main{flex:1;width:100%;max-width:1240px;margin:0 auto;padding:.5rem 1rem 2.5rem}
 footer{color:#fff;font-size:.875rem;padding:1rem;text-align:center}
 
 .btn{min-height:48px;padding:.6rem 1.2rem;border:0;border-radius:4px;background:var(--mat);color:var(--ink);font-weight:700}
@@ -97,6 +97,20 @@ dl.info dd{font-weight:600;margin-bottom:.7rem;overflow-wrap:anywhere}
 .run .r{text-align:right}
 .empty{padding:1.4rem 0 .4rem;color:var(--muted)}
 
+#e-bib{font-size:4rem;white-space:nowrap}
+/* ประวัติข้อมูล */
+.history{grid-column:1/-1;min-width:0}
+.scroll{overflow-x:auto;margin-top:.9rem}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:.5rem .5rem;border-bottom:1px solid var(--rule);white-space:nowrap}
+th{background:var(--track);color:#fff;font-weight:600;white-space:normal;line-height:1.35;vertical-align:bottom}
+.swipe{display:none;font-weight:600;margin-top:.6rem}
+@media (max-width:1000px){.swipe{display:block}}
+td.new{background:#FFF3BF;font-weight:700}
+tr.last td:first-child{font-weight:700}
+.unlock{background:var(--mat);border-radius:6px;padding:1.1rem clamp(1rem,3vw,1.6rem);display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.unlock p{flex:1 1 260px}
+.unlock .btn{background:var(--ink);color:#fff}
 dialog{border:0;border-radius:6px;padding:1.5rem;width:min(460px,calc(100vw - 2rem));color:var(--ink);max-height:calc(100vh - 2rem);overflow:auto}
 dialog::backdrop{background:rgba(8,18,70,.72)}
 dialog h2{font-size:1.3rem;line-height:1.35;margin-bottom:.7rem}
@@ -137,7 +151,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
       <input class="bib-num" id="l-bib" name="bib" maxlength="30" placeholder="0000" autocomplete="username" autocapitalize="characters" spellcheck="false">
       <button type="button" class="btn line scan" data-scan="l-bib">สแกน BIB</button>
       <div class="tear"></div>
-      <p class="hint" style="margin-bottom:.9rem">กรอกอย่างน้อยหนึ่งช่อง หรือทุกช่องที่จำได้ ช่องที่ไม่แน่ใจให้เว้นว่างไว้</p>
+      <p class="hint" style="margin-bottom:.9rem">กรอกอย่างน้อยหนึ่งช่อง หรือทุกช่องที่จำได้ ใช้ข้อมูลเก่าที่เคยบันทึกไว้ก็ได้ ช่องที่ไม่แน่ใจให้เว้นว่างไว้</p>
       <div class="field"><label for="l-email">อีเมล</label><input class="f" id="l-email" name="email" type="email" autocomplete="email"></div>
       <div class="field"><label for="l-phone">เบอร์โทร</label><input class="f" id="l-phone" name="phone" type="tel" autocomplete="tel"></div>
       <div class="field"><label for="l-pass">รหัสผ่าน</label><div class="pw"><input class="f" id="l-pass" name="password" type="password" autocomplete="current-password"><button type="button" data-eye="l-pass">แสดง</button></div></div>
@@ -160,14 +174,38 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
         <div class="field"><label for="r-first">ชื่อ</label><input class="f" id="r-first" name="first" maxlength="60" autocomplete="given-name"></div>
         <div class="field"><label for="r-last">นามสกุล</label><input class="f" id="r-last" name="last" maxlength="60" autocomplete="family-name"></div>
       </div>
+      <div class="field"><label for="r-id">เลขประจำตัวประชาชน เฉพาะ 4 ตัวท้าย</label><input class="f" id="r-id" name="last4" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="r-id-h"><p class="hint" id="r-id-h">บันทึกเป็น xxxxxxxxx-1234 ไม่ต้องใส่เลขเต็ม</p></div>
       <div class="field"><label for="r-email">อีเมล</label><input class="f" id="r-email" name="email" type="email" autocomplete="email"></div>
       <div class="field"><label for="r-phone">เบอร์โทร</label><input class="f" id="r-phone" name="phone" type="tel" autocomplete="tel"></div>
       <div class="field"><label for="r-pass">รหัสผ่าน (ไม่ใส่ก็ได้)</label><div class="pw"><input class="f" id="r-pass" name="password" type="password" autocomplete="new-password" aria-describedby="r-pass-h"><button type="button" data-eye="r-pass">แสดง</button></div>
-        <p class="hint" id="r-pass-h">ถ้าต้องการใช้รหัสผ่าน ให้ตั้งใหม่อย่างน้อย 8 ตัว ไม่ซ้ำกับรหัสของ We Run Thailand หรือเว็บอื่น</p></div>
-      <label class="check"><input type="checkbox" name="consent"><span>ยินยอมให้เก็บชื่อ อีเมล เบอร์โทร และสถิติการวิ่ง เพื่อให้ฉันสืบค้นข้อมูลของตนเอง และขอให้ผู้ดูแลลบได้ทุกเมื่อ</span></label>
+        <p class="hint" id="r-pass-h">อย่างน้อย 8 ตัว ระบบเก็บรหัสนี้แบบไม่เข้ารหัส เพื่อแสดงให้ท่านดูภายหลัง อย่าใช้รหัสเดียวกับอีเมล ธนาคาร หรือ We Run Thailand</p></div>
+      <label class="check"><input type="checkbox" name="consent"><span>ยินยอมให้เก็บชื่อ เลขประจำตัวประชาชน 4 ตัวท้าย อีเมล เบอร์โทร รหัสผ่านแบบไม่เข้ารหัส สถิติการวิ่ง และประวัติการแก้ไข เพื่อให้ฉันสืบค้นข้อมูลของตนเอง ผู้ดูแลระบบเห็นข้อมูลนี้ได้ และฉันขอให้ลบได้ทุกเมื่อ</span></label>
       <p class="err" role="alert" hidden></p>
       <button class="btn wide">เติมข้อมูลสำรองของท่าน</button>
       <p class="swap">มีข้อมูลแล้ว <button type="button" class="text-btn" data-go="login">เข้าระบบ/ตรวจสอบข้อมูล</button></p>
+    </form>
+  </section>
+
+  <!-- แก้ไขข้อมูล -->
+  <section class="bib gate" id="v-edit" hidden>
+    <span class="pins"></span>
+    <h1 class="bib-top" style="font-size:1.1rem">แก้ไขข้อมูลสมาชิก</h1>
+    <form id="f-edit" novalidate>
+      <div class="bib-num" id="e-bib"></div>
+      <div class="tear"></div>
+      <p class="hint" style="margin-bottom:.9rem">แก้เฉพาะช่องที่เปลี่ยน ระบบจะบันทึกเป็นแถวใหม่ และเก็บข้อมูลเดิมไว้ในประวัติ</p>
+      <div class="two">
+        <div class="field"><label for="e-first">ชื่อ</label><input class="f" id="e-first" name="first" maxlength="60" autocomplete="given-name"></div>
+        <div class="field"><label for="e-last">นามสกุล</label><input class="f" id="e-last" name="last" maxlength="60" autocomplete="family-name"></div>
+      </div>
+      <div class="field"><label for="e-id">เลขประจำตัวประชาชน เฉพาะ 4 ตัวท้าย</label><input class="f" id="e-id" name="last4" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="e-id-h"><p class="hint" id="e-id-h">บันทึกเป็น xxxxxxxxx-1234 ไม่ต้องใส่เลขเต็ม</p></div>
+      <div class="field"><label for="e-email">อีเมล</label><input class="f" id="e-email" name="email" type="email" autocomplete="email"></div>
+      <div class="field"><label for="e-phone">เบอร์โทร</label><input class="f" id="e-phone" name="phone" type="tel" autocomplete="tel"></div>
+      <div class="field"><label for="e-pass">รหัสผ่าน</label><input class="f" id="e-pass" name="password" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="e-pass-h">
+        <p class="hint" id="e-pass-h">รหัสใหม่ต้องยาวอย่างน้อย 8 ตัว ระบบเก็บรหัสนี้แบบไม่เข้ารหัส เพื่อแสดงให้ท่านดูภายหลัง อย่าใช้รหัสเดียวกับอีเมล ธนาคาร หรือ We Run Thailand</p></div>
+      <p class="err" role="alert" hidden></p>
+      <button class="btn wide">บันทึกข้อมูล</button>
+      <p class="swap"><button type="button" class="text-btn" id="edit-back">กลับโดยไม่บันทึก</button></p>
     </form>
   </section>
 
@@ -175,6 +213,10 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
 
   <!-- ข้อมูลสมาชิก -->
   <section class="dash" id="v-dash" hidden>
+    <div class="unlock history" id="unlock" hidden>
+      <p><b>ข้อมูลบางส่วนยังปิดไว้</b><br>ยืนยันเพิ่มอีกหนึ่งอย่าง เพื่อดูรหัสผ่าน ประวัติ และแก้ไขข้อมูล</p>
+      <button class="btn" id="open-verify">ยืนยันเพื่อดูทั้งหมด</button>
+    </div>
     <div class="bib card-bib">
       <span class="pins"></span>
       <div class="bib-top">เลข BIB</div>
@@ -182,12 +224,13 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
         <div class="bib-num" id="d-bib"></div>
         <h1 id="d-name"></h1>
         <dl class="info">
+          <dt>เลขประจำตัวประชาชน</dt><dd id="d-id"></dd>
           <dt>อีเมล</dt><dd id="d-email"></dd>
           <dt>เบอร์โทร</dt><dd id="d-phone"></dd>
           <dt>รหัสผ่าน</dt><dd id="d-pass"></dd>
           <dt>ระยะสะสม</dt><dd id="d-total"></dd>
         </dl>
-        <button class="btn line wide" id="open-pass">ตั้งรหัสผ่านใหม่</button>
+        <button class="btn line wide" id="open-edit">แก้ไขข้อมูล</button>
       </div>
     </div>
     <div class="side">
@@ -197,6 +240,14 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
         <ul id="runs"></ul>
       </section>
     </div>
+    <section class="log history" id="hist" hidden>
+      <h2>ประวัติข้อมูล</h2>
+      <p class="hint">เรียงจากเก่าไปใหม่ ช่องสีเหลืองคือข้อมูลที่เปลี่ยนในครั้งนั้น อีเมล เบอร์โทร และรหัสผ่านทุกแถวใช้เข้าระบบได้ ถ้ารหัสใดรั่วให้ลบแถวนั้น</p>
+      <p class="swipe">เลื่อนตารางไปทางขวา เพื่อดูอีเมล เบอร์โทร รหัสผ่าน และปุ่มลบ</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="ตารางประวัติข้อมูล"><table>
+        <thead><tr><th>แถวที่</th><th>วันที่</th><th>เวลา</th><th>เลข BIB</th><th>ชื่อ</th><th>นามสกุล</th><th>เลขประจำตัวประชาชน</th><th>อีเมล</th><th>เบอร์โทร</th><th>รหัสผ่าน</th><th>ลบ</th></tr></thead>
+        <tbody id="rows"></tbody></table></div>
+    </section>
   </section>
 </main>
 
@@ -241,15 +292,19 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
   <div class="acts"><button class="btn line" data-close>เก็บไว้</button><button class="btn" id="do-del">ลบสถิติ</button></div>
 </dialog>
 
-<dialog id="dlg-pass" aria-labelledby="pa-h">
-  <h2 id="pa-h">ตั้งรหัสผ่านใหม่</h2>
-  <form id="f-pass" novalidate>
-    <p class="hint" style="margin-bottom:.8rem">ยืนยันอีเมลและเบอร์โทรที่บันทึกไว้ให้ตรงทั้งสองช่อง</p>
-    <div class="field"><label for="p-email">อีเมล</label><input class="f" id="p-email" name="email" type="email" autocomplete="email"></div>
-    <div class="field"><label for="p-phone">เบอร์โทร</label><input class="f" id="p-phone" name="phone" type="tel" autocomplete="tel"></div>
-    <div class="field"><label for="p-pass">รหัสผ่านใหม่ อย่างน้อย 8 ตัว</label><div class="pw"><input class="f" id="p-pass" name="password" type="password" autocomplete="new-password"><button type="button" data-eye="p-pass">แสดง</button></div></div>
+<dialog id="ask" aria-labelledby="as-h">
+  <h2 id="as-h">ท่านต้องการอัปเดตข้อมูลหรือไม่</h2>
+  <p>ถ้าอีเมล เบอร์โทร หรือรหัสผ่านเปลี่ยนไป บันทึกไว้ได้เลย ข้อมูลเดิมจะยังอยู่ในประวัติ</p>
+  <div class="acts"><button class="btn line" data-close>ไม่ ดูข้อมูลอย่างเดียว</button><button class="btn" id="ask-yes">อัปเดตข้อมูล</button></div>
+</dialog>
+
+<dialog id="dlg-verify" aria-labelledby="ve-h">
+  <h2 id="ve-h">ยืนยันเพิ่มอีกหนึ่งอย่าง</h2>
+  <form id="f-verify" novalidate>
+    <div class="field"><label for="v-proof">ใส่อย่างใดอย่างหนึ่งที่ยังไม่ได้ใช้เข้าระบบ</label><input class="f" id="v-proof" name="proof" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="v-h">
+      <p class="hint" id="v-h">เลขประจำตัวประชาชน 4 ตัวท้าย อีเมล เบอร์โทร หรือรหัสผ่าน ใช้ข้อมูลเก่าที่เคยบันทึกได้</p></div>
     <p class="err" role="alert" hidden></p>
-    <div class="acts"><button type="button" class="btn line" data-close>ยกเลิก</button><button class="btn">บันทึกรหัสผ่าน</button></div>
+    <div class="acts"><button type="button" class="btn line" data-close>ไว้ทีหลัง</button><button class="btn">ยืนยัน</button></div>
   </form>
 </dialog>
 
@@ -265,7 +320,7 @@ const store = {
   get() { try { return JSON.parse(sessionStorage.getItem('runner')) || null; } catch { return null; } },
   set(v) { try { v ? sessionStorage.setItem('runner', JSON.stringify(v)) : sessionStorage.removeItem('runner'); } catch {} }
 };
-let session = null, member = null, runs = [], toDelete = null;
+let session = null, member = null, records = [], runs = [], full = false, toDelete = null, afterVerify = null;
 
 async function api(action, data = {}) {
   let out;
@@ -281,8 +336,8 @@ async function api(action, data = {}) {
 }
 
 function show(view) {
-  ['login', 'register', 'loading', 'dash'].forEach(v => $('v-' + v).hidden = v !== view);
-  $('logout').hidden = view !== 'dash';
+  ['login', 'register', 'loading', 'dash', 'edit'].forEach(v => $('v-' + v).hidden = v !== view);
+  $('logout').hidden = view !== 'dash' && view !== 'edit';
   fitAll();
   window.scrollTo(0, 0);
 }
@@ -306,19 +361,26 @@ function onSubmit(id, busy, fn) {
 }
 
 /* ---------- เข้า / ออก ---------- */
-function enter(out) {
-  session = { token: out.token, bib: out.member.bib };
+function enter(out, isNew) {
+  session = { token: out.token, bib: out.bib };
   store.set(session);
   $('f-login').reset(); $('f-register').reset();
   apply(out); show('dash');
+  // รับทราบข้อความแจ้งเตือนก่อน แล้วจึงถามเรื่องอัปเดตข้อมูล
+  $('notice').onclose = () => { $('notice').onclose = null; if (!isNew && session) $('ask').showModal(); };
   $('notice').showModal();
 }
-function apply(out) { if (out.member) member = out.member; if (out.runs) runs = out.runs; render(); }
+function apply(out) {
+  if (out.records) { records = out.records; member = records[records.length - 1]; full = out.full; }
+  if (out.runs) runs = out.runs;
+  render();
+}
 function signOut(msg) {
-  session = member = null; runs = []; store.set(null);
+  session = member = afterVerify = null; runs = []; records = []; full = false; store.set(null);
+  $('notice').onclose = null;
   document.querySelectorAll('dialog[open]').forEach(d => d.close());
-  ['d-bib', 'd-name', 'd-email', 'd-phone', 'd-total', 'pb', 'runs'].forEach(i => $(i).textContent = '');
-  $('f-pass').reset(); $('f-run').reset();
+  ['d-bib', 'd-name', 'd-id', 'd-email', 'd-phone', 'd-pass', 'd-total', 'pb', 'runs', 'rows', 'e-bib'].forEach(i => $(i).textContent = '');
+  ['f-edit', 'f-verify', 'f-run'].forEach(i => $(i).reset());
   show('login'); setErr($('f-login'), msg);
 }
 
@@ -329,7 +391,7 @@ onSubmit('f-login', 'กำลังตรวจข้อมูล', async d => 
 });
 onSubmit('f-register', 'กำลังบันทึก', async (d, f) => {
   if (!f.consent.checked) throw new Error('ต้องยินยอมให้เก็บข้อมูลก่อนบันทึก');
-  enter(await api('register', { ...d, consent: true }));
+  enter(await api('register', { ...d, consent: true }), true);
 });
 $('logout').onclick = () => { api('logout').catch(() => {}); signOut(''); };
 document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
@@ -338,7 +400,7 @@ document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
 });
 
 /* ---------- ย่อเลข BIB ให้พอดีกรอบเสมอ ---------- */
-const FIT = ['l-bib', 'r-bib', 'd-bib'];
+const FIT = ['l-bib', 'r-bib', 'd-bib', 'e-bib'];
 const fitted = {};
 // วัดความกว้างจริงในช่อง แล้วลดขนาดจนเห็นครบทุกตัว
 function fitBib(n) {
@@ -371,13 +433,41 @@ const day = d => d ? new Date(d + 'T00:00:00').toLocaleDateString('th-TH', { day
 const pace = r => { const p = Math.round(r.sec / r.km); return Math.floor(p / 60) + ':' + two(p % 60) + ' นาที/กม.'; };
 const DISTANCES = [['5 กม.', 4.95, 5.05], ['10 กม.', 9.9, 10.1], ['ฮาล์ฟมาราธอน', 21, 21.2], ['มาราธอน', 42, 42.3]];
 
+const passText = m => m.hashed ? 'รหัสเดิมแสดงไม่ได้ กรุณาบันทึกใหม่' : m.password || 'ยังไม่มีข้อมูล';
+function renderHistory() {
+  const cols = ['date', 'time', 'bib', 'first', 'last', 'idcard', 'email', 'phone', 'password'];
+  $('rows').replaceChildren(...(full ? records.map((m, i) => {
+    const prev = records[i - 1], last = i === records.length - 1, tr = el('tr', last ? 'last' : '');
+    tr.append(el('td', '', (i + 1) + (last ? ' (ล่าสุด)' : '')));
+    cols.forEach((c, n) => tr.append(el('td', prev && n > 2 && prev[c] !== m[c] ? 'new' : '',
+      c === 'date' ? day(m.date) : c === 'password' ? passText(m) : m[c] || '-')));
+    const td = el('td'), b = el('button', 'text-btn del', 'ลบ');
+    b.setAttribute('aria-label', 'ลบแถวที่ ' + (i + 1));
+    b.onclick = () => askDelete('deleteRecord', m.id, 'ลบแถวนี้',
+      'แถวที่ ' + (i + 1) + ' วันที่ ' + day(m.date) + ' เวลา ' + m.time + ' ลบแล้วกู้คืนไม่ได้ และใช้ข้อมูลที่มีเฉพาะแถวนี้เข้าระบบไม่ได้อีก' +
+      (last ? ' ข้อมูลแถวก่อนหน้าจะเป็นข้อมูลล่าสุดแทน' : ''));
+    if (records.length > 1) td.append(b); else td.textContent = '-';
+    tr.append(td);
+    return tr;
+  }) : []));
+}
+function askDelete(action, id, title, text) {
+  toDelete = { action, id };
+  $('de-h').textContent = $('do-del').textContent = title; $('del-name').textContent = text;
+  setErr($('dlg-del'), ''); $('dlg-del').showModal();
+}
+
 function render() {
   $('d-bib').textContent = member.bib;
   fitBib($('d-bib'));
   $('d-name').textContent = (member.first + ' ' + member.last).trim();
   $('d-email').textContent = member.email || 'ยังไม่มีข้อมูล';
   $('d-phone').textContent = member.phone || 'ยังไม่มีข้อมูล';
-  $('d-pass').textContent = member.hasPassword ? 'ตั้งไว้แล้ว (เข้ารหัส แสดงไม่ได้)' : 'ยังไม่ได้ตั้ง';
+  const locked = 'ยืนยันเพิ่มเพื่อดู';
+  $('d-id').textContent = full ? member.idcard || 'ยังไม่มีข้อมูล' : locked;
+  $('d-pass').textContent = full ? passText(member) : locked;
+  $('unlock').hidden = full; $('hist').hidden = !full;
+  renderHistory();
   $('d-total').textContent = num(runs.reduce((a, r) => a + r.km, 0)) + ' กม. จาก ' + runs.length + ' รายการ';
 
   $('pb').replaceChildren(...DISTANCES.map(([name, lo, hi]) => {
@@ -395,7 +485,7 @@ function render() {
     if (r.id) {
       const b = el('button', 'text-btn del r', 'ลบ');
       b.setAttribute('aria-label', 'ลบ ' + r.event);
-      b.onclick = () => { toDelete = r; $('del-name').textContent = r.event + ' ' + day(r.date); setErr($('dlg-del'), ''); $('dlg-del').showModal(); };
+      b.onclick = () => askDelete('deleteRun', r.id, 'ลบสถิตินี้', r.event + ' ' + day(r.date));
       li.append(b);
     }
     return li;
@@ -415,12 +505,35 @@ onSubmit('f-run', 'กำลังบันทึก', async (d, f) => {
   apply(out); f.reset(); $('dlg-run').close();
 });
 $('do-del').onclick = () => run($('dlg-del'), $('do-del'), 'กำลังลบ', async () => {
-  apply(await api('deleteRun', { id: toDelete.id })); $('dlg-del').close();
+  apply(await api(toDelete.action, { id: toDelete.id })); $('dlg-del').close();
 });
-$('open-pass').onclick = () => { $('f-pass').reset(); setErr($('f-pass'), ''); $('dlg-pass').showModal(); };
-onSubmit('f-pass', 'กำลังบันทึก', async (d, f) => {
-  await api('setPassword', d); f.reset(); $('dlg-pass').close();
-  member.hasPassword = true; render(); $('d-pass').textContent = 'บันทึกรหัสผ่านใหม่แล้ว';
+
+/* ---------- ยืนยันเพิ่ม และแก้ไขข้อมูล ---------- */
+function needFull(next) {
+  if (full) return next();
+  afterVerify = next;
+  $('f-verify').reset(); setErr($('f-verify'), ''); $('dlg-verify').showModal();
+}
+function openEdit() {
+  const f = $('f-edit');
+  f.reset(); setErr(f, '');
+  $('e-bib').textContent = member.bib;
+  ['first', 'last', 'email', 'phone', 'password'].forEach(k => f.elements[k].value = member[k] || '');
+  f.elements.last4.value = (member.idcard || '').slice(-4);
+  f.elements.password.placeholder = member.hashed ? 'เว้นว่างไว้ ถ้าใช้รหัสเดิม' : '';
+  show('edit');
+}
+$('open-verify').onclick = () => needFull(() => {});
+$('open-edit').onclick = () => needFull(openEdit);
+$('ask-yes').onclick = () => { $('ask').close(); needFull(openEdit); };
+$('edit-back').onclick = () => show('dash');
+onSubmit('f-verify', 'กำลังตรวจข้อมูล', async (d, f) => {
+  if (!d.proof.trim()) throw new Error('ใส่ข้อมูลที่ใช้ยืนยัน');
+  apply(await api('verify', d)); f.reset(); $('dlg-verify').close();
+  const next = afterVerify; afterVerify = null; if (next) next();
+});
+onSubmit('f-edit', 'กำลังบันทึก', async d => {
+  apply(await api('update', d)); show('dash'); $('hist').scrollIntoView();
 });
 
 /* ---------- สแกน ---------- */
