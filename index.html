@@ -263,7 +263,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
       <div class="field"><label for="r-id">เลขประจำตัวประชาชน เฉพาะ 4 ตัวท้าย</label><input class="f" id="r-id" name="last4" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="r-id-h"><p class="hint" id="r-id-h">บันทึกเป็น xxxxxxxxx-1234 ไม่ต้องใส่เลขเต็ม</p></div>
       <div class="field"><label for="r-email">อีเมล</label><input class="f" id="r-email" name="email" type="email" autocomplete="email"></div>
       <div class="field"><label for="r-phone">เบอร์โทร</label><input class="f" id="r-phone" name="phone" type="tel" autocomplete="tel"></div>
-      <div class="field"><label for="r-pass">รหัสผ่าน (ไม่ใส่ก็ได้)</label><div class="pw"><input class="f hide" id="r-pass" name="password" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore aria-describedby="r-pass-h"><button type="button" data-eye="r-pass">แสดง</button></div>
+      <div class="field"><label for="r-pass">รหัสผ่าน (ล่าสุด ที่ตรงกับ Werun thailand)</label><div class="pw"><input class="f hide" id="r-pass" name="password" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore aria-describedby="r-pass-h"><button type="button" data-eye="r-pass">แสดง</button></div>
         <p class="hint" id="r-pass-h">อย่างน้อย 8 ตัว ระบบเข้ารหัสไว้ และแสดงเมื่อเข้าระบบ ผู้ที่รู้เลข BIB กับอีเมลหรือเบอร์โทรของท่านจะเห็นรหัสนี้ได้ อย่าใช้รหัสเดียวกับอีเมล ธนาคาร หรือ We Run Thailand</p></div>
       <label class="check"><input type="checkbox" name="consent"><span>ยินยอมให้เก็บชื่อ เลขประจำตัวประชาชน 4 ตัวท้าย อีเมล เบอร์โทร รหัสผ่าน (เข้ารหัสไว้และถอดกลับมาแสดงได้) สถิติการวิ่ง และประวัติการแก้ไข เพื่อให้ฉันสืบค้นข้อมูลของตนเอง ผู้ดูแลระบบและผู้ที่รู้เลข BIB กับอีเมลหรือเบอร์โทรของฉันเข้าถึงข้อมูลนี้ได้ และฉันขอให้ลบได้ทุกเมื่อ</span></label>
       <p class="err" role="alert" hidden></p>
@@ -424,7 +424,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
 // ===== ตั้งค่า =====
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 const CLUB_NAME = 'DATA WERUN KAN';
-const APP_VERSION = '2.8';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '2.9';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
