@@ -29,6 +29,7 @@ ul{padding:0;list-style:none}
 button,input{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--mat);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
+@media (prefers-reduced-motion:reduce){.btn,.btn-bio,.text-btn,input.f{transition:none}.btn:hover,.btn-bio:hover{transform:none}}
 
 header{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem clamp(1rem,4vw,2.5rem);color:#fff}
 .brand{display:flex;align-items:center;gap:.7rem}
@@ -39,20 +40,23 @@ main{flex:1;width:100%;max-width:1240px;margin:0 auto;padding:.5rem 1rem 2.5rem}
 #ver{white-space:nowrap;margin-left:.4em}
 footer{color:#fff;font-size:.875rem;padding:1rem;text-align:center}
 
-.btn{min-height:48px;padding:.6rem 1.2rem;border:0;border-radius:4px;background:var(--mat);color:var(--ink);font-weight:700}
-.btn:hover{background:#FFE063}
-.btn:disabled{opacity:.6;cursor:progress}
-.btn.line{background:transparent;border:2px solid currentColor;color:inherit;font-weight:600}
-.btn.line:hover{background:rgba(27,63,214,.08)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:.6rem 1.3rem;border:0;border-radius:13px;background:var(--mat);color:var(--ink);font-weight:700;letter-spacing:.01em;box-shadow:0 1px 2px rgba(11,27,92,.12),0 5px 16px rgba(11,27,92,.12);transition:transform .1s ease,box-shadow .16s ease,background .16s ease,border-color .16s ease}
+.btn:hover{background:#FFDC46;box-shadow:0 2px 4px rgba(11,27,92,.16),0 12px 26px rgba(11,27,92,.16);transform:translateY(-1px)}
+.btn:active{transform:translateY(1px);box-shadow:0 1px 2px rgba(11,27,92,.14)}
+.btn:disabled{opacity:.55;cursor:progress;transform:none;box-shadow:none}
+.btn.line{background:#fff;border:1.5px solid var(--rule);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(11,27,92,.06)}
+.btn.line:hover{background:var(--mist);border-color:var(--track);box-shadow:0 5px 16px rgba(11,27,92,.1)}
 header .tools{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
 dialog ol{margin:.8rem 0 0;padding-left:1.4rem}
 dialog li{margin-bottom:.6rem}
 #dlg-install ol{font-size:1.12rem;line-height:1.5}
 #dlg-install .logo,#dlg-installed .logo{width:110px}
 .share{width:1.7em;height:1.7em;vertical-align:-.45em;color:#0A6CFF}
-header .btn{min-height:44px;padding:.35rem 1rem}
-header .btn.line:hover{background:var(--track-deep)}
-.text-btn{background:none;border:0;padding:.6rem .2rem;min-height:44px;color:var(--track);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+header .btn{min-height:44px;padding:.35rem 1.1rem;border-radius:11px}
+header .btn.line{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.55);color:#fff;box-shadow:none}
+header .btn.line:hover{background:rgba(255,255,255,.18);border-color:#fff}
+.text-btn{background:none;border:0;padding:.5rem .2rem;min-height:44px;color:var(--track);font-weight:600;text-decoration:underline;text-decoration-thickness:1.5px;text-underline-offset:3px;border-radius:6px;transition:color .15s ease}
+.text-btn:hover{color:var(--track-deep)}
 .text-btn.del{color:var(--bad);font-size:.9rem}
 
 /* ป้าย BIB */
@@ -67,8 +71,14 @@ header .btn.line:hover{background:var(--track-deep)}
 .counts{display:flex;gap:.35rem}
 .counts span{background:var(--ink);color:#fff;border-radius:99px;padding:.05rem .6rem;font-size:.8rem;font-weight:600;line-height:1.5;white-space:nowrap}
 .counts span+span{background:#fff;color:var(--ink)}
-.bio-login{width:100%;margin-bottom:.4rem}
-.bio-or{text-align:center;color:var(--muted);font-size:.9rem;margin:.1rem 0 .3rem}
+.bio-or{display:flex;align-items:center;text-align:center;color:var(--muted);font-size:.85rem;margin:.75rem 0 0}
+.bio-or::before,.bio-or::after{content:"";flex:1;height:1px;background:var(--rule);margin:0 .7rem}
+.btn-bio{display:flex;align-items:center;justify-content:center;gap:.6rem;width:100%;min-height:52px;margin-top:.5rem;padding:.5rem 1rem;border:1.5px solid #B4EBCF;border-radius:13px;background:linear-gradient(180deg,#F4FDF8,#DFF6EA);color:#117A4A;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 1px 2px rgba(36,166,105,.14),0 7px 20px rgba(36,166,105,.16);transition:transform .1s ease,box-shadow .16s ease,background .16s ease}
+.btn-bio:hover{background:linear-gradient(180deg,#F9FEFC,#D2F2E1);box-shadow:0 2px 4px rgba(36,166,105,.18),0 12px 26px rgba(36,166,105,.2);transform:translateY(-1px)}
+.btn-bio:active{transform:translateY(1px);box-shadow:0 1px 2px rgba(36,166,105,.18)}
+.btn-bio:focus-visible{outline:3px solid var(--mat);outline-offset:2px}
+.btn-bio .fp{width:26px;height:26px;color:#19A061;flex:none}
+.btn-bio.busy{opacity:.7;cursor:progress}
 .bio-box{margin-top:.9rem;border-top:1px dashed var(--rule);padding-top:.9rem}
 .bio-on{font-weight:600;margin-bottom:.4rem}
 #bio-enable{margin-bottom:.5rem}
@@ -82,8 +92,8 @@ header .btn.line:hover{background:var(--track-deep)}
 .gate form{padding:1rem clamp(1.25rem,6vw,2.25rem) 2.25rem}
 .bib-num{font-family:var(--num);font-weight:800;line-height:1;text-align:center;letter-spacing:.01em}
 label{display:block;font-weight:600;margin-bottom:.25rem}
-input.f{width:100%;min-height:48px;padding:.5rem .8rem;border:2px solid var(--rule);border-radius:4px;background:#fff}
-input.f:focus{border-color:var(--track)}
+input.f{width:100%;min-height:48px;padding:.5rem .85rem;border:1.5px solid var(--rule);border-radius:11px;background:#fff;transition:border-color .15s ease,box-shadow .15s ease}
+input.f:focus{border-color:var(--track);box-shadow:0 0 0 3px rgba(27,63,214,.14);outline:none}
 input.bib-num{display:block;width:100%;border:0;border-bottom:3px solid var(--ink);background:transparent;font-size:clamp(5rem,26vw,8rem);height:calc(1.05*clamp(5rem,26vw,8rem));padding:0 8px;text-transform:uppercase;border-radius:0}
 input.bib-num::placeholder{color:var(--rule)}
 .center{text-align:center}
@@ -239,8 +249,6 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
     <span class="pins"></span>
     <div class="bib-top"><h1>ดูข้อมูลนักวิ่งของฉัน</h1><p class="counts" id="counts" hidden><span id="c-today"></span><span id="c-all"></span></p></div>
     <form id="f-login" novalidate>
-      <button type="button" class="btn bio-login" id="bio-login" hidden>แตะเพื่อเข้าด้วยลายนิ้วมือ</button>
-      <p class="bio-or" id="bio-or" hidden>หรือเข้าด้วยเลข BIB</p>
       <div class="head"><img class="logo" src="logo.webp" alt="DATA WERUN KAN"><div>
       <label class="center" for="l-bib" id="l-bib-t" aria-live="polite">เลข BIB</label>
       <input class="bib-num" id="l-bib" name="bib" maxlength="30" placeholder="0000" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-controls="picks">
@@ -254,6 +262,8 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
       <div class="field"><label for="l-pass">รหัสผ่าน</label><div class="pw"><input class="f hide" id="l-pass" name="password" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore><button type="button" data-eye="l-pass">แสดง</button></div></div>
       <p class="err" role="alert" hidden></p>
       <div class="enter"><button class="btn wide">เข้าระบบ/ตรวจสอบข้อมูล</button><button type="button" class="btn line" id="install" hidden>ติดตั้งแอป</button></div>
+      <p class="bio-or" id="bio-or" hidden>หรือ</p>
+      <button type="button" class="btn-bio" id="bio-login" hidden><svg class="fp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 12.5C4 9 6.6 3.2 12 3.2s8 5.8 8.4 9.3"/><path d="M5.7 16.4C6.5 14.5 7 12.4 7 10.6 7 7.6 9.2 5.2 12 5.2s5 2.4 5 5.4c0 1.6-.1 3.1-.4 4.5"/><path d="M8.7 18.6c.8-1.9 1.3-4.2 1.3-7 0-1.1.9-2 2-2s2 .9 2 2c0 2.2-.2 4.3-.7 6"/><path d="M12 11.2c0 3.5-.5 5.9-1.3 7.6"/></svg><span id="bio-login-t">เข้าด้วยลายนิ้วมือ</span></button>
       <p class="swap">ยังไม่มีข้อมูล <button type="button" class="text-btn" data-go="register">เติมข้อมูลสำรองของท่าน</button></p>
     </form>
   </section>
@@ -451,7 +461,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
 // ===== ตั้งค่า =====
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 const CLUB_NAME = 'DATA WERUN KAN';
-const APP_VERSION = '3.0';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '3.2';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -886,7 +896,14 @@ function renderDevices(list) {
 }
 
 // เข้าด้วยลายนิ้วมือ : ให้เครื่องตรวจลายนิ้วมือก่อน แล้วจึงส่งคีย์อุปกรณ์เข้าระบบ
-$('bio-login').onclick = () => run($('f-login'), $('bio-login'), 'กำลังตรวจลายนิ้วมือ', bioLogin);
+$('bio-login').onclick = async () => {
+  const b = $('bio-login'), t = $('bio-login-t'); if (b.disabled) return;
+  const label = t.textContent;
+  b.disabled = true; b.classList.add('busy'); t.textContent = 'กำลังตรวจลายนิ้วมือ'; setErr($('f-login'), '');
+  try { await bioLogin(); }
+  catch (e) { e.code === 'session' ? signOut(e.message) : setErr($('f-login'), e.message); }
+  finally { b.disabled = false; b.classList.remove('busy'); t.textContent = label; }
+};
 async function bioLogin() {
   const bs = bioStore.get();
   if (!bs || !bs.token) { updateBioUI(); throw new Error('เครื่องนี้ยังไม่ได้เปิดลายนิ้วมือ'); }
