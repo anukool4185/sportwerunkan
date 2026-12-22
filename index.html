@@ -67,6 +67,17 @@ header .btn.line:hover{background:var(--track-deep)}
 .counts{display:flex;gap:.35rem}
 .counts span{background:var(--ink);color:#fff;border-radius:99px;padding:.05rem .6rem;font-size:.8rem;font-weight:600;line-height:1.5;white-space:nowrap}
 .counts span+span{background:#fff;color:var(--ink)}
+.bio-login{width:100%;margin-bottom:.4rem}
+.bio-or{text-align:center;color:var(--muted);font-size:.9rem;margin:.1rem 0 .3rem}
+.bio-box{margin-top:.9rem;border-top:1px dashed var(--rule);padding-top:.9rem}
+.bio-on{font-weight:600;margin-bottom:.4rem}
+#bio-enable{margin-bottom:.5rem}
+#bio-manage{display:inline-block}
+.dev-list{margin:.7rem 0 0}
+.dev-list li{display:flex;justify-content:space-between;align-items:center;gap:.9rem;padding:.65rem 0;border-top:1px solid var(--rule)}
+.dev-list .meta{overflow-wrap:anywhere}
+.dev-list .meta small{display:block;color:var(--muted);font-size:.85rem}
+.dev-list .this{display:inline-block;margin-top:.15rem;color:var(--track);font-weight:600;font-size:.82rem}
 .gate{max-width:480px;margin:0 auto}
 .gate form{padding:1rem clamp(1.25rem,6vw,2.25rem) 2.25rem}
 .bib-num{font-family:var(--num);font-weight:800;line-height:1;text-align:center;letter-spacing:.01em}
@@ -228,6 +239,8 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
     <span class="pins"></span>
     <div class="bib-top"><h1>ดูข้อมูลนักวิ่งของฉัน</h1><p class="counts" id="counts" hidden><span id="c-today"></span><span id="c-all"></span></p></div>
     <form id="f-login" novalidate>
+      <button type="button" class="btn bio-login" id="bio-login" hidden>แตะเพื่อเข้าด้วยลายนิ้วมือ</button>
+      <p class="bio-or" id="bio-or" hidden>หรือเข้าด้วยเลข BIB</p>
       <div class="head"><img class="logo" src="logo.webp" alt="DATA WERUN KAN"><div>
       <label class="center" for="l-bib" id="l-bib-t" aria-live="polite">เลข BIB</label>
       <input class="bib-num" id="l-bib" name="bib" maxlength="30" placeholder="0000" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-controls="picks">
@@ -317,6 +330,12 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
           <dt>ระยะสะสม</dt><dd id="d-total"></dd>
         </dl>
         <button class="btn line wide" id="open-edit">แก้ไขข้อมูล</button>
+        <div class="bio-box" id="bio-box" hidden>
+          <button type="button" class="btn line wide" id="bio-enable" hidden>เปิดใช้ลายนิ้วมือในเครื่องนี้</button>
+          <p class="bio-on" id="bio-on" hidden>เปิดลายนิ้วมือในเครื่องนี้แล้ว · <button type="button" class="text-btn" id="bio-off">ปิดในเครื่องนี้</button></p>
+          <button type="button" class="text-btn" id="bio-manage">จัดการอุปกรณ์ลายนิ้วมือ</button>
+          <p class="err" id="bio-err" role="alert" hidden></p>
+        </div>
       </div>
     </div>
     <div class="side">
@@ -410,6 +429,14 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
   <div class="acts"><button class="btn line" data-close>ภายหลัง</button><button class="btn" id="up-go">อัปเดตเลย</button></div>
 </dialog>
 
+<dialog id="dlg-devices" aria-labelledby="dev-h">
+  <h2 id="dev-h">อุปกรณ์ที่เปิดลายนิ้วมือ</h2>
+  <p class="hint">ถ้าทำเครื่องหาย ให้ลบเครื่องนั้นเพื่อยกเลิกการเข้าด้วยลายนิ้วมือจากเครื่องนั้น</p>
+  <ul id="dev-list" class="dev-list"></ul>
+  <p class="err" id="dev-err" role="alert" hidden></p>
+  <div class="acts"><button class="btn" data-close>ปิด</button></div>
+</dialog>
+
 <dialog id="dlg-verify" aria-labelledby="ve-h">
   <h2 id="ve-h">ยืนยันเพิ่มอีกหนึ่งอย่าง</h2>
   <form id="f-verify" novalidate>
@@ -424,7 +451,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
 // ===== ตั้งค่า =====
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 const CLUB_NAME = 'DATA WERUN KAN';
-const APP_VERSION = '2.9';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '3.0';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -457,6 +484,7 @@ function show(view) {
   ['login', 'register', 'loading', 'dash', 'edit'].forEach(v => $('v-' + v).hidden = v !== view);
   $('logout').hidden = view !== 'dash' && view !== 'edit';
   $('top').hidden = view === 'login' || view === 'register';   // สองหน้านี้มีโลโก้เต็มแล้ว
+  updateBioUI();
   fitAll();
   window.scrollTo(0, 0);
 }
@@ -769,6 +797,112 @@ onSubmit('f-edit', 'กำลังบันทึก', async d => {
   apply(await api('update', d)); show('dash'); $('hist').scrollIntoView();
 });
 
+/* ---------- ลายนิ้วมือ (WebAuthn) : ปลดล็อกในเครื่องของสมาชิกเอง ---------- */
+const bioStore = {
+  get() { try { return JSON.parse(localStorage.getItem('runner-bio')) || null; } catch { return null; } },
+  set(v) { try { v ? localStorage.setItem('runner-bio', JSON.stringify(v)) : localStorage.removeItem('runner-bio'); } catch {} }
+};
+const b64u = {
+  enc(buf) { let s = ''; const b = new Uint8Array(buf); for (let i = 0; i < b.length; i++) s += String.fromCharCode(b[i]); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); },
+  dec(str) { str = str.replace(/-/g, '+').replace(/_/g, '/'); const bin = atob(str); const b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return b.buffer; }
+};
+const randBytes = n => { const a = new Uint8Array(n); crypto.getRandomValues(a); return a; };
+let bioSupported = false;
+async function initBio() {
+  try { bioSupported = !!(window.PublicKeyCredential && window.isSecureContext && await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()); }
+  catch { bioSupported = false; }
+  updateBioUI();
+}
+function updateBioUI() {
+  const bs = bioStore.get();
+  const canLogin = bioSupported && bs && bs.token;
+  $('bio-login').hidden = !canLogin; $('bio-or').hidden = !canLogin;
+  $('bio-box').hidden = !bioSupported || !member;
+  const onThis = bioSupported && member && bs && bs.bib === member.bib;
+  $('bio-enable').hidden = !bioSupported || onThis;
+  $('bio-on').hidden = !onThis;
+}
+function deviceName() {
+  const ua = navigator.userAgent;
+  const k = /iPhone/.test(ua) ? 'iPhone' : /iPad/.test(ua) ? 'iPad' : /Android/.test(ua) ? 'Android' : /Windows/.test(ua) ? 'Windows' : /Mac/.test(ua) ? 'Mac' : 'อุปกรณ์';
+  const d = new Date();
+  return k + ' ' + d.getFullYear() + '-' + two(d.getMonth() + 1) + '-' + two(d.getDate());
+}
+function bioErr(msg) { const p = $('bio-err'); p.textContent = msg || ''; p.hidden = !msg; }
+
+// เปิดใช้ : สร้างกุญแจลายนิ้วมือในเครื่อง แล้วขอคีย์อุปกรณ์จากระบบมาเก็บไว้
+$('bio-enable').onclick = () => needFull(() => run($('bio-box'), $('bio-enable'), 'กำลังตั้งค่า', async () => {
+  if (!bioSupported) throw new Error('เครื่องนี้ไม่รองรับลายนิ้วมือหรือสแกนหน้า');
+  let cred;
+  try {
+    cred = await navigator.credentials.create({ publicKey: {
+      challenge: randBytes(32),
+      rp: { name: 'DATA WERUN KAN', id: location.hostname },
+      user: { id: randBytes(16), name: member.bib, displayName: (member.first + ' ' + member.last).trim() || member.bib },
+      pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },
+      timeout: 60000, attestation: 'none'
+    } });
+  } catch (e) { throw new Error(e && e.name === 'NotAllowedError' ? 'ยกเลิก หรือลายนิ้วมือไม่ผ่าน' : 'ตั้งค่าลายนิ้วมือในเครื่องนี้ไม่ได้'); }
+  if (!cred) throw new Error('ตั้งค่าลายนิ้วมือไม่ได้');
+  const out = await api('enableDevice', { name: deviceName() });
+  bioStore.set({ bib: member.bib, credId: b64u.enc(cred.rawId), deviceId: out.deviceId, token: out.deviceToken });
+  bioErr(''); updateBioUI();
+}));
+
+// ปิดในเครื่องนี้ : ยกเลิกคีย์ที่ระบบ แล้วลบในเครื่อง
+$('bio-off').onclick = () => needFull(async () => {
+  bioErr('');
+  const bs = bioStore.get();
+  try { if (bs && bs.deviceId) await api('removeDevice', { id: bs.deviceId }); }
+  catch (e) { if (e.code === 'session') return signOut(e.message); bioErr(e.message); return; }
+  bioStore.set(null); updateBioUI();
+});
+
+// จัดการอุปกรณ์ทั้งหมด (ไว้ยกเลิกเครื่องที่หาย)
+$('bio-manage').onclick = () => needFull(() => openDevices());
+async function openDevices() {
+  $('dev-err').hidden = true; $('dev-err').textContent = '';
+  $('dev-list').replaceChildren(el('li', '', 'กำลังโหลด'));
+  $('dlg-devices').showModal();
+  try { renderDevices((await api('listDevices')).devices); }
+  catch (e) { $('dev-list').replaceChildren(); $('dev-err').textContent = e.message; $('dev-err').hidden = false; if (e.code === 'session') { $('dlg-devices').close(); signOut(e.message); } }
+}
+function renderDevices(list) {
+  const bs = bioStore.get();
+  $('dev-list').replaceChildren(...(list.length ? list.map(d => {
+    const li = el('li'), meta = el('div', 'meta');
+    meta.append(el('b', '', d.name || 'อุปกรณ์'), el('small', '', 'ใช้ล่าสุด ' + (d.lastUsed || d.opened || '-')));
+    if (bs && bs.deviceId === d.id) meta.append(el('span', 'this', 'เครื่องนี้'));
+    const rm = el('button', 'text-btn del', 'ลบ'); rm.type = 'button';
+    rm.onclick = () => run($('dlg-devices'), rm, 'กำลังลบ', async () => {
+      const res = await api('removeDevice', { id: d.id });
+      if (bs && bs.deviceId === d.id) { bioStore.set(null); updateBioUI(); }
+      renderDevices(res.devices);
+    });
+    li.append(meta, rm);
+    return li;
+  }) : [el('li', '', 'ยังไม่มีอุปกรณ์ที่เปิดลายนิ้วมือ')]));
+}
+
+// เข้าด้วยลายนิ้วมือ : ให้เครื่องตรวจลายนิ้วมือก่อน แล้วจึงส่งคีย์อุปกรณ์เข้าระบบ
+$('bio-login').onclick = () => run($('f-login'), $('bio-login'), 'กำลังตรวจลายนิ้วมือ', bioLogin);
+async function bioLogin() {
+  const bs = bioStore.get();
+  if (!bs || !bs.token) { updateBioUI(); throw new Error('เครื่องนี้ยังไม่ได้เปิดลายนิ้วมือ'); }
+  try {
+    await navigator.credentials.get({ publicKey: {
+      challenge: randBytes(32), rpId: location.hostname,
+      allowCredentials: bs.credId ? [{ type: 'public-key', id: b64u.dec(bs.credId), transports: ['internal'] }] : [],
+      userVerification: 'required', timeout: 60000
+    } });
+  } catch (e) {
+    throw new Error(e && e.name === 'NotAllowedError' ? 'ลายนิ้วมือไม่ผ่าน หรือยกเลิก ลองใหม่ หรือใส่รหัสผ่านด้านล่าง' : 'ใช้ลายนิ้วมือไม่ได้ ใส่เลข BIB กับรหัสผ่านแทน');
+  }
+  try { enter(await api('deviceLogin', { deviceToken: bs.token }), false); }
+  catch (e) { if (e.code === 'bio') { bioStore.set(null); updateBioUI(); } throw e; }
+}
+
 /* ---------- สแกน ---------- */
 let scanner = null, scanTarget = null;
 function bibFrom(text) {
@@ -1073,6 +1207,7 @@ document.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => {
   checkUpdate();
   // ปลุกระบบและเตรียมรายชื่อไว้ก่อน การค้นครั้งแรกจะได้ไม่ช้า
   if (!store.get()) bib ? findBib() : loadCounts();
+  initBio();
   session = store.get();
   // สแกน BIB ของคนอื่นในเครื่องเดิม ให้เข้าระบบ/ตรวจสอบข้อมูลใหม่
   if (session && bib && session.bib !== bib) { api('logout').catch(() => {}); session = null; store.set(null); }
