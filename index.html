@@ -227,6 +227,48 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
 @media (max-width:430px){.brand{gap:.5rem}.mark{width:42px;height:50px}.club{font-size:.95rem;max-width:6.2em}header{gap:.6rem}header .btn{padding:.35rem .5rem;font-size:.85rem}header .tools{gap:.4rem}}
 @media (max-width:800px){.dash{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:430px){.pb li{grid-template-columns:1fr auto;gap:0 .8rem}.pb .where{grid-column:1;grid-row:2}.pb .t{grid-column:2;grid-row:1/3}}
+
+/* โซนสีตามบทบาท */
+body[data-zone=ad]{--track:#C62828;--track-deep:#8E1F1F;--mist:#FDECEC;--rule:#F1C7C7}
+body[data-zone=rd]{--track:#1E8E5A;--track-deep:#145F3D;--mist:#E7F7EF;--rule:#BEE6D1}
+body[data-zone=admin]{--track:#3B4252;--track-deep:#272C3A;--mist:#EEF0F6;--rule:#CBD2E4}
+.staff{width:100%;max-width:1100px;margin:0 auto}
+.zone-banner{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;background:var(--track);color:#fff;border-radius:13px;padding:.75rem 1.1rem;margin:.2rem 0 1rem;box-shadow:0 6px 18px rgba(11,27,92,.16)}
+.zone-banner b{font-size:1.1rem;line-height:1.3}
+.zone-tag{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.5);border-radius:99px;padding:.1rem .7rem;font-size:.82rem;font-weight:600}
+.staff-bar{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;justify-content:space-between;margin-bottom:.8rem}
+.staff-tabs{display:flex;gap:.5rem;flex-wrap:wrap;margin-bottom:1rem}
+.staff-tabs .btn{padding:.4rem .95rem}
+.staff-tabs .btn:not(.on){background:#fff;border:1.5px solid var(--rule);color:var(--ink);font-weight:600}
+.panel{background:#fff;border-radius:13px;padding:1rem clamp(1rem,3vw,1.4rem);box-shadow:0 4px 16px rgba(11,27,92,.08)}
+.panel h2{font-size:1.15rem;margin-bottom:.6rem}
+.bsearch{display:flex;gap:.6rem;flex-wrap:wrap;margin-bottom:.8rem}
+.bsearch input{flex:1 1 200px}
+.bsearch input,.bsearch select{min-height:46px;border:1.5px solid var(--rule);border-radius:11px;padding:.5rem .8rem;background:#fff}
+.btable-wrap{overflow:auto;max-height:58vh;border:1px solid var(--rule);border-radius:10px}
+table.board{border-collapse:collapse;width:100%;font-size:.94rem}
+table.board th,table.board td{text-align:left;padding:.55rem .7rem;border-bottom:1px solid var(--rule);white-space:nowrap}
+table.board th{position:sticky;top:0;background:var(--track);color:#fff;z-index:1}
+table.board tbody tr{cursor:pointer}
+table.board tbody tr:hover{background:var(--mist)}
+.board .empty{padding:1.2rem;text-align:center;color:var(--muted)}
+.rbadge{display:inline-block;border-radius:99px;padding:.02rem .55rem;font-size:.78rem;font-weight:700}
+.rbadge.ad{background:#FDECEC;color:#C62828}.rbadge.rd{background:#E7F7EF;color:#157A4A}
+.rbadge.admin{background:#EEF0F6;color:#3B4252}.rbadge.off{background:#eee;color:#888}
+.muted{color:var(--muted)}
+.ack-box{background:#FFF8E1;border:1px solid #F3D88A;border-radius:10px;padding:.9rem;font-size:.95rem;line-height:1.65;margin-bottom:.8rem}
+.perm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:.4rem .8rem;margin:.5rem 0 .3rem}
+.perm-grid label{display:flex;gap:.5rem;align-items:flex-start;font-weight:500;font-size:.92rem}
+.perm-grid input{width:20px;height:20px;flex:none;margin-top:.1rem;accent-color:var(--track)}
+.role-row{display:flex;gap:.6rem;flex-wrap:wrap;align-items:center;margin:.5rem 0}
+.role-row select,.role-row input{min-height:44px;border:1.5px solid var(--rule);border-radius:10px;padding:.4rem .7rem;background:#fff}
+.sep{border-top:1px dashed var(--rule);margin:1rem 0}
+.vlist li{display:flex;justify-content:space-between;align-items:center;gap:.8rem;padding:.6rem 0;border-top:1px solid var(--rule)}
+.watch{grid-column:1/-1}
+.watch li{padding:.55rem 0;border-top:1px solid var(--rule);font-size:.92rem}
+#d-staffbar{grid-column:1/-1;margin-bottom:.2rem}
+#dlg-person{width:min(620px,calc(100vw - 2rem))}
+#dlg-person .scroll{max-height:40vh}
 </style>
 </head>
 <body>
@@ -265,6 +307,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
       <p class="bio-or" id="bio-or" hidden>หรือ</p>
       <button type="button" class="btn-bio" id="bio-login" hidden><svg class="fp" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 12.5C4 9 6.6 3.2 12 3.2s8 5.8 8.4 9.3"/><path d="M5.7 16.4C6.5 14.5 7 12.4 7 10.6 7 7.6 9.2 5.2 12 5.2s5 2.4 5 5.4c0 1.6-.1 3.1-.4 4.5"/><path d="M8.7 18.6c.8-1.9 1.3-4.2 1.3-7 0-1.1.9-2 2-2s2 .9 2 2c0 2.2-.2 4.3-.7 6"/><path d="M12 11.2c0 3.5-.5 5.9-1.3 7.6"/></svg><span id="bio-login-t">เข้าด้วยลายนิ้วมือ</span></button>
       <p class="swap">ยังไม่มีข้อมูล <button type="button" class="text-btn" data-go="register">เติมข้อมูลสำรองของท่าน</button></p>
+      <p class="swap"><button type="button" class="text-btn" id="go-admin">สำหรับผู้ดูแลระบบ</button></p>
     </form>
   </section>
 
@@ -288,6 +331,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
       <div class="field"><label for="r-phone">เบอร์โทร</label><input class="f" id="r-phone" name="phone" type="tel" autocomplete="tel"></div>
       <div class="field"><label for="r-pass">รหัสผ่าน (ล่าสุด ที่ตรงกับ Werun thailand)</label><div class="pw"><input class="f hide" id="r-pass" name="password" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore aria-describedby="r-pass-h"><button type="button" data-eye="r-pass">แสดง</button></div>
         <p class="hint" id="r-pass-h">อย่างน้อย 8 ตัว ระบบเข้ารหัสไว้ และแสดงเมื่อเข้าระบบ ผู้ที่รู้เลข BIB กับอีเมลหรือเบอร์โทรของท่านจะเห็นรหัสนี้ได้ อย่าใช้รหัสเดียวกับอีเมล ธนาคาร หรือ We Run Thailand</p></div>
+      <div class="field"><label for="r-venue">สนามวิ่ง (ถ้ามี)</label><select class="f" id="r-venue" name="venue"><option value="">— ไม่ระบุ / ให้ระบบจัดจากเลข BIB —</option></select></div>
       <label class="check"><input type="checkbox" name="consent"><span>ยินยอมให้เก็บชื่อ เลขประจำตัวประชาชน 4 ตัวท้าย อีเมล เบอร์โทร รหัสผ่าน (เข้ารหัสไว้และถอดกลับมาแสดงได้) สถิติการวิ่ง และประวัติการแก้ไข เพื่อให้ฉันสืบค้นข้อมูลของตนเอง ผู้ดูแลระบบและผู้ที่รู้เลข BIB กับอีเมลหรือเบอร์โทรของฉันเข้าถึงข้อมูลนี้ได้ และฉันขอให้ลบได้ทุกเมื่อ</span></label>
       <p class="err" role="alert" hidden></p>
       <button class="btn wide">เติมข้อมูลสำรองของท่าน</button>
@@ -310,6 +354,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
       <div class="field"><label for="e-id">เลขประจำตัวประชาชน เฉพาะ 4 ตัวท้าย</label><input class="f" id="e-id" name="last4" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="e-id-h"><p class="hint" id="e-id-h">บันทึกเป็น xxxxxxxxx-1234 ไม่ต้องใส่เลขเต็ม</p></div>
       <div class="field"><label for="e-email">อีเมล</label><input class="f" id="e-email" name="email" type="email" autocomplete="email"></div>
       <div class="field"><label for="e-phone">เบอร์โทร</label><input class="f" id="e-phone" name="phone" type="tel" autocomplete="tel"></div>
+      <div class="field"><label for="e-venue">สนามวิ่ง</label><select class="f" id="e-venue" name="venue"><option value="">— ไม่ระบุ —</option></select></div>
       <div class="field"><label for="e-pass">รหัสผ่าน</label><input class="f" id="e-pass" name="password" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="e-pass-h">
         <p class="hint" id="e-pass-h">รหัสใหม่ต้องยาวอย่างน้อย 8 ตัว ระบบเข้ารหัสไว้ และแสดงเมื่อเข้าระบบ ผู้ที่รู้เลข BIB กับอีเมลหรือเบอร์โทรของท่านจะเห็นรหัสนี้ได้ อย่าใช้รหัสเดียวกับอีเมล ธนาคาร หรือ We Run Thailand</p></div>
       <p class="err" role="alert" hidden></p>
@@ -322,6 +367,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
 
   <!-- ข้อมูลสมาชิก -->
   <section class="dash" id="v-dash" hidden>
+    <div id="d-staffbar" hidden><button type="button" class="btn line" id="to-console">← กลับแผงควบคุม</button></div>
     <div class="unlock history" id="unlock" hidden>
       <p><b>ข้อมูลบางส่วนยังปิดไว้</b><br>ยืนยันเพิ่มอีกหนึ่งอย่าง เพื่อดูรหัสผ่าน ประวัติ และแก้ไขข้อมูล</p>
       <button class="btn" id="open-verify">ยืนยันเพื่อดูทั้งหมด</button>
@@ -336,6 +382,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
           <dt>เลขประจำตัวประชาชน</dt><dd id="d-id"></dd>
           <dt>อีเมล</dt><dd id="d-email"></dd>
           <dt>เบอร์โทร</dt><dd id="d-phone"></dd>
+          <dt>สนาม</dt><dd id="d-venue"></dd>
           <dt>รหัสผ่าน</dt><dd id="d-pass"></dd>
           <dt>ระยะสะสม</dt><dd id="d-total"></dd>
         </dl>
@@ -362,6 +409,59 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
       <div class="scroll" tabindex="0" role="region" aria-label="ตารางประวัติข้อมูล"><table>
         <thead><tr><th>แถวที่</th><th>วันที่</th><th>เวลา</th><th>เลข BIB</th><th>ชื่อ</th><th>นามสกุล</th><th>เลขประจำตัวประชาชน</th><th>อีเมล</th><th>เบอร์โทร</th><th>รหัสผ่าน</th><th>ลบ</th></tr></thead>
         <tbody id="rows"></tbody></table></div>
+    </section>
+    <section class="log watch" id="v-watch" hidden>
+      <h2>ประวัติการเข้าดูข้อมูลของคุณ</h2>
+      <p class="hint">เมื่อ AD/RD ของสนามเปิดดูข้อมูลของคุณ ระบบบันทึกไว้ที่นี่ (ไม่รวมผู้ดูแลระบบ)</p>
+      <ul id="watch-list"></ul>
+    </section>
+  </section>
+
+  <!-- แผงควบคุม AD / RD / แอดมิน -->
+  <section class="staff" id="v-staff" hidden>
+    <div class="zone-banner" id="zone-banner"></div>
+    <div class="staff-bar">
+      <div class="staff-tabs" id="staff-tabs"></div>
+      <button type="button" class="btn line" id="to-mydata" hidden>ข้อมูลของฉัน</button>
+    </div>
+
+    <section class="panel" id="panel-members">
+      <h2 id="members-h">สมาชิก</h2>
+      <div class="bsearch">
+        <input id="bq" placeholder="ค้นเลข BIB / ชื่อ / นามสกุล / เบอร์โทร" autocomplete="off">
+        <select id="bvenue" hidden></select>
+        <button type="button" class="btn line" id="bq-clear">ล้าง</button>
+      </div>
+      <p class="err" id="board-err" role="alert" hidden></p>
+      <div class="btable-wrap"><table class="board">
+        <thead><tr id="board-head"></tr></thead>
+        <tbody id="board-body"></tbody></table></div>
+      <p class="hint" id="board-count" style="margin-top:.6rem"></p>
+    </section>
+
+    <section class="panel" id="panel-venues" hidden style="margin-top:1rem">
+      <h2>จัดการสนาม</h2>
+      <ul class="vlist" id="venue-list"></ul>
+      <div class="sep"></div>
+      <form id="f-venue" class="role-row" novalidate>
+        <input id="vn-code" name="code" placeholder="รหัสสนาม" maxlength="20" style="flex:1 1 120px">
+        <input id="vn-name" name="name" placeholder="ชื่อสนาม" maxlength="80" style="flex:2 1 180px">
+        <input id="vn-prefix" name="prefix" placeholder="คำนำหน้า BIB (ถ้ามี)" maxlength="20" style="flex:1 1 140px">
+        <button class="btn">บันทึกสนาม</button>
+      </form>
+      <p class="hint">คำนำหน้า BIB: ถ้าตั้งไว้ สมาชิกที่เลข BIB ขึ้นต้นด้วยคำนี้จะถูกจัดเข้าสนามนี้เองเมื่อไม่ได้เลือกสนาม</p>
+      <p class="err" id="venue-err" role="alert" hidden></p>
+    </section>
+
+    <section class="panel" id="panel-admin" hidden style="margin-top:1rem">
+      <h2>รหัสผ่านผู้ดูแลระบบหลัก</h2>
+      <form id="f-adminpass" class="role-row" novalidate>
+        <input id="ap-user" name="user" placeholder="ชื่อผู้ใช้ (เว้นว่าง = admin)" maxlength="40" style="flex:1 1 160px">
+        <input id="ap-pass" name="password" placeholder="รหัสผ่านใหม่ อย่างน้อย 6 ตัว" autocomplete="off" style="flex:1 1 200px">
+        <button class="btn">เปลี่ยนรหัส</button>
+      </form>
+      <p class="hint">ระบบเก็บประวัติรหัส จึงเข้าด้วยรหัสเก่าได้ จนกว่าจะลบแถวเก่าในแท็บ "ผู้ดูแลระบบ"</p>
+      <p class="err" id="adminpass-err" role="alert" hidden></p>
     </section>
   </section>
 </main>
@@ -447,6 +547,39 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
   <div class="acts"><button class="btn" data-close>ปิด</button></div>
 </dialog>
 
+<dialog id="dlg-admin" aria-labelledby="al-h">
+  <h2 id="al-h">เข้าสู่ระบบผู้ดูแล</h2>
+  <form id="f-admin" novalidate>
+    <div class="field"><label for="al-user">ชื่อผู้ใช้</label><input class="f" id="al-user" name="user" autocomplete="off" autocapitalize="none"></div>
+    <div class="field"><label for="al-pass">รหัสผ่าน</label><div class="pw"><input class="f hide" id="al-pass" name="password" autocomplete="off" autocapitalize="none" spellcheck="false"><button type="button" data-eye="al-pass">แสดง</button></div></div>
+    <p class="err" role="alert" hidden></p>
+    <div class="acts"><button type="button" class="btn line" data-close>ยกเลิก</button><button class="btn">เข้าสู่ระบบ</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-ack" aria-labelledby="ak-h">
+  <h2 id="ak-h">เงื่อนไขก่อนเปิดดูข้อมูล</h2>
+  <div class="ack-box" id="ack-text"></div>
+  <label class="check"><input type="checkbox" id="ack-ok"><span>ข้าพเจ้าได้ตรวจสอบและรับทราบเงื่อนไขนี้</span></label>
+  <p class="err" id="ack-err" role="alert" hidden style="margin-top:.5rem"></p>
+  <div class="acts"><button type="button" class="btn line" data-close>ยกเลิก</button><button type="button" class="btn" id="ack-go">เปิดดูข้อมูล</button></div>
+</dialog>
+
+<dialog id="dlg-person" aria-labelledby="pp-h">
+  <h2 id="pp-h"></h2>
+  <p class="muted" id="pp-sub" style="margin-bottom:.6rem"></p>
+  <dl class="info" id="pp-info" style="margin:0 0 .8rem"></dl>
+  <div class="scroll" tabindex="0"><table id="pp-hist" style="font-size:.9rem"></table></div>
+  <div id="pp-edit-wrap" style="margin-top:.8rem"></div>
+  <div id="pp-role-wrap"></div>
+  <p class="err" id="pp-err" role="alert" hidden style="margin-top:.6rem"></p>
+  <div class="acts">
+    <button type="button" class="btn line" id="pp-edit-btn" hidden>แก้ไขข้อมูล</button>
+    <button type="button" class="btn line" id="pp-role-btn" hidden>กำหนดบทบาท</button>
+    <button type="button" class="btn" data-close>ปิด</button>
+  </div>
+</dialog>
+
 <dialog id="dlg-verify" aria-labelledby="ve-h">
   <h2 id="ve-h">ยืนยันเพิ่มอีกหนึ่งอย่าง</h2>
   <form id="f-verify" novalidate>
@@ -461,7 +594,7 @@ legend{font-weight:600;padding:0;margin-bottom:.25rem}
 // ===== ตั้งค่า =====
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 const CLUB_NAME = 'DATA WERUN KAN';
-const APP_VERSION = '3.2';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '3.3';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -476,6 +609,7 @@ const lastBib = {
   set(v) { try { localStorage.setItem('runner-bib', v); } catch {} }
 };
 let session = null, member = null, records = [], runs = [], full = false, toDelete = null, afterVerify = null;
+let me = null, board = null, personBib = null, personData = null, openBib = null, openName = '', venueOpts = [], PERMS_CAT = [];
 
 async function api(action, data = {}) {
   let out;
@@ -491,8 +625,9 @@ async function api(action, data = {}) {
 }
 
 function show(view) {
-  ['login', 'register', 'loading', 'dash', 'edit'].forEach(v => $('v-' + v).hidden = v !== view);
-  $('logout').hidden = view !== 'dash' && view !== 'edit';
+  ['login', 'register', 'loading', 'dash', 'edit', 'staff'].forEach(v => $('v-' + v).hidden = v !== view);
+  $('logout').hidden = ['dash', 'edit', 'staff'].indexOf(view) < 0;
+  $('d-staffbar').hidden = !(view === 'dash' && isStaff());
   $('top').hidden = view === 'login' || view === 'register';   // สองหน้านี้มีโลโก้เต็มแล้ว
   updateBioUI();
   fitAll();
@@ -519,11 +654,15 @@ function onSubmit(id, busy, fn) {
 
 /* ---------- เข้า / ออก ---------- */
 function enter(out, isNew) {
-  session = { token: out.token, bib: out.bib };
+  session = { token: out.token, bib: out.bib || '' };
   sets = []; searching(false);
-  store.set(session); lastBib.set(out.bib);
+  store.set(session); if (out.bib) lastBib.set(out.bib);
   $('f-login').reset(); $('f-register').reset();
-  apply(out); show('dash');
+  if ($('f-admin')) $('f-admin').reset();
+  apply(out);
+  const staff = isStaff();
+  if (staff) { renderZoneBanner(); renderStaffTabs(); $('to-mydata').hidden = !member; loadBoard(); }
+  show(staff ? 'staff' : 'dash');
   if (isNew && installEvent && !inApp()) installAfterSave(); else showNotice(isNew);
 }
 // เติมข้อมูลเสร็จ : ติดตั้งก่อน แล้วแจ้งทุกเรื่องรวมในหน้าต่างเดียวเมื่อติดตั้งเสร็จ
@@ -538,20 +677,26 @@ async function installAfterSave() {
 function showNotice(isNew, noInstall) {
   // รับทราบข้อความแจ้งเตือนก่อน แล้วจึงถามเรื่องอัปเดตข้อมูล
   $('n-ok').textContent = isNew && !noInstall && installEvent ? 'รับทราบ และติดตั้งแอป' : 'รับทราบ';
-  $('notice').onclose = () => { $('notice').onclose = null; if (session) isNew ? noInstall || installOrOpen(true) : $('ask').showModal(); };
+  $('notice').onclose = () => { $('notice').onclose = null; if (session && (member || !isStaff())) { isNew ? noInstall || installOrOpen(true) : $('ask').showModal(); } };
   $('notice').showModal();
 }
 function apply(out) {
   if (out.records) { records = out.records; member = records[records.length - 1]; full = out.full; }
+  else if (out.me && out.me.main) { records = []; member = null; }
   if (out.runs) runs = out.runs;
+  if (out.me) me = out.me;
+  applyZone();
   render();
+  if ('watchers' in out) renderWatchers(out.watchers);
 }
 function signOut(msg) {
-  session = member = afterVerify = null; runs = []; records = []; full = false; store.set(null);
+  session = member = afterVerify = me = null; runs = []; records = []; full = false; board = null; store.set(null);
+  applyZone();
   $('notice').onclose = null;
   document.querySelectorAll('dialog[open]:not(#dlg-update)').forEach(d => d.close());
   ['d-bib', 'd-name', 'd-id', 'd-email', 'd-phone', 'd-pass', 'd-total', 'pb', 'runs', 'rows', 'e-bib'].forEach(i => $(i).textContent = '');
   ['f-edit', 'f-verify', 'f-run'].forEach(i => $(i).reset());
+  $('v-watch').hidden = true;
   show('login'); setErr($('f-login'), msg); loadCounts();
 }
 
@@ -723,11 +868,13 @@ function askDelete(action, id, title, text) {
 }
 
 function render() {
+  if (!member) return;
   $('d-bib').textContent = member.bib;
   fitBib($('d-bib'));
   $('d-name').textContent = (member.first + ' ' + member.last).trim();
   $('d-email').textContent = member.email || 'ยังไม่มีข้อมูล';
   $('d-phone').textContent = member.phone || 'ยังไม่มีข้อมูล';
+  $('d-venue').textContent = me && me.venueName ? me.venueName : (me && me.venue ? me.venue : 'ไม่ระบุ');
   const locked = 'ยืนยันเพิ่มเพื่อดู';
   $('d-id').textContent = full ? member.idcard || 'ยังไม่มีข้อมูล' : locked;
   $('d-pass').textContent = full ? passText(member) : locked;
@@ -791,6 +938,7 @@ function openEdit() {
   $('e-bib').textContent = member.bib;
   ['first', 'last', 'email', 'phone', 'password'].forEach(k => f.elements[k].value = member[k] || '');
   f.elements.last4.value = (member.idcard || '').slice(-4);
+  if (f.elements.venue) f.elements.venue.value = member.venue || '';
   f.elements.password.placeholder = member.hashed ? 'พิมพ์รหัสที่ต้องการเก็บไว้ดู' : '';
   show('edit');
 }
@@ -1206,8 +1354,214 @@ document.querySelectorAll('[data-eye]').forEach(b => b.onclick = () => {
   b.textContent = hidden ? 'แสดง' : 'ซ่อน';
 });
 
+/* ---------- แผงควบคุม AD / RD / แอดมิน ---------- */
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const setErr2 = (p, msg) => { p.textContent = msg || ''; p.hidden = !msg; };
+const isStaff = () => me && me.zone && me.zone !== 'member';
+const can = p => me && (me.main || (me.perms || []).indexOf(p) >= 0);
+const nameOfVenue = code => { const v = venueOpts.find(x => x.code === code); return v ? v.name : code; };
+function applyZone() { document.body.dataset.zone = (me && me.zone) || 'member'; }
+
+const ZONE = { ad: 'AD WeRun — โซนผู้ดูแลสนาม', rd: 'RD WeRun — โซนผู้ประสานสนาม', admin: 'ผู้ดูแลระบบ' };
+function renderZoneBanner() {
+  const z = (me && me.zone) || 'member';
+  const vn = me && (me.venueName || me.venue) ? ' · สนาม ' + (me.venue ? me.venue + ' ' : '') + (me.venueName || '') : '';
+  $('zone-banner').innerHTML = '<b>' + esc(me && me.main ? 'ผู้ดูแลระบบ (แอดมินหลัก)' : ZONE[z] || 'ผู้ใช้') + '</b>' +
+    '<span class="zone-tag">' + esc(z === 'admin' ? 'แอดมิน' : z.toUpperCase()) + '</span><span>' + esc(vn) + '</span>';
+}
+function renderStaffTabs() {
+  const tabs = [['members', 'สมาชิก']];
+  if (can('venue')) tabs.push(['venues', 'จัดการสนาม']);
+  if (me && me.main) tabs.push(['admin', 'รหัสแอดมิน']);
+  $('staff-tabs').replaceChildren(...tabs.map(t => {
+    const b = el('button', 'btn', t[1]); b.type = 'button'; b.dataset.panel = t[0];
+    b.onclick = () => showPanel(t[0]); return b;
+  }));
+  showPanel('members');
+}
+function showPanel(k) {
+  ['members', 'venues', 'admin'].forEach(p => { const n = $('panel-' + p); if (n) n.hidden = p !== k; });
+  [...$('staff-tabs').children].forEach(b => b.classList.toggle('on', b.dataset.panel === k));
+  if (k === 'venues') renderVenuePanel();
+}
+
+async function loadBoard() {
+  setErr2($('board-err'), '');
+  try { renderBoard(await api('staffBoard', { q: $('bq').value, venue: $('bvenue').value || '' })); }
+  catch (e) { if (e.code === 'session') return signOut(e.message); setErr2($('board-err'), e.message); }
+}
+let boardTimer = 0;
+$('bq').addEventListener('input', () => { clearTimeout(boardTimer); boardTimer = setTimeout(loadBoard, 300); });
+$('bq-clear').onclick = () => { $('bq').value = ''; loadBoard(); };
+$('bvenue').addEventListener('change', loadBoard);
+
+function badge(cls, txt) { return el('span', 'rbadge ' + cls, txt); }
+function roleCell(row) {
+  const td = el('td');
+  if (row.tier > 0) td.append(badge('admin', 'แอดมิน' + (row.tier > 1 ? ' ' + row.tier : '')));
+  else if (row.role === 'AD') td.append(badge(row.active ? 'ad' : 'off', 'AD' + (row.active ? '' : ' (ปิด)')));
+  else if (row.role === 'RD') td.append(badge(row.active ? 'rd' : 'off', 'RD' + (row.active ? '' : ' (ปิด)')));
+  else td.append(document.createTextNode('-'));
+  return td;
+}
+function renderBoard(res) {
+  board = res;
+  const admin = res.isMain || (me && me.tier > 0);
+  const bv = $('bvenue'); bv.hidden = !admin;
+  if (admin) { const cur = bv.value; bv.innerHTML = '<option value="">ทุกสนาม</option>' + venueOpts.map(v => '<option value="' + esc(v.code) + '">' + esc(v.code + ' — ' + v.name) + '</option>').join(''); bv.value = cur; }
+  const cols = admin ? ['เลข BIB', 'ชื่อ', 'สนาม', 'บทบาท'] : ['เลข BIB', 'ชื่อ', 'บทบาท'];
+  $('board-head').replaceChildren(...cols.map(c => el('th', '', c)));
+  $('board-body').replaceChildren(...(res.rows.length ? res.rows.map(row => {
+    const tr = el('tr');
+    tr.append(el('td', '', row.bib), el('td', '', row.name || '-'));
+    if (admin) tr.append(el('td', '', row.venueName || row.venue || '-'));
+    tr.append(roleCell(row));
+    tr.onclick = () => askOpen(row.bib, row.name);
+    return tr;
+  }) : [(() => { const tr = el('tr'), td = el('td', 'empty', 'ไม่พบสมาชิก'); td.colSpan = cols.length; tr.append(td); return tr; })()]));
+  $('board-count').textContent = 'พบ ' + res.rows.length + ' คน' + (res.more ? ' (แสดง 1000 คนแรก พิมพ์ค้นหาให้แคบลง)' : '');
+}
+
+/* เปิดดูเชิงลึก : ต้องรับทราบเงื่อนไขก่อน */
+function askOpen(bib, name) {
+  openBib = bib; openName = name;
+  $('ack-text').textContent = 'ข้อมูลที่ท่านกำลังจะเปิดดูเป็นข้อมูลส่วนบุคคลของ ' + (name || bib) + ' ท่านตกลงใช้เพื่อการดูแลสมาชิกเท่านั้น จะไม่นำไปใช้ในทางที่ทำให้เจ้าของข้อมูลเสียหาย หากพบการกระทำที่ไม่ถูกต้องหรือละเมิด เจ้าของข้อมูลสามารถดำเนินการตามกฎหมาย ระบบจะบันทึกการเข้าดูนี้ (ชื่อ-นามสกุลเจ้าของ รหัสสนาม ชื่อสนาม วันเวลา) และแจ้งให้เจ้าของข้อมูลตรวจสอบได้';
+  $('ack-ok').checked = false; setErr2($('ack-err'), '');
+  $('dlg-ack').showModal();
+}
+$('ack-go').onclick = () => {
+  if (!$('ack-ok').checked) return setErr2($('ack-err'), 'กรุณาติ๊กรับทราบก่อน');
+  run($('dlg-ack'), $('ack-go'), 'กำลังเปิด', async () => {
+    const res = await api('staffOpen', { bib: openBib, ack: true });
+    $('dlg-ack').close(); renderPerson(res);
+  });
+};
+
+function renderPersonHist(recs) {
+  const head = '<thead><tr><th>#</th><th>วันที่</th><th>ชื่อ</th><th>นามสกุล</th><th>อีเมล</th><th>เบอร์</th><th>รหัส</th></tr></thead>';
+  const body = recs.map((m, i) => '<tr><td>' + (i + 1) + '</td><td>' + esc(day(m.date)) + '</td><td>' + esc(m.first) + '</td><td>' + esc(m.last) + '</td><td>' + esc(m.email) + '</td><td>' + esc(m.phone) + '</td><td>' + (m.hashed ? '—' : esc(m.password || '')) + '</td></tr>').join('');
+  $('pp-hist').innerHTML = head + '<tbody>' + body + '</tbody>';
+}
+function renderPerson(res) {
+  personData = res; personBib = res.bib;
+  const cur = res.records[res.records.length - 1];
+  $('pp-h').textContent = (cur.first + ' ' + cur.last).trim() + ' · ' + res.bib;
+  $('pp-sub').textContent = 'สนาม ' + (res.venueName || res.venue || 'ไม่ระบุ');
+  $('pp-info').replaceChildren();
+  const add = (k, v) => $('pp-info').append(el('dt', '', k), el('dd', '', v || '-'));
+  add('เลขประจำตัวประชาชน', cur.idcard); add('อีเมล', cur.email); add('เบอร์โทร', cur.phone);
+  add('รหัสผ่าน', cur.hashed ? 'รหัสเก่าแสดงไม่ได้' : (cur.password || 'ยังไม่มี'));
+  renderPersonHist(res.records);
+  $('pp-edit-wrap').replaceChildren(); $('pp-role-wrap').replaceChildren();
+  $('pp-edit-btn').hidden = !res.canEdit;
+  $('pp-role-btn').hidden = !(me && (me.main || can('ad') || can('rd')));
+  setErr2($('pp-err'), '');
+  $('dlg-person').showModal();
+}
+$('pp-edit-btn').onclick = () => {
+  const cur = personData.records[personData.records.length - 1];
+  $('pp-edit-wrap').innerHTML = '<div class="sep"></div><form id="f-pedit">' +
+    '<div class="two"><div class="field"><label>ชื่อ</label><input class="f" name="first" value="' + esc(cur.first) + '" maxlength="60"></div>' +
+    '<div class="field"><label>นามสกุล</label><input class="f" name="last" value="' + esc(cur.last) + '" maxlength="60"></div></div>' +
+    '<div class="field"><label>เลขบัตร 4 ตัวท้าย</label><input class="f" name="last4" maxlength="4" inputmode="numeric" value="' + esc((cur.idcard || '').slice(-4)) + '"></div>' +
+    '<div class="field"><label>อีเมล</label><input class="f" name="email" type="email" value="' + esc(cur.email) + '"></div>' +
+    '<div class="field"><label>เบอร์โทร</label><input class="f" name="phone" type="tel" value="' + esc(cur.phone) + '"></div>' +
+    '<div class="field"><label>สนาม</label><select class="f" name="venue" id="pe-venue"></select></div>' +
+    '<div class="field"><label>รหัสผ่าน</label><input class="f" name="password" autocomplete="off" placeholder="' + (cur.hashed ? 'พิมพ์รหัสที่ต้องการเก็บ' : 'เว้นว่าง = ไม่เปลี่ยน') + '"></div>' +
+    '<p class="err" role="alert" hidden></p><button class="btn">บันทึกข้อมูล</button></form>';
+  const sel = $('pe-venue'); sel.innerHTML = '<option value="">— ไม่ระบุ —</option>' + venueOpts.map(v => '<option value="' + esc(v.code) + '">' + esc(v.code + ' — ' + v.name) + '</option>').join(''); sel.value = cur.venue || '';
+  $('pp-edit-btn').hidden = true;
+  $('f-pedit').addEventListener('submit', ev => {
+    ev.preventDefault();
+    run($('f-pedit'), $('f-pedit').querySelector('button.btn'), 'กำลังบันทึก', async () => {
+      const res = await api('staffEdit', Object.assign({ bib: personBib }, Object.fromEntries(new FormData($('f-pedit')))));
+      personData.records = res.records; renderPersonHist(res.records);
+      $('pp-edit-wrap').replaceChildren(); $('pp-edit-btn').hidden = !personData.canEdit;
+      loadBoard();
+    });
+  });
+};
+$('pp-role-btn').onclick = () => {
+  const role = personData.role || { role: '', active: false, tier: 0, perms: [], venue: '' };
+  let html = '<div class="sep"></div><div class="role-box">' +
+    '<div class="role-row"><label>บทบาท</label><select id="rl-role"><option value="">ผู้ใช้ทั่วไป</option>' +
+    ((me && (me.main || can('ad'))) ? '<option value="AD">AD WeRun</option>' : '') +
+    ((me && (me.main || can('rd'))) ? '<option value="RD">RD WeRun</option>' : '') +
+    '</select><label><input type="checkbox" id="rl-active"> ทำงาน</label></div>' +
+    '<div class="role-row"><label>สนาม</label><select id="rl-venue"></select></div>';
+  if (me && me.main) html += '<div class="role-row"><label>ระดับแอดมิน</label><input id="rl-tier" type="number" min="0" max="9" style="width:80px" value="' + (role.tier || 0) + '"> <span class="muted">(0 = ไม่เป็นแอดมิน)</span></div>' +
+    '<p class="muted">สิทธิ์ของแอดมินย่อย (ติ๊กระบบงาน)</p><div class="perm-grid" id="rl-perms"></div>';
+  html += '<p class="err" id="rl-err" role="alert" hidden></p><button type="button" class="btn" id="rl-save">บันทึกบทบาท</button></div>';
+  $('pp-role-wrap').innerHTML = html; $('pp-role-btn').hidden = true;
+  $('rl-role').value = role.role || ''; $('rl-active').checked = !!role.active;
+  const rv = $('rl-venue'); rv.innerHTML = '<option value="">— ไม่ระบุ —</option>' + venueOpts.map(v => '<option value="' + esc(v.code) + '">' + esc(v.code + ' — ' + v.name) + '</option>').join(''); rv.value = role.venue || personData.venue || '';
+  if (me && me.main) $('rl-perms').replaceChildren(...PERMS_CAT.map(p => {
+    const l = el('label'), c = document.createElement('input'); c.type = 'checkbox'; c.value = p.key; c.checked = (role.perms || []).indexOf(p.key) >= 0;
+    l.append(c, document.createTextNode(p.name)); return l;
+  }));
+  $('rl-save').onclick = () => run($('pp-role-wrap'), $('rl-save'), 'กำลังบันทึก', async () => {
+    const perms = me && me.main ? [...$('rl-perms').querySelectorAll('input:checked')].map(c => c.value) : undefined;
+    const res = await api('setRole', { bib: personBib, role: $('rl-role').value, active: $('rl-active').checked, venue: $('rl-venue').value, tier: me && me.main ? Number($('rl-tier').value) || 0 : undefined, perms: perms });
+    personData.role = res.role; $('pp-role-wrap').replaceChildren(); $('pp-role-btn').hidden = false; loadBoard();
+  });
+};
+
+/* จัดการสนาม */
+function renderVenuePanel() {
+  $('venue-list').replaceChildren(...(venueOpts.length ? venueOpts.map(v => {
+    const li = el('li'); li.append(el('span', '', v.code + ' — ' + v.name + (v.prefix ? ' (' + v.prefix + ')' : '')));
+    const rm = el('button', 'text-btn del', 'ลบ'); rm.type = 'button';
+    rm.onclick = () => run($('panel-venues'), rm, 'กำลังลบ', async () => { const o = await api('venueRemove', { code: v.code }); venueOpts = o.venues; fillVenueSelects(); renderVenuePanel(); });
+    li.append(rm); return li;
+  }) : [el('li', 'muted', 'ยังไม่มีสนาม')]));
+}
+$('f-venue').addEventListener('submit', ev => {
+  ev.preventDefault();
+  run($('panel-venues'), $('f-venue').querySelector('button.btn'), 'กำลังบันทึก', async () => {
+    const o = await api('venueSave', Object.fromEntries(new FormData($('f-venue'))));
+    venueOpts = o.venues; fillVenueSelects(); renderVenuePanel(); $('f-venue').reset();
+  });
+});
+$('f-adminpass').addEventListener('submit', ev => {
+  ev.preventDefault();
+  run($('panel-admin'), $('f-adminpass').querySelector('button.btn'), 'กำลังบันทึก', async () => {
+    await api('adminSetPassword', Object.fromEntries(new FormData($('f-adminpass'))));
+    $('f-adminpass').reset(); setErr2($('adminpass-err'), 'เปลี่ยนรหัสผ่านแล้ว');
+  });
+});
+
+/* แผงควบคุม : ปุ่มสลับ และเข้าสู่ระบบแอดมิน */
+$('to-mydata').onclick = () => { if (member) show('dash'); };
+$('to-console').onclick = () => show('staff');
+$('go-admin').onclick = () => { $('f-admin').reset(); setErr($('dlg-admin'), ''); $('dlg-admin').showModal(); };
+onSubmit('f-admin', 'กำลังเข้าสู่ระบบ', async d => {
+  const out = await api('adminLogin', { user: d.user, password: d.password });
+  $('dlg-admin').close(); enter(out, false);
+});
+
+function renderWatchers(list) {
+  if (!list || !list.length) { $('v-watch').hidden = true; return; }
+  $('v-watch').hidden = false;
+  $('watch-list').replaceChildren(...list.slice(0, 50).map(w => {
+    const li = el('li'); li.innerHTML = '<b>' + esc(w.viewer) + '</b> · ' + esc(w.role) + ' · ' + esc(w.venueName || w.venue || '') + ' <span class="muted">' + esc(w.time) + '</span>'; return li;
+  }));
+}
+
+function fillVenueSelects() {
+  const mk = v => '<option value="' + esc(v.code) + '">' + esc(v.code + ' — ' + v.name) + '</option>';
+  const r1 = $('r-venue'), e1 = $('e-venue');
+  if (r1) { const c = r1.value; r1.innerHTML = '<option value="">— ไม่ระบุ / ให้ระบบจัดจากเลข BIB —</option>' + venueOpts.map(mk).join(''); r1.value = c; }
+  if (e1) { const c = e1.value; e1.innerHTML = '<option value="">— ไม่ระบุ —</option>' + venueOpts.map(mk).join(''); e1.value = c; }
+}
+async function loadVenues() {
+  try { const o = await api('venues'); venueOpts = o.venues || []; fillVenueSelects(); } catch {}
+  try { const p = await api('permsCatalog'); PERMS_CAT = p.perms || []; } catch {}
+}
+
+
 (async function start() {
   document.title = $('club').textContent = CLUB_NAME;
+  loadVenues();
   const bib = bibFrom(new URLSearchParams(location.search).get('bib') || '');
   if (bib) $('l-bib').value = bib;
   else if (inApp()) $('l-bib').value = bibFrom(lastBib.get());
