@@ -630,7 +630,7 @@ table.board tbody tr:hover{background:var(--mist)}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '3.5';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '3.7';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -1535,10 +1535,19 @@ function visiblePermKeys(role, tier) {
   return PERMS_CAT.filter(p => !hide.has(p.key));
 }
 function permGridChecked() { return [...$('rl-perms').querySelectorAll('input:checked')].map(c => c.value); }
+// ค่าเริ่มต้นของสิทธิ์ตามบทบาทที่เลือก (ติ๊กไว้ให้ ปรับเพิ่ม/ลดได้)
+function defaultsForZone(role, tier) {
+  if (tier > 0) return ['view', 'detail', 'edit', 'add', 'del', 'log', 'ad', 'rd', 'statusAD', 'statusRD', 'venue'];
+  if (role === 'AD') return ['view', 'detail', 'edit', 'add', 'del', 'log', 'rd', 'statusRD', 'venue'];
+  if (role === 'RD') return ['view', 'detail', 'edit', 'add', 'log'];
+  return ['view', 'detail', 'edit', 'add', 'log'];
+}
+function zoneLabelOf(role, tier) { return tier > 0 ? 'แอดมินย่อย' : role === 'AD' ? 'AD WeRun' : role === 'RD' ? 'RD WeRun' : 'ผู้ใช้ทั่วไป'; }
 function renderPermGrid(checked) {
   const role = $('rl-role') ? $('rl-role').value : '';
   const tier = $('rl-tier') ? Number($('rl-tier').value) || 0 : 0;
   const set = new Set(checked || []);
+  const cap = $('rl-zone'); if (cap) cap.textContent = 'สิทธิ์เริ่มต้นสำหรับ: ' + zoneLabelOf(role, tier) + ' (ติ๊กเพิ่ม/เอาออกได้)';
   $('rl-perms').replaceChildren(...visiblePermKeys(role, tier).map(p => {
     const l = el('label'), c = document.createElement('input');
     c.type = 'checkbox'; c.value = p.key; c.checked = set.has(p.key);
@@ -1555,15 +1564,17 @@ $('pp-role-btn').onclick = () => {
     '</select><label><input type="checkbox" id="rl-active"> ทำงาน</label></div>' +
     '<div class="role-row"><label>สนาม</label><select id="rl-venue"></select></div>';
   if (me && me.main) html += '<div class="role-row"><label>ระดับแอดมิน</label><input id="rl-tier" type="number" min="0" max="9" style="width:80px" value="' + (role.tier || 0) + '"> <span class="muted">(0 = ไม่เป็นแอดมิน)</span></div>' +
-    '<p class="muted">สิทธิ์ของแอดมินย่อย (ติ๊กระบบงาน)</p><div class="perm-grid" id="rl-perms"></div>';
+    '<p class="muted" id="rl-zone">สิทธิ์ของแอดมินย่อย (ติ๊กระบบงาน)</p><div class="perm-grid" id="rl-perms"></div>';
   html += '<p class="err" id="rl-err" role="alert" hidden></p><button type="button" class="btn" id="rl-save">บันทึกบทบาท</button></div>';
   $('pp-role-wrap').innerHTML = html; $('pp-role-btn').hidden = true;
   $('rl-role').value = role.role || ''; $('rl-active').checked = !!role.active;
   const rv = $('rl-venue'); rv.innerHTML = '<option value="">— ไม่ระบุ —</option>' + venueOpts.map(v => '<option value="' + esc(v.code) + '">' + esc(v.code + ' — ' + v.name) + '</option>').join(''); rv.value = role.venue || personData.venue || '';
   if (me && me.main) {
-    renderPermGrid(role.perms || []);
-    $('rl-role').onchange = () => renderPermGrid(permGridChecked());
-    const ti = $('rl-tier'); if (ti) ti.oninput = () => renderPermGrid(permGridChecked());
+    const init = (role.perms && role.perms.length) ? role.perms : defaultsForZone($('rl-role').value, Number($('rl-tier').value) || 0);
+    renderPermGrid(init);
+    const reapply = () => renderPermGrid(defaultsForZone($('rl-role').value, Number($('rl-tier').value) || 0));
+    $('rl-role').onchange = reapply;
+    const ti = $('rl-tier'); if (ti) ti.oninput = reapply;
   }
   $('rl-save').onclick = () => run($('pp-role-wrap'), $('rl-save'), 'กำลังบันทึก', async () => {
     const perms = me && me.main ? [...$('rl-perms').querySelectorAll('input:checked')].map(c => c.value) : undefined;
