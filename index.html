@@ -464,6 +464,7 @@ table.board tbody tr:hover{background:var(--mist)}
       <h2>ตั้งค่าระบบ</h2>
       <form id="f-config">
         <label class="check"><input type="checkbox" id="cf-reg" name="allowRegister"><span>เปิดให้สมาชิกเติมข้อมูลสำรองเองผ่านเว็บ</span></label>
+        <label class="check" style="margin-top:.5rem"><input type="checkbox" id="cf-access" name="accessCheck"><span>เปิดการตรวจสอบ/บันทึก เมื่อ AD/RD/แอดมิน เปิดดูข้อมูลผู้อื่น (ปิดชั่วคราวเพื่อทดสอบให้เร็วขึ้น)</span></label>
         <div class="field" style="margin-top:.6rem"><label for="cf-club">ชื่อระบบ</label><input class="f" id="cf-club" name="clubName" maxlength="60"></div>
         <div class="field"><label for="cf-notice">ข้อความแจ้งเตือนหน้าแรก</label><input class="f" id="cf-notice" name="notice" maxlength="400"></div>
         <div class="field"><label for="cf-ack">ข้อความเงื่อนไขก่อนเปิดดูข้อมูล</label><textarea class="f" id="cf-ack" name="ackText" maxlength="600" rows="4" style="resize:vertical"></textarea></div>
@@ -630,7 +631,7 @@ table.board tbody tr:hover{background:var(--mist)}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '3.7';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '3.8';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -1469,8 +1470,15 @@ function renderBoard(res) {
 }
 
 /* เปิดดูเชิงลึก : ต้องรับทราบเงื่อนไขก่อน */
+async function openPersonNow(bib) {
+  setErr2($('board-err'), '');
+  try { renderPerson(await api('staffOpen', { bib: bib, ack: true })); }
+  catch (e) { if (e.code === 'session') return signOut(e.message); setErr2($('board-err'), e.message); }
+}
 function askOpen(bib, name) {
   openBib = bib; openName = name;
+  // ปิดการตรวจสอบ หรือดูข้อมูลของตนเอง : เปิดดูได้เลย ไม่ต้องรับทราบ ไม่บันทึก
+  if (appConfig.accessCheck === false || (me && me.bib && bib === me.bib)) { openPersonNow(bib); return; }
   $('ack-text').textContent = (appConfig.ackText || 'ข้อมูลที่ท่านกำลังจะเปิดดูเป็นข้อมูลส่วนบุคคล ท่านตกลงใช้เพื่อการดูแลสมาชิกเท่านั้น จะไม่นำไปใช้ให้เจ้าของข้อมูลเสียหาย หากพบการละเมิด เจ้าของข้อมูลสามารถดำเนินการตามกฎหมาย ระบบจะบันทึกการเข้าดูและแจ้งเจ้าของได้') + ' (เจ้าของข้อมูล: ' + (name || bib) + ')';
   $('ack-ok').checked = false; setErr2($('ack-err'), '');
   $('dlg-ack').showModal();
@@ -1667,12 +1675,13 @@ async function loadAccessLog() {
 /* ตั้งค่าระบบ */
 function fillConfigForm() {
   $('cf-reg').checked = appConfig.allowRegister !== false;
+  $('cf-access').checked = appConfig.accessCheck !== false;
   $('cf-club').value = appConfig.clubName || CLUB_NAME;
   $('cf-notice').value = appConfig.notice || '';
   $('cf-ack').value = appConfig.ackText || '';
 }
 onSubmit('f-config', 'กำลังบันทึก', async () => {
-  const d = { allowRegister: $('cf-reg').checked, clubName: $('cf-club').value, notice: $('cf-notice').value, ackText: $('cf-ack').value };
+  const d = { allowRegister: $('cf-reg').checked, accessCheck: $('cf-access').checked, clubName: $('cf-club').value, notice: $('cf-notice').value, ackText: $('cf-ack').value };
   const res = await api('saveConfig', d);
   appConfig = res.config; applyConfig();
 });
