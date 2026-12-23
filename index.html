@@ -630,7 +630,7 @@ table.board tbody tr:hover{background:var(--mist)}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '3.4';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '3.5';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -1528,6 +1528,24 @@ $('pp-edit-btn').onclick = () => {
     });
   });
 };
+function visiblePermKeys(role, tier) {
+  const hide = new Set(['admin', 'settings']);   // สองอำนาจสูงสุด สงวนให้แอดมินหลักเท่านั้น
+  if (role === 'AD') { hide.add('ad'); hide.add('statusAD'); }                        // ซ่อนการจัดการระดับตัวเอง
+  else if (role === 'RD') { hide.add('ad'); hide.add('rd'); hide.add('statusAD'); hide.add('statusRD'); }   // ซ่อนระดับตัวเองและสูงกว่า
+  return PERMS_CAT.filter(p => !hide.has(p.key));
+}
+function permGridChecked() { return [...$('rl-perms').querySelectorAll('input:checked')].map(c => c.value); }
+function renderPermGrid(checked) {
+  const role = $('rl-role') ? $('rl-role').value : '';
+  const tier = $('rl-tier') ? Number($('rl-tier').value) || 0 : 0;
+  const set = new Set(checked || []);
+  $('rl-perms').replaceChildren(...visiblePermKeys(role, tier).map(p => {
+    const l = el('label'), c = document.createElement('input');
+    c.type = 'checkbox'; c.value = p.key; c.checked = set.has(p.key);
+    l.append(c, document.createTextNode(p.name)); return l;
+  }));
+}
+
 $('pp-role-btn').onclick = () => {
   const role = personData.role || { role: '', active: false, tier: 0, perms: [], venue: '' };
   let html = '<div class="sep"></div><div class="role-box">' +
@@ -1542,10 +1560,11 @@ $('pp-role-btn').onclick = () => {
   $('pp-role-wrap').innerHTML = html; $('pp-role-btn').hidden = true;
   $('rl-role').value = role.role || ''; $('rl-active').checked = !!role.active;
   const rv = $('rl-venue'); rv.innerHTML = '<option value="">— ไม่ระบุ —</option>' + venueOpts.map(v => '<option value="' + esc(v.code) + '">' + esc(v.code + ' — ' + v.name) + '</option>').join(''); rv.value = role.venue || personData.venue || '';
-  if (me && me.main) $('rl-perms').replaceChildren(...PERMS_CAT.map(p => {
-    const l = el('label'), c = document.createElement('input'); c.type = 'checkbox'; c.value = p.key; c.checked = (role.perms || []).indexOf(p.key) >= 0;
-    l.append(c, document.createTextNode(p.name)); return l;
-  }));
+  if (me && me.main) {
+    renderPermGrid(role.perms || []);
+    $('rl-role').onchange = () => renderPermGrid(permGridChecked());
+    const ti = $('rl-tier'); if (ti) ti.oninput = () => renderPermGrid(permGridChecked());
+  }
   $('rl-save').onclick = () => run($('pp-role-wrap'), $('rl-save'), 'กำลังบันทึก', async () => {
     const perms = me && me.main ? [...$('rl-perms').querySelectorAll('input:checked')].map(c => c.value) : undefined;
     const res = await api('setRole', { bib: personBib, role: $('rl-role').value, active: $('rl-active').checked, venue: $('rl-venue').value, tier: me && me.main ? Number($('rl-tier').value) || 0 : undefined, perms: perms });
