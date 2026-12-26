@@ -402,6 +402,8 @@ body[data-style="b"] .nav-lb{ font-size:.68rem }
 .m-row.playing .m-seek{display:flex}
 .m-seek span{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums;min-width:34px;text-align:center}
 .m-seek input[type=range]{flex:1;accent-color:var(--track);height:4px}
+.m-embed{flex-basis:100%;margin-top:.5rem}
+.m-embed iframe{width:100%;height:76px;border:0;border-radius:12px;background:#fff}
 
 .mode .mode-ic{width:auto;height:auto;background:none;border-radius:0;padding:0;flex:none;overflow:visible}
 .mode-ic svg{width:60px;height:60px;display:block}
@@ -924,7 +926,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '4.4';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '4.5';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -2132,21 +2134,38 @@ function renderTracks() {
 /* เครื่องเล่น (อินไลน์ที่แถวเพลง) */
 function playFrom(list, i) {
   const t = list[i]; if (!t) return;
+  if (mEmbedded && mQueue[mIndex] && mQueue[mIndex].id === t.id) return;   // กำลังเล่นผ่านเครื่องเล่นของ Drive อยู่แล้ว
   if (mQueue[mIndex] && mQueue[mIndex].id === t.id && audio.src) { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); return; }
   mQueue = list.slice(); mIndex = i; loadCurrent(true);
 }
 // ลองหลายรูปแบบลิงก์สตรีมของ Google Drive เผื่อแบบใดเล่นไม่ได้
 function streamCands(t) {
   const id = t.id;
-  return [t.url, 'https://drive.usercontent.google.com/download?id=' + id + '&export=download', 'https://drive.google.com/uc?export=open&id=' + id].filter(Boolean);
+  return [t.url, 'https://drive.usercontent.google.com/download?id=' + id + '&export=download&confirm=t', 'https://drive.google.com/uc?export=open&id=' + id].filter(Boolean);
 }
-let mCands = [], mCandIx = 0;
+let mCands = [], mCandIx = 0, mWatch = null, mEmbedded = false;
+function clearEmbeds() { document.querySelectorAll('.m-embed').forEach(e => e.remove()); mEmbedded = false; }
+// สำรอง : เล่นผ่านเครื่องเล่นของ Google Drive (ฝัง iframe ใต้ชื่อเพลง) เมื่อ <audio> เล่นไฟล์ Drive ไม่ได้
+function showDrivePlayer(t) {
+  const row = document.querySelector('.m-row[data-id="' + t.id + '"]'); if (!row) return;
+  clearEmbeds(); audio.pause();
+  const box = el('div', 'm-embed');
+  box.innerHTML = '<iframe src="https://drive.google.com/file/d/' + t.id + '/preview" allow="autoplay" loading="lazy"></iframe>';
+  const seek = row.querySelector('.m-seek'); if (seek) seek.style.display = 'none';
+  row.appendChild(box); row.classList.add('playing'); mEmbedded = true;
+  $('m-err').hidden = true;
+}
 function loadCurrent(autoplay) {
   const t = mQueue[mIndex]; if (!t) return;
+  clearEmbeds(); clearTimeout(mWatch);
   mCands = streamCands(t); mCandIx = 0;
   $('m-err').hidden = true;
   audio.src = mCands[0];
-  if (autoplay) audio.play().catch(() => {});
+  if (autoplay) {
+    audio.play().catch(() => {});
+    // ถ้าภายใน 3.5 วิ ยังไม่เริ่มเล่น ให้สลับไปใช้เครื่องเล่นของ Drive
+    mWatch = setTimeout(() => { if ((audio.paused || !audio.currentTime) && !mEmbedded) showDrivePlayer(t); }, 3500);
+  }
   setMediaSession(t); markRows();
 }
 function activeSeek() { const cur = mQueue[mIndex]; if (!cur) return null; const row = document.querySelector('.m-row[data-id="' + cur.id + '"]'); return row ? row.querySelector('.m-seek') : null; }
@@ -2155,9 +2174,10 @@ function markRows() {
   const cur = mQueue[mIndex];
   document.querySelectorAll('.m-row').forEach(r => {
     const on = !!cur && r.dataset.id === cur.id;
-    r.classList.toggle('playing', on && !audio.paused);
-    const pb = r.querySelector('.m-play'); if (pb) pb.innerHTML = (on && !audio.paused) ? SVG_PAUSE : SVG_PLAY;
-    r.querySelector('.m-seek').style.display = on ? 'flex' : 'none';
+    const emb = on && mEmbedded;
+    r.classList.toggle('playing', emb || (on && !audio.paused));
+    const pb = r.querySelector('.m-play'); if (pb) pb.innerHTML = (on && !audio.paused && !emb) ? SVG_PAUSE : SVG_PLAY;
+    const s = r.querySelector('.m-seek'); if (s) s.style.display = (on && !emb) ? 'flex' : 'none';
   });
 }
 function setMediaSession(t) {
@@ -2169,13 +2189,11 @@ function setMediaSession(t) {
     navigator.mediaSession.setActionHandler('nexttrack', nextTrack);
   } catch (e) {}
 }
+audio.addEventListener('playing', () => { clearTimeout(mWatch); });
 audio.addEventListener('error', () => {
-  if (mCandIx < mCands.length - 1) { mCandIx++; const ct = audio.currentTime; audio.src = mCands[mCandIx]; audio.play().catch(() => {}); return; }
-  const t = mQueue[mIndex];
-  $('m-err').innerHTML = ''; $('m-err').hidden = false;
-  $('m-err').append(document.createTextNode('เล่นเพลงนี้จากหน้าเว็บไม่ได้ ไฟล์อาจยังไม่ได้แชร์เป็นสาธารณะ หรือใหญ่เกินไป '));
-  if (t) { const a = document.createElement('a'); a.href = t.dl || t.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'เปิดเพลงในแท็บใหม่'; a.style.textDecoration = 'underline'; $('m-err').append(a); }
-  markRows();
+  if (mEmbedded) return;
+  if (mCandIx < mCands.length - 1) { mCandIx++; audio.src = mCands[mCandIx]; audio.play().catch(() => {}); return; }
+  const t = mQueue[mIndex]; if (t) showDrivePlayer(t);   // ตกมาที่เครื่องเล่นของ Google Drive
 });
 audio.addEventListener('play', markRows);
 audio.addEventListener('pause', markRows);
