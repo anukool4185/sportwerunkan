@@ -435,6 +435,13 @@ body[data-style="b"] .nav-lb{ font-size:.68rem }
 .m-listhead{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:.2rem 0 .5rem}
 .m-listhead .m-note{margin:0}
 .m-list.collapsed{display:none}
+.m-login{background:#fff;border:1px solid var(--rule);border-radius:14px;padding:.7rem .8rem;margin-top:.5rem}
+.m-login .m-note{margin:.15rem 0}
+.ml-row{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;margin:.45rem 0}
+.ml-row .f{flex:1;min-width:120px;min-height:42px}
+.ml-row .pw{flex:1;min-width:150px}
+.ml-row .btn{min-height:42px;flex:none}
+.m-login .err{margin:.3rem 0}
 
 .mode .mode-ic{width:auto;height:auto;background:none;border-radius:0;padding:0;flex:none;overflow:visible}
 .mode-ic svg{width:60px;height:60px;display:block}
@@ -559,7 +566,16 @@ dialog{border-radius:18px}
         <button type="button" class="btn-sm danger" id="m-delalbum" hidden>ลบอัลบัม</button>
       </div>
     </div>
-    <p class="m-note muted" id="m-adminhint" hidden>เข้าสู่ระบบในฐานะผู้ดูแลเพื่อสร้างอัลบัมและเพิ่มเพลง</p>
+    <div id="m-login" class="m-login" hidden>
+      <p class="m-note muted">เข้าสู่ระบบผู้ดูแลเพื่อสร้างอัลบัม / เพิ่มเพลง</p>
+      <div class="ml-row">
+        <input class="f" id="ml-user" placeholder="ชื่อผู้ใช้ผู้ดูแล" autocomplete="off" autocapitalize="none">
+        <div class="pw"><input class="f hide" id="ml-pass" placeholder="รหัสผ่าน" autocomplete="off" autocapitalize="none" spellcheck="false"><button type="button" data-eye="ml-pass">แสดง</button></div>
+        <button type="button" class="btn" id="ml-go">เข้าสู่ระบบ</button>
+      </div>
+      <p class="err" id="ml-err" hidden></p>
+      <p class="m-note muted">แอดมินย่อย (AD/RD) ที่เป็นสมาชิก <button type="button" class="text-btn" id="ml-member">เข้าด้วยบัญชีสมาชิก (แสกน BIB ได้)</button></p>
+    </div>
     <div id="m-player" class="m-player" hidden>
       <div class="mp-head"><b id="mp-name">—</b><span id="mp-pos" class="muted"></span></div>
       <div class="mp-seek"><span id="mp-cur">0:00</span><input type="range" id="mp-range" min="0" max="1000" value="0" step="1" aria-label="ตำแหน่งเพลง"><span id="mp-dur">0:00</span></div>
@@ -994,7 +1010,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '4.7';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '4.8';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -2150,7 +2166,19 @@ const mErr = (id, msg) => { const e = $(id); e.textContent = msg; e.hidden = fal
 const musicListErr = msg => { $('m-list').replaceChildren(); $('m-empty').hidden = true; $('m-err').textContent = msg; $('m-err').hidden = false; };
 
 function openMusic() { show('music'); updateMusicAdmin(); loadMusic(true); }
-function updateMusicAdmin() { const can = musicCan(); $('m-admin').hidden = !can; $('m-adminhint').hidden = can; updateAlbumButtons(); }
+function updateMusicAdmin() { const can = musicCan(); $('m-admin').hidden = !can; $('m-login').hidden = can; updateAlbumButtons(); }
+$('ml-go').onclick = async () => {
+  const user = $('ml-user').value.trim(), password = $('ml-pass').value;
+  if (!user || !password) return mErr('ml-err', 'ใส่ชื่อผู้ใช้และรหัสผ่าน');
+  const b = $('ml-go'); b.disabled = true; $('ml-err').hidden = true;
+  try {
+    const out = await api('adminLogin', { user, password });
+    session = { token: out.token, bib: out.bib || '' }; store.set(session); apply(out);
+    $('ml-user').value = ''; $('ml-pass').value = '';
+    updateMusicAdmin(); loadMusic(true);
+  } catch (e) { mErr('ml-err', e.message); } finally { b.disabled = false; }
+};
+$('ml-member').onclick = () => { navKey = 'profile'; enterMember(); };
 async function loadMusic(reload) {
   $('m-err').hidden = true;
   try {
