@@ -538,6 +538,20 @@ body[data-view="music"] #v-music{flex:1;min-height:0;display:flex;flex-direction
 .club-tw td:last-child{ font-weight:700 }
 .club-tw tr:last-child td{ border-bottom:0 }
 .ck-ok{ background:#E4F6EE; color:#0B6B43; font-weight:600; border-radius:12px; padding:.6rem .8rem; margin-bottom:.8rem }
+/* ตารางสิทธิ์ */
+.lv-wrap{ overflow:auto; border:1px solid var(--rule); border-radius:14px; margin:.8rem 0 }
+.lv{ font-size:.95rem }
+.lv th,.lv td{ white-space:normal; padding:.3rem .25rem; text-align:center; vertical-align:middle; line-height:1.35 }
+.lv th:first-child,.lv td:first-child{ text-align:left; padding-left:.8rem; min-width:118px }
+.lv thead th{ background:var(--mist); color:var(--ink); font-size:.85rem; width:13% }
+.lv thead th:first-child{ width:auto }
+.lv .grp td{ background:var(--mist); font-weight:800; padding-top:.5rem; padding-bottom:.5rem }
+.lv tr:last-child td{ border-bottom:0 }
+.lv label{ display:inline-flex; align-items:center; justify-content:center; width:44px; max-width:100%; height:44px; margin:0; cursor:pointer }
+.lv input{ width:22px; height:22px; accent-color:var(--track) }
+#f-perms .check{ margin-bottom:.8rem }
+@media (max-width:759px){ .lv{ table-layout:fixed; font-size:.88rem } .lv th,.lv td{ padding-left:0; padding-right:0 } .lv th:first-child,.lv td:first-child{ min-width:0; padding-left:.6rem } .lv thead th{ width:13.5%; font-size:.76rem } .lv thead th:first-child{ width:32.5% } .lv label{ width:100% } }
+.perm-grid .pg-h{ grid-column:1/-1; flex-basis:100%; font-weight:800; margin-top:.4rem }
 /* GALLERY */
 input.g-q{ width:100%; min-height:46px; border:1px solid var(--rule); border-radius:14px; background:#fff; padding:.5rem 1rem; margin:0 0 .7rem; font:inherit }
 input.g-q[hidden]{ display:none }
@@ -996,6 +1010,18 @@ dialog{border-radius:18px}
       <p class="hint" id="board-count" style="margin-top:.6rem"></p>
     </section>
 
+    <section class="panel" id="panel-perms" hidden style="margin-top:1rem">
+      <h2>สิทธิ์ผู้ดูแลแต่ละระดับ</h2>
+      <p class="hint">ติ๊กว่าแต่ละระดับทำอะไรได้บ้าง มีผลทันทีกับทุกคนในระดับนั้น คนที่ไม่ได้ติ๊กยังเปิดดูและดาวน์โหลดได้เหมือนสมาชิกทั่วไป</p>
+      <form id="f-perms" novalidate>
+        <div class="lv-wrap"><table class="lv"><thead id="lv-head"></thead><tbody id="lv-body"></tbody></table></div>
+        <label class="check" id="lv-allw" hidden><input type="checkbox" id="lv-all"><span id="lv-allt"></span></label>
+        <p class="ck-ok" id="lv-ok" role="status" hidden></p>
+        <p class="err" role="alert" hidden></p>
+        <button class="btn" id="lv-save">บันทึกสิทธิ์</button>
+      </form>
+    </section>
+
     <section class="panel" id="panel-venues" hidden style="margin-top:1rem">
       <h2>จัดการสนาม</h2>
       <ul class="vlist" id="venue-list"></ul>
@@ -1299,7 +1325,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '5.9';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '6.0';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -2097,6 +2123,7 @@ function renderZoneBanner() {
 }
 function renderStaffTabs() {
   const tabs = [['members', 'สมาชิก']];
+  if (me && me.main) tabs.push(['perms', 'สิทธิ์ผู้ดูแล']);
   if (can('venue')) tabs.push(['venues', 'จัดการสนาม']);
   if (can('log')) tabs.push(['log', 'ประวัติการเข้าดู']);
   if (can('settings')) tabs.push(['settings', 'ตั้งค่าระบบ']);
@@ -2108,8 +2135,9 @@ function renderStaffTabs() {
   showPanel('members');
 }
 function showPanel(k) {
-  ['members', 'venues', 'log', 'settings', 'admin'].forEach(p => { const n = $('panel-' + p); if (n) n.hidden = p !== k; });
+  ['members', 'perms', 'venues', 'log', 'settings', 'admin'].forEach(p => { const n = $('panel-' + p); if (n) n.hidden = p !== k; });
   [...$('staff-tabs').children].forEach(b => b.classList.toggle('on', b.dataset.panel === k));
+  if (k === 'perms') loadLevels();
   if (k === 'venues') renderVenuePanel();
   if (k === 'log') loadAccessLog();
   if (k === 'settings') fillConfigForm();
@@ -2228,7 +2256,9 @@ function visiblePermKeys(role, tier) {
 }
 function permGridChecked() { return [...$('rl-perms').querySelectorAll('input:checked')].map(c => c.value); }
 // ค่าเริ่มต้นของสิทธิ์ตามบทบาทที่เลือก (ติ๊กไว้ให้ ปรับเพิ่ม/ลดได้)
+let LEVEL_PERMS = null;
 function defaultsForZone(role, tier) {
+  const lv = LEVEL_PERMS && LEVEL_PERMS[tier > 0 ? 'T' + Math.min(3, tier) : role]; if (lv) return lv;
   if (tier > 0) return ['view', 'detail', 'edit', 'add', 'del', 'log', 'ad', 'rd', 'statusAD', 'statusRD', 'venue', 'gAlbum', 'gUpload', 'gMove', 'gDel', 'dAlbum', 'dUpload', 'dMove', 'dDel'];
   if (role === 'AD') return ['view', 'detail', 'edit', 'add', 'del', 'log', 'rd', 'statusRD', 'venue', 'gAlbum', 'gUpload', 'gMove', 'gDel', 'dAlbum', 'dUpload', 'dMove', 'dDel'];
   if (role === 'RD') return ['view', 'detail', 'edit', 'add', 'log', 'gAlbum', 'gUpload', 'gMove', 'dAlbum', 'dUpload', 'dMove'];
@@ -2239,13 +2269,59 @@ function renderPermGrid(checked) {
   const role = $('rl-role') ? $('rl-role').value : '';
   const tier = $('rl-tier') ? Number($('rl-tier').value) || 0 : 0;
   const set = new Set(checked || []);
-  const cap = $('rl-zone'); if (cap) cap.textContent = 'สิทธิ์เริ่มต้นสำหรับ: ' + zoneLabelOf(role, tier) + ' (ติ๊กเพิ่ม/เอาออกได้)';
-  $('rl-perms').replaceChildren(...visiblePermKeys(role, tier).map(p => {
-    const l = el('label'), c = document.createElement('input');
-    c.type = 'checkbox'; c.value = p.key; c.checked = set.has(p.key);
-    l.append(c, document.createTextNode(p.name)); return l;
+  const cap = $('rl-zone'); if (cap) cap.textContent = 'สิทธิ์เฉพาะคนนี้ (' + zoneLabelOf(role, tier) + (tier > 0 ? ' ' + tier : '') + ') ถ้าไม่แก้ จะใช้ตามแท็บ “สิทธิ์ผู้ดูแล”';
+  const vis = new Set(visiblePermKeys(role, tier).map(p => p.key));
+  $('rl-perms').replaceChildren(...permGroups().flatMap(([head, list]) => {
+    const show = list.filter(p => vis.has(p.key));
+    return !show.length ? [] : [el('span', 'pg-h', head), ...show.map(p => {
+      const l = el('label'), c = document.createElement('input');
+      c.type = 'checkbox'; c.value = p.key; c.checked = set.has(p.key);
+      l.append(c, document.createTextNode(p.short)); return l;
+    })];
   }));
 }
+function permGroups() {
+  const g = [['GALLERY (รูปภาพ วีดีโอ คำแนะนำ)', /^g[A-Z]/], ['ไฟล์เอกสาร', /^d[A-Z]/], ['สมาชิกและสนาม', /^(?![gd][A-Z])/]];
+  return g.map(([head, re]) => [head, PERMS_CAT.filter(p => re.test(p.key)).map(p => ({ ...p, short: p.name.replace(/^(GALLERY|เอกสาร): /, '') }))]);
+}
+/* สิทธิ์ของแต่ละระดับ : แอดมินหลักติ๊กครั้งเดียว ใช้กับทุกคนในระดับนั้น */
+let lvData = [];
+async function loadLevels() {
+  setErr($('f-perms'), ''); $('lv-ok').hidden = true;
+  try {
+    if (!PERMS_CAT.some(p => p.key === 'dUpload')) { const p = await api('permsCatalog'); PERMS_CAT = p.perms || []; LEVEL_PERMS = p.levels || null; }
+    renderLevels((await api('levelPerms')).levels);
+  } catch (e) { if (e.code === 'session') return signOut(e.message); $('lv-save').hidden = true; setErr($('f-perms'), /ไม่รู้จักคำสั่ง/.test(e.message) ? 'ยังไม่ได้อัปเดต Code.gs รุ่นใหม่ จึงยังตั้งสิทธิ์ตรงนี้ไม่ได้' : e.message); }
+}
+function renderLevels(levels) {
+  lvData = levels; $('lv-save').hidden = false;
+  const hr = el('tr'); hr.append(el('th', '', 'ทำอะไรได้'), ...levels.map(l => el('th', '', l.name))); $('lv-head').replaceChildren(hr);
+  $('lv-body').replaceChildren(...permGroups().flatMap(([head, list]) => {
+    list = list.filter(p => levels.some(l => l.allowed.includes(p.key))); if (!list.length) return [];
+    const g = el('tr', 'grp'), td = el('td', '', head); td.colSpan = levels.length + 1; g.append(td);
+    return [g, ...list.map(p => {
+      const tr = el('tr'); tr.append(el('td', '', p.short));
+      levels.forEach(l => {
+        const c = el('td');
+        if (!l.allowed.includes(p.key)) { c.textContent = '–'; c.className = 'muted'; }
+        else { const lb = el('label'), x = document.createElement('input'); x.type = 'checkbox'; x.dataset.lv = l.key; x.value = p.key; x.checked = l.perms.includes(p.key); x.setAttribute('aria-label', l.name + ': ' + head + ' ' + p.short); lb.append(x); c.append(lb); }
+        tr.append(c);
+      });
+      return tr;
+    })];
+  }));
+  const own = levels.filter(l => l.custom), n = own.reduce((a, l) => a + l.custom, 0);
+  $('lv-all').checked = false; $('lv-allw').hidden = !n;
+  $('lv-allt').textContent = 'ให้ใช้ค่านี้กับ ' + num(n) + ' คนที่เคยติ๊กสิทธิ์เฉพาะคนไว้ด้วย (' + own.map(l => l.name + ' ' + l.custom + ' คน').join(', ') + ') ถ้าไม่ติ๊ก คนกลุ่มนี้จะใช้สิทธิ์เดิมของตัวเอง';
+}
+$('f-perms').addEventListener('change', () => { $('lv-ok').hidden = true; });
+onSubmit('f-perms', 'กำลังบันทึก', async () => {
+  $('lv-ok').hidden = true;
+  const levels = {}; lvData.forEach(l => { levels[l.key] = [...$('lv-body').querySelectorAll('input[data-lv="' + l.key + '"]:checked')].map(x => x.value); });
+  const o = await api('saveLevelPerms', { levels, everyone: $('lv-all').checked });
+  LEVEL_PERMS = Object.fromEntries(o.levels.map(l => [l.key, l.perms])); renderLevels(o.levels);
+  $('lv-ok').textContent = 'บันทึกสิทธิ์แล้ว ผู้ดูแลที่เปิดแอปค้างอยู่ให้รีเฟรชหน้า 1 ครั้ง'; $('lv-ok').hidden = false;
+});
 
 $('pp-role-btn').onclick = () => {
   const role = personData.role || { role: '', active: false, tier: 0, perms: [], venue: '' };
@@ -2384,7 +2460,7 @@ function fillVenueSelects() {
 }
 async function loadVenues() {
   try { const o = await api('venues'); venueOpts = o.venues || []; fillVenueSelects(); } catch {}
-  try { const p = await api('permsCatalog'); PERMS_CAT = p.perms || []; } catch {}
+  try { const p = await api('permsCatalog'); PERMS_CAT = p.perms || []; LEVEL_PERMS = p.levels || null; } catch {}
   try { const c = await api('config'); appConfig = c.config || {}; applyConfig(); } catch {}
 }
 
