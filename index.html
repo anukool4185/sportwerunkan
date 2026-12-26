@@ -421,6 +421,32 @@ body[data-style="b"] .nav-lb{ font-size:.68rem }
   .nav-item.on{ background:var(--mist) }
   body[data-style="b"] .nav-item.on .nav-ic{ background:none; color:var(--track); padding:0; margin:0 }
 }
+/* ===================== โฉมใหม่ หน้าสมาชิก ให้เข้าชุดกับหน้าแรก (นุ่ม โค้ง พาสเทล) ===================== */
+.bib,.panel,.log,.card-bib,.unlock,.zone-banner{border-radius:20px;box-shadow:0 6px 18px rgba(11,27,92,.10)}
+.bib{overflow:hidden;border:1px solid var(--rule)}
+.bib::before,.bib::after,.bib>.pins::before,.bib>.pins::after{display:none}   /* เอาหมุดมุมออก ให้ดูเป็นการ์ด ไม่ใช่ป้ายติดเสื้อ */
+.bib-top,#v-login .bib-top,#v-register .bib-top{background:var(--mist);color:var(--ink);border-radius:0;font-weight:800}
+.counts span{background:var(--track)}
+.counts span+span{background:#fff;color:var(--ink);border:1px solid var(--rule)}
+input.bib-num{border-bottom:2px solid var(--rule);color:var(--ink)}
+/* เวลาดีที่สุด : การ์ดขาวนุ่ม แทนบล็อกน้ำเงินทึบ */
+.pb{background:#fff;color:var(--ink);border:1px solid var(--rule)}
+.pb h2{color:var(--ink)}
+.pb ul{border-top:2px solid var(--rule)}
+.pb li{border-bottom:1px solid var(--rule)}
+.pb .t{color:var(--track)}
+.pb li.none .t{color:var(--muted)}
+/* ตาราง : กรอบโค้ง หัวตารางอ่อน */
+.scroll{border:1px solid var(--rule);border-radius:14px;overflow:hidden auto}
+th,table.board th{background:var(--mist);color:var(--ink);border-bottom:1px solid var(--rule)}
+td.new{background:#FFF6D6}
+.unlock{background:linear-gradient(180deg,#FFFBEA,#FFF3C4);border:1px solid #F3E4A8}
+.unlock .btn{background:var(--track);color:#fff}
+dialog{border-radius:18px}
+.text-btn{text-decoration-thickness:1.5px}
+/* ปุ่มสแกน/แนบบาร์โค้ด : ให้เป็นปุ่มอ่อนกลมกลืน */
+.scan .btn{background:#fff;border:1.5px solid var(--rule);box-shadow:0 1px 3px rgba(11,27,92,.06);font-weight:700;border-radius:12px}
+.scan .btn:hover{background:var(--mist);border-color:var(--track)}
 </style>
 </head>
 <body data-style="a">
@@ -893,7 +919,7 @@ body[data-style="b"] .nav-lb{ font-size:.68rem }
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '4.1';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '4.2';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
