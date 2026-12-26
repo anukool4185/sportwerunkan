@@ -1012,7 +1012,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '4.9';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '5.0';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -2197,7 +2197,6 @@ function renderAlbums() {
     b.onclick = () => { mAlbum = id; renderAlbums(); loadMusic(false); };
     return b;
   };
-  box.append(chip('', 'ทั้งหมด', mAllCount, mAlbum === ''));
   mAlbums.forEach(a => box.append(chip(a.id, a.name, a.count, mAlbum === a.id)));
   if (musicCan()) { const add = el('button', 'm-chip add', '+ อัลบัม'); add.type = 'button'; add.onclick = () => albumDialog(''); box.append(add); }
   updateAlbumButtons();
@@ -2259,13 +2258,8 @@ function playTrack(i) {
 function togglePlay() { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); }
 function openPlayer() { $('m-player').hidden = false; setListCollapsed(true); }
 function stopPlayer() { clearEmbed(); audio.pause(); try { audio.currentTime = 0; } catch (e) {} audio.removeAttribute('src'); audio.load(); $('m-player').hidden = true; mQueue = []; mIndex = -1; setListCollapsed(false); markRows(); }
-function setListCollapsed(c) {
-  const has = mTracks.length > 0;
-  $('m-list').classList.toggle('collapsed', c && has);
-  $('m-toggle').hidden = !(has && !$('m-player').hidden);
-  $('m-toggle').textContent = (c && has) ? 'แสดงรายชื่อเพลง (' + mTracks.length + ')' : 'ซ่อนรายชื่อเพลง';
-}
-$('m-toggle').onclick = () => setListCollapsed(!$('m-list').classList.contains('collapsed'));
+function setListCollapsed(c) { $('m-list').classList.toggle('collapsed', c && mTracks.length > 0); }
+$('m-showall').onclick = () => { mAlbum = ''; renderAlbums(); loadMusic(false); setListCollapsed(false); };
 /* ปรับเสียงทั้งระบบ : ระดับเสียง + ความเร็ว (จำค่าไว้) */
 const sndStore = {
   vol() { const v = parseInt(localStorage.getItem('runner-vol'), 10); return isNaN(v) ? 100 : v; },
