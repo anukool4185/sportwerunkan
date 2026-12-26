@@ -269,6 +269,113 @@ table.board tbody tr:hover{background:var(--mist)}
 #d-staffbar{grid-column:1/-1;margin-bottom:.2rem}
 #dlg-person{width:min(620px,calc(100vw - 2rem))}
 #dlg-person .scroll{max-height:40vh}
+
+/* ===================== หน้าแรก (launcher) + สลับสไตล์ ===================== */
+body[data-view="home"], body[data-view="music"], body[data-view="soon"]{ color:var(--ink) }
+body[data-view="home"] .lanes, body[data-view="music"] .lanes, body[data-view="soon"] .lanes{ display:none }
+/* สไตล์ A : ไล่สีพาสเทล */
+body[data-style="a"][data-view="home"], body[data-style="a"][data-view="music"], body[data-style="a"][data-view="soon"]{
+  background:linear-gradient(140deg,#FFE3D6,#FFE7F1 22%,#ECE4FF 45%,#DCEBFF 64%,#DCF6EC 83%,#FFF6D8);
+  background-attachment:fixed;
+}
+/* สไตล์ B : ฟองพาสเทล */
+body[data-style="b"][data-view="home"], body[data-style="b"][data-view="music"], body[data-style="b"][data-view="soon"]{
+  background:
+    radial-gradient(280px circle at 8% 6%, rgba(255,183,210,.55), transparent 70%),
+    radial-gradient(260px circle at 95% 12%, rgba(173,214,255,.55), transparent 70%),
+    radial-gradient(240px circle at 90% 85%, rgba(255,224,160,.5), transparent 70%),
+    radial-gradient(260px circle at 6% 92%, rgba(183,235,207,.55), transparent 70%),
+    #F7F5FF;
+  background-attachment:fixed;
+}
+main{ padding-bottom:86px }   /* เผื่อแถบล่าง */
+
+/* ---- หัวหน้าแรก ---- */
+#v-home{ display:block }
+.home-head{ text-align:center; padding:.4rem 0 1rem }
+.home-top{ display:flex; justify-content:space-between; align-items:center; gap:.5rem; margin-bottom:.6rem }
+.round-btn{ display:inline-flex; align-items:center; justify-content:center; min-width:44px; height:44px; padding:0 .7rem; border:0; border-radius:999px; background:#fff; color:var(--ink); box-shadow:0 2px 10px rgba(11,27,92,.12); cursor:pointer; font-weight:700; font-size:.85rem }
+.round-btn svg{ width:22px; height:22px }
+.round-btn:hover{ background:var(--mist) }
+.round-btn.sm{ min-width:38px; height:38px; box-shadow:none; background:rgba(255,255,255,.15); color:#fff }
+.round-btn.sm:hover{ background:rgba(255,255,255,.28) }
+.home-logo{ width:min(150px,38vw); height:auto; display:block; margin:.2rem auto .3rem; filter:drop-shadow(0 6px 16px rgba(11,27,92,.14)) }
+.home-title{ font-family:var(--num); font-weight:800; font-size:2rem; letter-spacing:.02em; color:var(--ink); line-height:1 }
+.home-sub{ color:var(--muted); font-weight:600; margin-top:.25rem; font-size:.95rem }
+.home-greet{ display:inline-block; margin-top:.6rem; background:rgba(255,255,255,.75); border:1px solid rgba(255,255,255,.9); color:var(--track); font-weight:600; font-size:.85rem; padding:.25rem .9rem; border-radius:999px; box-shadow:0 2px 8px rgba(11,27,92,.08) }
+
+/* ---- กริดโหมด ---- */
+.home-grid{ display:grid; grid-template-columns:1fr 1fr; gap:.9rem }
+.mode{ position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:.5rem; text-align:left; border:0; border-radius:20px; padding:1rem; background:#fff; cursor:pointer; box-shadow:0 6px 18px rgba(11,27,92,.1); transition:transform .12s ease, box-shadow .16s ease; min-height:150px; overflow:hidden }
+.mode:hover{ transform:translateY(-2px); box-shadow:0 12px 26px rgba(11,27,92,.16) }
+.mode:active{ transform:translateY(0) }
+.mode.big{ grid-column:1 / -1; flex-direction:row; align-items:center; min-height:auto }
+.mode-ic{ display:inline-flex; align-items:center; justify-content:center; width:54px; height:54px; border-radius:16px; flex:none }
+.mode-ic svg{ width:30px; height:30px }
+.mode.big .mode-ic{ width:64px; height:64px } .mode.big .mode-ic svg{ width:34px; height:34px }
+.mode-txt{ display:flex; flex-direction:column; gap:.1rem; min-width:0 }
+.mode-txt b{ font-size:1.05rem; line-height:1.25; color:var(--ink); overflow-wrap:anywhere }
+.mode-txt .en{ font-size:.85rem; color:var(--muted); font-weight:600 }
+.mode-txt .desc{ font-size:.8rem; color:var(--muted); line-height:1.35 }
+.mode.big .mode-txt{ flex:1 }
+.mode-go{ position:absolute; top:.8rem; right:.8rem; width:30px; height:30px; border-radius:999px; background:var(--mist); color:var(--track); display:inline-flex; align-items:center; justify-content:center }
+.mode-go svg{ width:17px; height:17px }
+.mode.big .mode-go{ position:static; margin-left:auto }
+/* เฉดสีต่อโหมด */
+.tint-mint .mode-ic{ background:#DCF3EA; color:#139B63 } .tint-mint{ background:linear-gradient(180deg,#F2FBF7,#E4F6EE) }
+.tint-pink .mode-ic{ background:#FCE1EC; color:#D4467E } .tint-pink{ background:linear-gradient(180deg,#FDF1F6,#FBE3EE) }
+.tint-purple .mode-ic{ background:#EADFFB; color:#7A46C7 } .tint-purple{ background:linear-gradient(180deg,#F6F1FE,#EEE3FB) }
+.tint-peach .mode-ic{ background:#FDE6D7; color:#D97534 } .tint-peach{ background:linear-gradient(180deg,#FFF4EC,#FDE8DA) }
+.tint-blue .mode-ic{ background:#DCEAFB; color:#2E72C9 } .tint-blue{ background:linear-gradient(180deg,#F0F6FE,#E1EDFB) }
+
+/* สไตล์ A : ปุ่มลูกศรซ่อน การ์ดนุ่ม ; สไตล์ B : โชว์ลูกศร พื้นขาว */
+body[data-style="a"] .mode-go{ display:none }
+body[data-style="b"] .mode{ background:#fff }
+body[data-style="b"] .mode.big{ background:linear-gradient(180deg,#F2FBF7,#E4F6EE) }
+
+/* ---- หัวโหมด (music/soon) ---- */
+.mode-head{ display:flex; align-items:center; gap:.7rem; margin:.3rem 0 1rem }
+.mode-head h1{ font-size:1.3rem; margin:0 }
+.mode-panel{ text-align:center }
+.music-empty, .soon-body{ padding:1.6rem 0 }
+.music-empty .mode-ic, .soon-body .mode-ic{ width:76px; height:76px; margin:0 auto .8rem; border-radius:22px } 
+.music-empty .mode-ic svg, .soon-body .mode-ic svg{ width:40px; height:40px }
+.music-empty p, .soon-body p{ margin:.2rem 0 }
+
+/* ===================== แถบเมนูล่าง ===================== */
+.appnav{ position:fixed; left:0; right:0; bottom:0; z-index:40; display:flex; justify-content:space-around; align-items:center; gap:.2rem;
+  background:rgba(255,255,255,.96); backdrop-filter:blur(8px); border-top:1px solid var(--rule);
+  padding:.35rem .4rem calc(.35rem + env(safe-area-inset-bottom,0)); box-shadow:0 -4px 18px rgba(11,27,92,.08) }
+.nav-item{ flex:1; display:flex; flex-direction:column; align-items:center; gap:.1rem; border:0; background:none; cursor:pointer; color:var(--muted); font-weight:600; font-size:.72rem; padding:.3rem .2rem; border-radius:12px; min-height:52px }
+.nav-ic{ display:inline-flex } .nav-ic svg{ width:24px; height:24px }
+.nav-item.on{ color:var(--track) }
+.nav-item:hover{ color:var(--track) }
+/* สไตล์ B : แถบลอยมน ไอคอนเด่น active เป็นวงกลม */
+body[data-style="b"] .appnav{ left:50%; transform:translateX(-50%); right:auto; width:min(440px,calc(100% - 1.4rem)); bottom:.7rem; border:1px solid var(--rule); border-radius:22px; box-shadow:0 10px 30px rgba(11,27,92,.16) }
+body[data-style="b"] .nav-item.on .nav-ic{ background:var(--track); color:#fff; border-radius:999px; padding:.35rem; margin:-.1rem 0 }
+body[data-style="b"] .nav-lb{ font-size:.68rem }
+
+.gate-back{display:inline-flex;align-items:center;gap:.3rem;margin:.1rem 0 .55rem;padding:.3rem .75rem .3rem .6rem;background:rgba(255,255,255,.9);color:var(--track);border:1px solid var(--rule);border-radius:999px;font-weight:700;font-size:.82rem;cursor:pointer;box-shadow:0 1px 6px rgba(11,27,92,.08)}
+.gate-back svg{width:16px;height:16px}
+.gate-back:hover{background:#fff}
+/* ===================== เดสก์ท็อป ===================== */
+@media (min-width:760px){
+  #v-home{ max-width:960px; margin:0 auto }
+  .home-logo{ width:120px }
+  .home-title{ font-size:2.4rem }
+  .home-grid{ grid-template-columns:repeat(3,1fr); gap:1.1rem }
+  .mode{ min-height:170px }
+  .mode.big{ grid-column:1 / -1 }
+  main{ padding-bottom:1.5rem }
+  .appnav{ position:fixed; top:0; left:0; right:0; bottom:auto; width:auto; max-width:none; margin:0; border-top:0; border-bottom:1px solid var(--rule); border-radius:0; justify-content:center; gap:1.2rem; box-shadow:0 2px 14px rgba(11,27,92,.06); z-index:50 }
+  body[data-style="b"] .appnav{ top:.8rem; left:50%; transform:translateX(-50%); right:auto; width:auto; border:1px solid var(--rule); border-radius:999px; box-shadow:0 8px 26px rgba(11,27,92,.15) }
+  body[data-view="app"] .appnav{ display:none }   /* หน้าสมาชิกมีปุ่มกลับหน้าแรกบนหัวแล้ว */
+  body[data-view="home"] #v-home, body[data-view="music"] #v-music, body[data-view="soon"] #v-soon{ padding-top:74px }
+  .nav-item{ flex:0 0 auto; flex-direction:row; gap:.45rem; min-height:44px; padding:.4rem .9rem }
+  .nav-ic svg{ width:20px; height:20px }
+  .nav-item.on{ background:var(--mist) }
+  body[data-style="b"] .nav-item.on .nav-ic{ background:none; color:var(--track); padding:0; margin:0 }
+}
 </style>
 </head>
 <body>
@@ -281,14 +388,80 @@ table.board tbody tr:hover{background:var(--mist)}
 </svg>
 
 <header id="top">
-  <div class="brand" id="brand"><img class="mark" src="logo.webp" alt=""><div class="club" id="club"></div></div>
+  <div class="brand" id="brand"><button type="button" class="round-btn sm" id="to-home" aria-label="กลับหน้าแรก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9h12v-9"/></svg></button><img class="mark" src="logo.webp" alt=""><div class="club" id="club"></div></div>
   <div class="tools"><button class="btn line" id="logout" hidden>ออกจากระบบ</button></div>
 </header>
 
 <main>
+  <!-- หน้าแรก (launcher) -->
+  <section id="v-home" hidden>
+    <div class="home-head">
+      <div class="home-top">
+        <button type="button" class="round-btn" id="home-profile" aria-label="โปรไฟล์"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/></svg></button>
+        <button type="button" class="round-btn" id="home-style" aria-label="สลับสไตล์"><span id="home-style-t">สไตล์ A</span></button>
+        <button type="button" class="round-btn" id="home-bell" aria-label="แจ้งเตือน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>
+      </div>
+      <img class="home-logo" src="logo.webp" alt="DATA WERUN KAN">
+      <div class="home-title">DATA WERUN KAN</div>
+      <div class="home-sub">ยินดีต้อนรับสู่แอปพลิเคชันของคุณ · Welcome</div>
+      <div class="home-greet">พร้อมวิ่งไปด้วยกันแล้วหรือยัง • Hello Runners!</div>
+    </div>
+    <div class="home-grid">
+      <button type="button" class="mode tint-mint big" data-mode="member">
+        <span class="mode-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="8.5" cy="11" r="2"/><path d="M5.5 16c.4-1.6 1.7-2.5 3-2.5s2.6.9 3 2.5"/><path d="M14.5 9.5h4M14.5 12.5h4M14.5 15.5h2.5"/></svg></span>
+        <span class="mode-txt"><b>ตรวจข้อมูลสมาชิก</b><span class="en">Member Info</span><span class="desc">ตรวจสอบสถานะและข้อมูลสมาชิก</span></span>
+        <span class="mode-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </button>
+      <button type="button" class="mode tint-pink" data-mode="gallery">
+        <span class="mode-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="3"/><path d="M8 6l1.2-2h5.6L16 6"/><circle cx="12" cy="13" r="3.2"/></svg></span>
+        <span class="mode-txt"><b>GALLERY</b><span class="en">แกลเลอรี</span><span class="desc">รวมภาพกิจกรรมและความประทับใจ</span></span>
+        <span class="mode-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </button>
+      <button type="button" class="mode tint-purple" data-mode="music">
+        <span class="mode-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span>
+        <span class="mode-txt"><b>MUSIC</b><span class="en">เสียงเพลง</span><span class="desc">ฟังเพลงและเสียงประกอบการวิ่ง</span></span>
+        <span class="mode-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </button>
+      <button type="button" class="mode tint-peach" data-mode="booking">
+        <span class="mode-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 9h18M8 3v4M16 3v4"/><path d="M8.5 14l2 2 4-4"/></svg></span>
+        <span class="mode-txt"><b>สั่งจอง / ร่วมกิจกรรม</b><span class="en">Booking & Events</span><span class="desc">จองคิวและร่วมสนุกกิจกรรม</span></span>
+        <span class="mode-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </button>
+      <button type="button" class="mode tint-blue" data-mode="docs">
+        <span class="mode-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 16h6"/></svg></span>
+        <span class="mode-txt"><b>ไฟล์เอกสาร</b><span class="en">Documents</span><span class="desc">ดาวน์โหลดและตรวจดูเอกสาร</span></span>
+        <span class="mode-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </button>
+    </div>
+  </section>
+
+  <!-- โหมดเพลง -->
+  <section id="v-music" hidden>
+    <div class="mode-head"><button type="button" class="round-btn back-home" aria-label="กลับหน้าแรก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h1>MUSIC · เสียงเพลง</h1></div>
+    <div class="panel mode-panel">
+      <p class="muted">โหมดเพลงสำหรับฟังเพลงและเสียงประกอบการวิ่ง</p>
+      <div class="music-empty">
+        <span class="mode-ic tint-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span>
+        <p><b>กำลังเตรียมเพลย์ลิสต์</b></p>
+        <p class="muted">ยังไม่มีเพลงในระบบ รอผู้ดูแลเพิ่มรายการเพลง</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- โหมดที่ยังไม่เปิด -->
+  <section id="v-soon" hidden>
+    <div class="mode-head"><button type="button" class="round-btn back-home" aria-label="กลับหน้าแรก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h1 id="soon-title"></h1></div>
+    <div class="panel mode-panel soon-body">
+      <span class="mode-ic" id="soon-ic"></span>
+      <p><b>เร็ว ๆ นี้</b></p>
+      <p class="muted">โหมดนี้กำลังพัฒนา จะเปิดให้ใช้งานในเร็ว ๆ นี้</p>
+    </div>
+  </section>
+
   <!-- เข้าระบบ/ตรวจสอบข้อมูล -->
   <section class="bib gate" id="v-login" hidden>
     <span class="pins"></span>
+    <button type="button" class="back-home gate-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9h12v-9"/></svg>หน้าหลัก</button>
     <div class="bib-top"><h1>ดูข้อมูลนักวิ่งของฉัน</h1><p class="counts" id="counts" hidden><span id="c-today"></span><span id="c-all"></span></p></div>
     <form id="f-login" novalidate>
       <div class="head"><img class="logo" src="logo.webp" alt="DATA WERUN KAN"><div>
@@ -314,6 +487,7 @@ table.board tbody tr:hover{background:var(--mist)}
   <!-- สมัคร -->
   <section class="bib gate" id="v-register" hidden>
     <span class="pins"></span>
+    <button type="button" class="back-home gate-back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9h12v-9"/></svg>หน้าหลัก</button>
     <h1 class="bib-top" style="font-size:1.1rem">เติมข้อมูลสำรองของท่าน</h1>
     <form id="f-register" novalidate>
       <div class="head"><img class="logo" src="logo.webp" alt="DATA WERUN KAN"><div>
@@ -484,6 +658,13 @@ table.board tbody tr:hover{background:var(--mist)}
       <p class="err" id="adminpass-err" role="alert" hidden></p>
     </section>
   </section>
+
+  <nav class="appnav" id="appnav" hidden>
+    <button type="button" class="nav-item" data-nav="home"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9h12v-9"/></svg></span><span class="nav-lb">หน้าหลัก</span></button>
+    <button type="button" class="nav-item" data-nav="activity"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5 6 4-13 2.5 7H21"/></svg></span><span class="nav-lb">กิจกรรม</span></button>
+    <button type="button" class="nav-item" data-nav="alerts"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><span class="nav-lb">แจ้งเตือน</span></button>
+    <button type="button" class="nav-item" data-nav="profile"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/></svg></span><span class="nav-lb">โปรไฟล์</span></button>
+  </nav>
 </main>
 
 <footer>ระบบนี้ไม่ได้เชื่อมโยงกับ We Run Thailand <span id="ver"></span></footer>
@@ -631,7 +812,7 @@ table.board tbody tr:hover{background:var(--mist)}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '3.8';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '3.9';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -662,10 +843,14 @@ async function api(action, data = {}) {
 }
 
 function show(view) {
-  ['login', 'register', 'loading', 'dash', 'edit', 'staff'].forEach(v => $('v-' + v).hidden = v !== view);
+  ['home', 'music', 'soon', 'login', 'register', 'loading', 'dash', 'edit', 'staff'].forEach(v => $('v-' + v).hidden = v !== view);
   $('logout').hidden = ['dash', 'edit', 'staff'].indexOf(view) < 0;
   $('d-staffbar').hidden = !(view === 'dash' && isStaff());
-  $('top').hidden = view === 'login' || view === 'register';   // สองหน้านี้มีโลโก้เต็มแล้ว
+  const launcher = ['home', 'music', 'soon'].indexOf(view) >= 0;
+  $('top').hidden = launcher || view === 'login' || view === 'register';
+  document.body.dataset.view = launcher ? view : 'app';
+  $('appnav').hidden = ['login', 'register', 'edit', 'loading'].indexOf(view) >= 0;
+  setNavActive(view);
   updateBioUI();
   fitAll();
   window.scrollTo(0, 0);
@@ -1705,6 +1890,57 @@ async function loadVenues() {
 }
 
 
+/* ---------- หน้าแรก / สลับสไตล์ / นำทาง ---------- */
+const styleStore = { get() { try { return localStorage.getItem('runner-style') || 'a'; } catch { return 'a'; } }, set(v) { try { localStorage.setItem('runner-style', v); } catch {} } };
+function applyStyle() {
+  const s = styleStore.get() === 'b' ? 'b' : 'a';
+  document.body.dataset.style = s;
+  if ($('home-style-t')) $('home-style-t').textContent = 'สไตล์ ' + s.toUpperCase();
+}
+$('home-style').onclick = () => { styleStore.set(styleStore.get() === 'b' ? 'a' : 'b'); applyStyle(); };
+
+let navKey = 'home';
+function setNavActive(view) {
+  if (view === 'home') navKey = 'home';
+  const k = view === 'home' ? 'home' : (['login', 'dash', 'staff', 'edit', 'loading'].indexOf(view) >= 0 ? 'profile' : navKey);
+  [...$('appnav').children].forEach(b => b.classList.toggle('on', b.dataset.nav === k));
+}
+function goHome() { navKey = 'home'; show('home'); }
+function openSoon(title, tint, svg) {
+  $('soon-title').textContent = title;
+  const ic = $('soon-ic'); ic.className = 'mode-ic tint-' + (tint || 'blue'); ic.innerHTML = svg || '';
+  show('soon');
+}
+async function enterMember() {
+  session = store.get();
+  if (!session) { navKey = 'profile'; show('login'); return; }
+  show('loading');
+  try { apply(await api('me')); show(isStaff() ? 'staff' : 'dash'); }
+  catch (e) { store.set(null); session = null; navKey = 'profile'; show('login'); }
+}
+function openMode(mode) {
+  const card = document.querySelector('.mode[data-mode="' + mode + '"]');
+  const svg = card ? card.querySelector('.mode-ic').innerHTML : '';
+  if (mode === 'member') { navKey = 'profile'; return enterMember(); }
+  if (mode === 'music') { navKey = 'home'; return show('music'); }
+  navKey = 'home';
+  const titles = { gallery: ['GALLERY · แกลเลอรี', 'pink'], booking: ['สั่งจอง / ร่วมกิจกรรม', 'peach'], docs: ['ไฟล์เอกสาร · Documents', 'blue'] };
+  const t = titles[mode] || [mode, 'blue'];
+  openSoon(t[0], t[1], svg);
+}
+document.querySelectorAll('.mode').forEach(b => b.onclick = () => openMode(b.dataset.mode));
+document.querySelectorAll('.back-home').forEach(b => b.onclick = goHome);
+$('to-home').onclick = goHome;
+$('home-profile').onclick = () => { navKey = 'profile'; enterMember(); };
+$('home-bell').onclick = () => { navKey = 'alerts'; openSoon('แจ้งเตือน', 'purple', $('appnav').querySelector('[data-nav=alerts] .nav-ic').innerHTML); };
+$('appnav').querySelectorAll('[data-nav]').forEach(b => b.onclick = () => {
+  const k = b.dataset.nav, svg = b.querySelector('.nav-ic').innerHTML;
+  if (k === 'home') return goHome();
+  if (k === 'profile') { navKey = 'profile'; return enterMember(); }
+  if (k === 'activity') { navKey = 'activity'; return openSoon('กิจกรรม', 'peach', svg); }
+  if (k === 'alerts') { navKey = 'alerts'; return openSoon('แจ้งเตือน', 'purple', svg); }
+});
+
 (async function start() {
   document.title = $('club').textContent = CLUB_NAME;
   loadVenues();
@@ -1728,10 +1964,10 @@ async function loadVenues() {
   session = store.get();
   // สแกน BIB ของคนอื่นในเครื่องเดิม ให้เข้าระบบ/ตรวจสอบข้อมูลใหม่
   if (session && bib && session.bib !== bib) { api('logout').catch(() => {}); session = null; store.set(null); }
-  if (!session) { show('login'); if (bib) $('l-email').focus(); return; }
-  show('loading');
-  try { apply(await api('me')); show('dash'); }
-  catch (e) { signOut(e.message); }
+  applyStyle();
+  // สแกน/ลิงก์ BIB, ลิงก์ติดตั้ง หรือดีปลิงก์ ?member=1 เข้าโหมดสมาชิกเลย ที่เหลือมาหน้าแรกก่อน
+  if (bib || q.has('member') || (q.has('install') && !inApp())) { enterMember(); return; }
+  goHome();
 })();
 </script>
 </body>
