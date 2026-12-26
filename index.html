@@ -442,6 +442,8 @@ body[data-style="b"] .nav-lb{ font-size:.68rem }
 .ml-row .pw{flex:1;min-width:150px}
 .ml-row .btn{min-height:42px;flex:none}
 .m-login .err{margin:.3rem 0}
+.m-embed{margin-top:.6rem}
+.m-embed iframe{width:100%;height:72px;border:0;border-radius:12px;background:#fff}
 
 .mode .mode-ic{width:auto;height:auto;background:none;border-radius:0;padding:0;flex:none;overflow:visible}
 .mode-ic svg{width:60px;height:60px;display:block}
@@ -559,6 +561,7 @@ dialog{border-radius:18px}
     <div class="m-bar"><div class="m-albums" id="m-albums"></div></div>
     <div class="m-tools">
       <button type="button" class="btn-sm solid" id="m-playall"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> ฟังทั้งหมด</button>
+      <button type="button" class="btn-sm" id="m-showall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> กดดูเพลงทั้งหมด</button>
       <div class="m-admin" id="m-admin" hidden>
         <button type="button" class="btn-sm" id="m-add">+ เพิ่มเพลง</button>
         <button type="button" class="btn-sm" id="m-newalbum">+ อัลบัม</button>
@@ -610,7 +613,6 @@ dialog{border-radius:18px}
     </div><!-- /m-sticky -->
     <div class="m-listhead">
       <p class="m-note muted" id="m-selhint">ติ๊กเลือกเพลงที่ต้องการ แล้วกด “ฟังทั้งหมด” (ถ้าไม่ติ๊ก = เล่นทุกเพลง)</p>
-      <button type="button" class="btn-sm" id="m-toggle" hidden>ซ่อนรายชื่อเพลง</button>
     </div>
     <div id="m-list" class="m-list"></div>
     <div class="music-empty" id="m-empty" hidden>
@@ -1010,7 +1012,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '4.8';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '4.9';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -2231,8 +2233,19 @@ function renderTracks() {
 /* ---------- เครื่องเล่น (กรอบเดียว + สุ่ม/วนซ้ำ) ---------- */
 function streamCands(t) {
   const id = t.id;
-  return ['https://drive.usercontent.google.com/download?id=' + id + '&export=download&confirm=t', t.url, 'https://drive.google.com/uc?export=open&id=' + id].filter(Boolean);
+  return [
+    'https://docs.google.com/uc?export=open&id=' + id,
+    'https://drive.google.com/uc?export=download&id=' + id,
+    'https://drive.usercontent.google.com/download?id=' + id + '&export=download'
+  ];
 }
+function driveEmbed(t) {
+  let box = $('m-player').querySelector('.m-embed');
+  if (!box) { box = el('div', 'm-embed'); $('m-player').appendChild(box); }
+  box.innerHTML = '<iframe src="https://drive.google.com/file/d/' + t.id + '/preview" allow="autoplay"></iframe>';
+  audio.pause(); $('mp-err').hidden = true;
+}
+function clearEmbed() { const e = $('m-player').querySelector('.m-embed'); if (e) e.remove(); }
 function selectedTracks() { const ids = [...document.querySelectorAll('.m-chk:checked')].map(c => c.dataset.id); return mTracks.filter(t => ids.indexOf(t.id) >= 0); }
 function shuffleArr(a) { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); const tmp = a[i]; a[i] = a[j]; a[j] = tmp; } return a; }
 function startQueue(base) { if (!base.length) return; mQueue = mShuffle ? shuffleArr(base) : base.slice(); mIndex = 0; openPlayer(); loadCurrent(true); }
@@ -2245,7 +2258,7 @@ function playTrack(i) {
 }
 function togglePlay() { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); }
 function openPlayer() { $('m-player').hidden = false; setListCollapsed(true); }
-function stopPlayer() { audio.pause(); try { audio.currentTime = 0; } catch (e) {} audio.removeAttribute('src'); audio.load(); $('m-player').hidden = true; mQueue = []; mIndex = -1; setListCollapsed(false); markRows(); }
+function stopPlayer() { clearEmbed(); audio.pause(); try { audio.currentTime = 0; } catch (e) {} audio.removeAttribute('src'); audio.load(); $('m-player').hidden = true; mQueue = []; mIndex = -1; setListCollapsed(false); markRows(); }
 function setListCollapsed(c) {
   const has = mTracks.length > 0;
   $('m-list').classList.toggle('collapsed', c && has);
@@ -2270,6 +2283,7 @@ $('snd-rates').addEventListener('click', e => { const b = e.target.closest('butt
 initSound();
 function loadCurrent(autoplay) {
   const t = mQueue[mIndex]; if (!t) return;
+  clearEmbed();
   mCands = streamCands(t); mCandIx = 0; $('mp-err').hidden = true;
   audio.src = mCands[0];
   $('mp-name').textContent = t.name;
@@ -2307,10 +2321,11 @@ audio.addEventListener('loadedmetadata', () => { $('mp-dur').textContent = fmtT(
 audio.addEventListener('timeupdate', () => { if (mSeeking) return; const d = audio.duration || 0; $('mp-range').value = d ? Math.round(audio.currentTime / d * 1000) : 0; $('mp-cur').textContent = fmtT(audio.currentTime); });
 audio.addEventListener('error', () => {
   if (mCandIx < mCands.length - 1) { mCandIx++; audio.src = mCands[mCandIx]; audio.play().catch(() => {}); return; }
-  const t = mQueue[mIndex];
+  const t = mQueue[mIndex]; if (!t) return;
   $('mp-err').innerHTML = ''; $('mp-err').hidden = false;
-  $('mp-err').append(document.createTextNode('เล่นไม่ได้ ไฟล์อาจยังไม่ได้แชร์เป็นสาธารณะ '));
-  if (t) { const a = document.createElement('a'); a.href = t.dl || t.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'เปิดใน Google Drive'; a.style.textDecoration = 'underline'; $('mp-err').append(a); }
+  $('mp-err').append(document.createTextNode('เครื่องเล่นเว็บสตรีมไฟล์นี้ไม่ได้ '));
+  const g = document.createElement('button'); g.type = 'button'; g.className = 'btn-sm solid'; g.textContent = '▶ เล่นด้วย Google'; g.onclick = () => driveEmbed(t); $('mp-err').append(g);
+  const a = document.createElement('a'); a.href = t.dl || t.url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'เปิดในแท็บใหม่'; a.style.marginLeft = '.6rem'; a.style.textDecoration = 'underline'; $('mp-err').append(a);
 });
 $('mp-play').onclick = togglePlay;
 $('mp-prev').onclick = prevTrack;
