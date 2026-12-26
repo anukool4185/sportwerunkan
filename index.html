@@ -396,28 +396,12 @@ body[data-style="b"] .nav-lb{ font-size:.68rem }
 .m-act button svg{width:18px;height:18px}
 .m-act button.del:hover{color:#C0392B}
 
-/* ===================== เครื่องเล่นเพลง ===================== */
-.player{position:fixed;left:0;right:0;bottom:0;z-index:55;background:rgba(255,255,255,.98);backdrop-filter:blur(10px);border-top:1px solid var(--rule);box-shadow:0 -6px 22px rgba(11,27,92,.12);padding:.5rem .8rem calc(.5rem + env(safe-area-inset-bottom,0))}
-.pl-top{display:flex;align-items:center;gap:.6rem}
-.pl-info{display:flex;align-items:center;gap:.55rem;flex:1;min-width:0}
-.pl-ic{flex:none;width:40px;height:40px;border-radius:11px;background:#EADFFB;color:#7A46C7;display:inline-flex;align-items:center;justify-content:center}
-.pl-ic svg{width:22px;height:22px}
-.pl-txt{min-width:0}
-.pl-txt b{display:block;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pl-txt span{font-size:.75rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pl-ctrl{flex:none;display:flex;align-items:center;gap:.15rem}
-.pl-ctrl button{width:40px;height:40px;border:0;background:transparent;color:var(--ink);border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
-.pl-ctrl button:hover{background:var(--mist)}
-.pl-ctrl button svg{width:22px;height:22px}
-.pl-main{background:var(--track)!important;color:#fff!important}
-.pl-main svg{width:24px;height:24px}
-.pl-seek{display:flex;align-items:center;gap:.55rem;margin-top:.3rem}
-.pl-seek span{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums;min-width:34px;text-align:center}
-#pl-range{flex:1;accent-color:var(--track);height:4px}
-/* เว้นที่ให้เครื่องเล่น/แถบล่าง ไม่บังเนื้อหา */
-body[data-player="1"] main{padding-bottom:168px}
-body[data-player="1"] .appnav{bottom:84px}
-body[data-style="b"][data-player="1"] .appnav{bottom:92px}
+/* ===================== แถบเลื่อนเวลาใต้ชื่อเพลง (อินไลน์) ===================== */
+.m-row{flex-wrap:wrap}
+.m-seek{flex-basis:100%;display:none;align-items:center;gap:.55rem;margin:.55rem .2rem 0;padding-top:.55rem;border-top:1px dashed var(--rule)}
+.m-row.playing .m-seek{display:flex}
+.m-seek span{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums;min-width:34px;text-align:center}
+.m-seek input[type=range]{flex:1;accent-color:var(--track);height:4px}
 
 /* ===================== เดสก์ท็อป ===================== */
 @media (min-width:760px){
@@ -429,18 +413,13 @@ body[data-style="b"][data-player="1"] .appnav{bottom:92px}
   .mode.big{ grid-column:1 / -1 }
   main{ padding-bottom:1.5rem }
   .appnav{ position:fixed; top:0; left:0; right:0; bottom:auto; width:auto; max-width:none; margin:0; border-top:0; border-bottom:1px solid var(--rule); border-radius:0; justify-content:center; gap:1.2rem; box-shadow:0 2px 14px rgba(11,27,92,.06); z-index:50 }
-  body[data-style="b"] .appnav{ top:.8rem; left:50%; transform:translateX(-50%); right:auto; width:auto; border:1px solid var(--rule); border-radius:999px; box-shadow:0 8px 26px rgba(11,27,92,.15) }
+  body[data-style="b"] .appnav{ top:.8rem; bottom:auto; left:50%; transform:translateX(-50%); right:auto; width:auto; border:1px solid var(--rule); border-radius:999px; box-shadow:0 8px 26px rgba(11,27,92,.15) }
   body[data-view="app"] .appnav{ display:none }   /* หน้าสมาชิกมีปุ่มกลับหน้าแรกบนหัวแล้ว */
   body[data-view="home"] #v-home, body[data-view="music"] #v-music, body[data-view="soon"] #v-soon{ padding-top:74px }
   .nav-item{ flex:0 0 auto; flex-direction:row; gap:.45rem; min-height:44px; padding:.4rem .9rem }
   .nav-ic svg{ width:20px; height:20px }
   .nav-item.on{ background:var(--mist) }
   body[data-style="b"] .nav-item.on .nav-ic{ background:none; color:var(--track); padding:0; margin:0 }
-  .player{left:50%;transform:translateX(-50%);width:min(760px,calc(100% - 2rem));bottom:1rem;border:1px solid var(--rule);border-radius:18px}
-  body[data-player="1"] main{padding-bottom:1.5rem}
-  body[data-player="1"] .appnav,body[data-style="b"][data-player="1"] .appnav{bottom:auto;top:0}
-  body[data-style="b"][data-player="1"] .appnav{top:.8rem}
-
 }
 </style>
 </head>
@@ -736,20 +715,8 @@ body[data-style="b"][data-player="1"] .appnav{bottom:92px}
     </section>
   </section>
 
-  <!-- เครื่องเล่นเพลง (อยู่เหนือ view ทั้งหมด เล่นต่อเมื่อเปลี่ยนหน้า) -->
+  <!-- เสียงเพลง (เล่นต่อแม้เปลี่ยนหน้า/ยุบแอป) ตัวควบคุมโผล่ใต้ชื่อเพลงที่กด -->
   <audio id="m-audio" preload="none"></audio>
-  <div class="player" id="player" hidden>
-    <div class="pl-top">
-      <div class="pl-info"><span class="pl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span><div class="pl-txt"><b id="pl-title">—</b><span id="pl-album" class="muted"></span></div></div>
-      <div class="pl-ctrl">
-        <button type="button" id="pl-prev" aria-label="ก่อนหน้า"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
-        <button type="button" id="pl-play" class="pl-main" aria-label="เล่น/หยุด"><svg id="pl-play-i" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
-        <button type="button" id="pl-next" aria-label="ถัดไป"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5l11 7L4 19z"/></svg></button>
-        <button type="button" id="pl-close" aria-label="ปิด"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-      </div>
-    </div>
-    <div class="pl-seek"><span id="pl-cur">0:00</span><input type="range" id="pl-range" min="0" max="1000" value="0" step="1" aria-label="ตำแหน่งเพลง"><span id="pl-dur">0:00</span></div>
-  </div>
 
   <!-- เพิ่มเพลง -->
   <dialog id="dlg-madd" aria-labelledby="ma-h">
@@ -2120,45 +2087,54 @@ function renderTracks() {
       const del = el('button', 'del'); del.type = 'button'; del.title = 'ลบ'; del.innerHTML = ICON_TRASH; del.onclick = () => deleteTrack(t);
       act.append(rn, del);
     }
-    row.append(play, meta, act); box.append(row);
+    // แถบเลื่อนเวลาแบบอินไลน์ (โชว์เฉพาะเพลงที่กำลังเล่น)
+    const seek = el('div', 'm-seek');
+    const cur = el('span', null, '0:00'), range = document.createElement('input'), dur = el('span', null, '0:00');
+    range.type = 'range'; range.min = 0; range.max = 1000; range.value = 0; range.step = 1; range.setAttribute('aria-label', 'ตำแหน่งเพลง');
+    range.addEventListener('input', () => { mSeeking = true; const d = audio.duration || 0; cur.textContent = fmtT(d * range.value / 1000); });
+    range.addEventListener('change', () => { const d = audio.duration || 0; if (d) audio.currentTime = d * range.value / 1000; mSeeking = false; });
+    seek.append(cur, range, dur); seek.__cur = cur; seek.__range = range; seek.__dur = dur;
+    row.append(play, meta, act, seek); box.append(row);
   });
   markRows();
 }
-/* เครื่องเล่น */
-function playFrom(list, i) { mQueue = list.slice(); mIndex = i; loadCurrent(true); }
+/* เครื่องเล่น (อินไลน์ที่แถวเพลง) */
+function playFrom(list, i) {
+  const t = list[i]; if (!t) return;
+  if (mQueue[mIndex] && mQueue[mIndex].id === t.id && audio.src) { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); return; }
+  mQueue = list.slice(); mIndex = i; loadCurrent(true);
+}
 function loadCurrent(autoplay) {
   const t = mQueue[mIndex]; if (!t) return;
-  audio.src = t.url; $('pl-title').textContent = t.name; $('pl-album').textContent = t.album || 'ทั้งหมด';
-  $('pl-range').value = 0; $('pl-cur').textContent = '0:00'; $('pl-dur').textContent = '0:00';
-  $('player').hidden = false; document.body.dataset.player = '1';
+  audio.src = t.url;
   if (autoplay) audio.play().catch(() => {});
   setMediaSession(t); markRows();
 }
+function activeSeek() { const cur = mQueue[mIndex]; if (!cur) return null; const row = document.querySelector('.m-row[data-id="' + cur.id + '"]'); return row ? row.querySelector('.m-seek') : null; }
 function nextTrack() { if (mIndex < mQueue.length - 1) { mIndex++; loadCurrent(true); } else { audio.pause(); markRows(); } }
-function prevTrack() { if (mIndex > 0) { mIndex--; loadCurrent(true); } }
-function playSync() { $('pl-play').innerHTML = audio.paused ? SVG_PLAY : SVG_PAUSE; }
-function markRows() { const cur = mQueue[mIndex]; document.querySelectorAll('.m-row').forEach(r => r.classList.toggle('playing', !!cur && r.dataset.id === cur.id && !audio.paused)); playSync(); }
+function markRows() {
+  const cur = mQueue[mIndex];
+  document.querySelectorAll('.m-row').forEach(r => {
+    const on = !!cur && r.dataset.id === cur.id;
+    r.classList.toggle('playing', on && !audio.paused);
+    const pb = r.querySelector('.m-play'); if (pb) pb.innerHTML = (on && !audio.paused) ? SVG_PAUSE : SVG_PLAY;
+    r.querySelector('.m-seek').style.display = on ? 'flex' : 'none';
+  });
+}
 function setMediaSession(t) {
   if (!('mediaSession' in navigator)) return;
   try {
     navigator.mediaSession.metadata = new MediaMetadata({ title: t.name, artist: t.album || CLUB_NAME, album: CLUB_NAME });
     navigator.mediaSession.setActionHandler('play', () => audio.play());
     navigator.mediaSession.setActionHandler('pause', () => audio.pause());
-    navigator.mediaSession.setActionHandler('previoustrack', prevTrack);
     navigator.mediaSession.setActionHandler('nexttrack', nextTrack);
   } catch (e) {}
 }
 audio.addEventListener('play', markRows);
 audio.addEventListener('pause', markRows);
 audio.addEventListener('ended', nextTrack);
-audio.addEventListener('loadedmetadata', () => { $('pl-dur').textContent = fmtT(audio.duration); });
-audio.addEventListener('timeupdate', () => { if (mSeeking) return; const d = audio.duration || 0; $('pl-range').value = d ? Math.round(audio.currentTime / d * 1000) : 0; $('pl-cur').textContent = fmtT(audio.currentTime); });
-$('pl-play').onclick = () => { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); };
-$('pl-prev').onclick = () => { if (audio.currentTime > 3) audio.currentTime = 0; else prevTrack(); };
-$('pl-next').onclick = () => nextTrack();
-$('pl-close').onclick = () => { audio.pause(); audio.removeAttribute('src'); audio.load(); $('player').hidden = true; document.body.dataset.player = ''; markRows(); };
-$('pl-range').addEventListener('input', () => { mSeeking = true; const d = audio.duration || 0; $('pl-cur').textContent = fmtT(d * $('pl-range').value / 1000); });
-$('pl-range').addEventListener('change', () => { const d = audio.duration || 0; if (d) audio.currentTime = d * $('pl-range').value / 1000; mSeeking = false; });
+audio.addEventListener('loadedmetadata', () => { const s = activeSeek(); if (s) s.__dur.textContent = fmtT(audio.duration); });
+audio.addEventListener('timeupdate', () => { if (mSeeking) return; const s = activeSeek(); if (!s) return; const d = audio.duration || 0; s.__range.value = d ? Math.round(audio.currentTime / d * 1000) : 0; s.__cur.textContent = fmtT(audio.currentTime); });
 $('m-playall').onclick = () => { if (mTracks.length) playFrom(mTracks, 0); };
 function downloadTrack(t) { const a = document.createElement('a'); a.href = t.dl; a.download = t.name; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
 /* จัดการ (แอดมิน) */
