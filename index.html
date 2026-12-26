@@ -538,12 +538,64 @@ body[data-view="music"] #v-music{flex:1;min-height:0;display:flex;flex-direction
 .club-tw td:last-child{ font-weight:700 }
 .club-tw tr:last-child td{ border-bottom:0 }
 .ck-ok{ background:#E4F6EE; color:#0B6B43; font-weight:600; border-radius:12px; padding:.6rem .8rem; margin-bottom:.8rem }
+/* GALLERY */
+dialog select.f{ width:100%; min-height:48px; padding:.5rem .8rem; border:1px solid var(--rule); border-radius:12px; background:#fff; color:var(--ink); font:inherit }
+.g-secs{ display:grid; gap:.9rem }
+.g-secs .mode{ flex-direction:row; align-items:center; min-height:auto }
+.g-ref{ margin-left:auto; flex:none }
+#v-gallery .mode-head h1{ min-width:0; overflow-wrap:anywhere }
+#v-gallery .m-bar{ overflow-x:auto; margin-bottom:.4rem }
+.g-selbar{ position:sticky; top:.5rem; z-index:20; display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; background:#fff; border:1px solid var(--rule); border-radius:14px; padding:.6rem .8rem; margin-bottom:.7rem; box-shadow:0 6px 18px rgba(11,27,92,.14) }
+.g-selbar[hidden]{ display:none }
+.g-selbar b{ flex:1 1 100% }
+#g-note{ font-size:.88rem; margin:.1rem 0 .6rem }
+#g-note:empty{ display:none }
+.g-grid{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.4rem }
+.g-grid.wide{ grid-template-columns:repeat(2,minmax(0,1fr)); gap:.9rem .7rem }
+.g-it{ position:relative; display:block; min-width:0; padding:0; border:0; background:none; text-align:left; color:var(--ink); cursor:pointer }
+.g-th{ position:relative; display:flex; align-items:center; justify-content:center; aspect-ratio:1; overflow:hidden; border-radius:12px; background:var(--mist); color:var(--muted) }
+.wide .g-th{ aspect-ratio:16/10 }
+.g-th img{ position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
+.g-th>svg{ width:30px; height:30px }
+.g-play{ position:absolute; width:46px; height:46px; border-radius:999px; background:rgba(11,27,92,.72); color:#fff; display:flex; align-items:center; justify-content:center }
+.g-play svg{ width:24px; height:24px }
+.g-nm{ display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; font-size:.88rem; font-weight:600; line-height:1.4; margin-top:.35rem }
+.g-it.sel .g-th{ outline:4px solid var(--track); outline-offset:-4px }
+.g-tick{ position:absolute; top:.4rem; right:.4rem; width:26px; height:26px; border-radius:999px; border:2px solid #fff; background:rgba(11,27,92,.45); color:#fff; display:flex; align-items:center; justify-content:center }
+.g-tick svg{ width:15px; height:15px; visibility:hidden }
+.sel .g-tick{ background:var(--track) } .sel .g-tick svg{ visibility:visible }
+.g-more{ display:block; margin:1rem auto 0 }
+.g-more[hidden]{ display:none }
+#dlg-gview{ width:100vw; max-width:none; height:100dvh; max-height:none; margin:0; padding:0; border-radius:0; background:#0A1030; color:#fff; overflow:hidden }
+#dlg-gview[open]{ display:flex; flex-direction:column }
+.gv-top{ display:flex; align-items:center; gap:.8rem; padding:calc(.5rem + env(safe-area-inset-top)) .6rem .5rem 1rem }
+.gv-t{ flex:1; min-width:0 } .gv-t b{ display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; outline:0; line-height:1.5 } .gv-t span{ font-size:.82rem; color:#C3CBEA }
+.gv-x,.gv-nav{ width:46px; height:46px; flex:none; border:0; border-radius:999px; background:rgba(255,255,255,.16); color:#fff; display:inline-flex; align-items:center; justify-content:center; cursor:pointer }
+.gv-x svg,.gv-nav svg{ width:22px; height:22px }
+.gv-nav{ position:absolute; top:50%; margin-top:-23px; background:rgba(10,16,48,.6) } .gv-nav.l{ left:.6rem } .gv-nav.r{ right:.6rem }
+.gv-nav[hidden]{ display:none }
+.gv-stage{ flex:1; min-height:0; display:flex; align-items:center; justify-content:center; touch-action:pan-y pinch-zoom }
+.gv-stage img,.gv-stage video{ max-width:100%; max-height:100%; object-fit:contain }
+.gv-stage video{ width:100%; height:100%; background:#000 }
+.gv-stage iframe{ width:100%; height:100%; border:0; background:#0A1030 }
+.gv-stage p{ padding:1rem 4rem; text-align:center }
+.gv-acts{ display:flex; flex-wrap:wrap; justify-content:center; gap:.4rem; padding:.5rem .6rem calc(.6rem + env(safe-area-inset-bottom)) }
+.gv-acts button{ display:inline-flex; align-items:center; gap:.4rem; min-height:44px; padding:0 .9rem; border:0; border-radius:12px; background:rgba(255,255,255,.14); color:#fff; font:inherit; font-size:.88rem; font-weight:700; cursor:pointer }
+.gv-acts button[hidden]{ display:none } .gv-acts svg{ width:19px; height:19px } .gv-acts button:disabled{ opacity:.6 }
+.gu-list{ list-style:none; margin:.9rem 0 0; padding:0; max-height:40vh; overflow:auto }
+.gu-list li{ padding:.5rem 0; margin:0; border-bottom:1px solid var(--rule); font-size:.9rem }
+.gu-list b{ display:block; font-weight:600; overflow-wrap:anywhere; line-height:1.4 }
+.gu-list progress{ width:100%; height:8px; accent-color:var(--track) }
+.gu-list .ok{ color:#0B6B43 } .gu-list .bad{ color:#B3261E }
 /* ===================== เดสก์ท็อป ===================== */
 @media (min-width:760px){
   #v-home{ max-width:1080px; margin:0 auto }
   .home-logo{ width:120px }
   .home-title{ font-size:2.4rem }
   .home-grid{ grid-template-columns:repeat(4,1fr); gap:1.1rem }
+  body[data-view="gallery"] #v-gallery{ padding-top:74px; max-width:1080px; margin:0 auto }
+  .g-secs{ grid-template-columns:repeat(3,1fr) } .g-secs .mode{ flex-direction:column; align-items:flex-start }
+  .g-grid{ grid-template-columns:repeat(5,minmax(0,1fr)); gap:.6rem } .g-grid.wide{ grid-template-columns:repeat(4,minmax(0,1fr)); gap:1.1rem .9rem }
   body[data-view="clubs"] #v-clubs{ padding-top:74px; max-width:960px; margin:0 auto }
   .mode{ min-height:170px }
   .mode.big{ grid-column:1 / -1 }
@@ -748,6 +800,36 @@ dialog{border-radius:18px}
       <p class="muted" id="m-emptytxt">รอผู้ดูแลเพิ่มรายการเพลง</p>
     </div>
     <p class="m-err err" id="m-err" hidden></p>
+  </section>
+
+  <!-- GALLERY : รูปภาพ / วีดีโอ / คำแนะนำ -->
+  <section id="v-gallery" hidden>
+    <div class="mode-head"><button type="button" class="round-btn" id="g-back" aria-label="กลับ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button><h1 id="g-title">GALLERY · แกลเลอรี</h1>
+      <button type="button" class="round-btn g-ref" id="g-refresh" aria-label="รีเฟรช" title="รีเฟรช" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.300 6.300M20 5v6h-6"/></svg></button></div>
+    <div class="g-secs" id="g-secs">
+      <button type="button" class="mode tint-pink" data-sec="photo"><span class="mode-ic"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="gc2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFA8CE"/><stop offset="1" stop-color="#F56AA6"/></linearGradient></defs><ellipse cx="32" cy="55" rx="20" ry="3.4" fill="#0B1B5C" opacity=".08"/><g transform="rotate(9 46 27)"><rect x="37" y="18" width="19" height="17" rx="2" fill="#fff" stroke="#EBC2D5"/><rect x="40" y="29" width="13" height="4" rx="1" fill="#F7B8D0"/><circle cx="43" cy="24" r="2.4" fill="#FFD98A"/></g><rect x="7" y="25" width="39" height="27" rx="6" fill="url(#gc2)"/><path d="M17 25l3-5h10l3 5z" fill="url(#gc2)"/><rect x="7" y="25" width="39" height="7" rx="4" fill="#fff" opacity=".16"/><circle cx="26" cy="40" r="9.5" fill="#fff"/><circle cx="26" cy="40" r="6.3" fill="#C85C8E"/><circle cx="23.6" cy="37.6" r="2.1" fill="#fff" opacity=".85"/><circle cx="40" cy="31" r="2.1" fill="#FFE08A"/></svg></span><span class="mode-txt"><b>รูปภาพ</b><span class="en">Photos</span><span class="desc">ภาพกิจกรรมแยกตามอัลบัม</span></span></button>
+      <button type="button" class="mode tint-purple" data-sec="video"><span class="mode-ic"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="vg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#CDA8FF"/><stop offset="1" stop-color="#8558E0"/></linearGradient></defs><ellipse cx="32" cy="55" rx="20" ry="3.4" fill="#0B1B5C" opacity=".08"/><rect x="8" y="16" width="48" height="35" rx="7" fill="url(#vg)"/><rect x="8" y="16" width="48" height="9" rx="5" fill="#6B3FC4"/><path d="M17 16l-4 9M28 16l-4 9M39 16l-4 9M50 16l-4 9" stroke="#fff" stroke-width="2.6" opacity=".75"/><circle cx="32" cy="38" r="9" fill="#fff"/><path d="M29.500 33.500v9l7.500-4.500z" fill="#8558E0"/></svg></span><span class="mode-txt"><b>วีดีโอ</b><span class="en">Videos</span><span class="desc">คลิปบรรยากาศและกิจกรรม</span></span></button>
+      <button type="button" class="mode tint-mint" data-sec="guide"><span class="mode-ic"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="hg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FE3BE"/><stop offset="1" stop-color="#35B681"/></linearGradient></defs><ellipse cx="32" cy="55" rx="20" ry="3.4" fill="#0B1B5C" opacity=".08"/><path d="M32 18c-6-4-14-5-22-4v34c8-1 16 0 22 4z" fill="url(#hg)"/><path d="M32 18c6-4 14-5 22-4v34c-8-1-16 0-22 4z" fill="#BFEBD6"/><path d="M16 23c4 0 7 .6 10 2M16 31c4 0 7 .6 10 2M16 39c4 0 7 .6 10 2" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><circle cx="45" cy="28" r="9" fill="#1FA56F"/><path d="M42.300 26a2.800 2.800 0 1 1 4 2.500c-.9.500-1.300 1-1.300 1.900M45 33.200v.1" stroke="#fff" stroke-width="2.200" stroke-linecap="round" fill="none"/></svg></span><span class="mode-txt"><b>คำแนะนำการใช้ระบบ</b><span class="en">User Guide</span><span class="desc">วิธีใช้แต่ละเมนู</span></span></button>
+    </div>
+    <div id="g-body" hidden>
+      <div class="m-bar"><div class="m-albums" id="g-albums"></div></div>
+      <div class="m-tools" id="g-tools" hidden>
+        <button type="button" class="btn-sm solid" id="g-up"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5M8 9l4-4 4 4M5 20h14"/></svg>อัปโหลด</button>
+        <button type="button" class="btn-sm" id="g-new">+ อัลบัม</button>
+        <button type="button" class="btn-sm" id="g-ren">แก้ชื่ออัลบัม</button>
+        <button type="button" class="btn-sm danger" id="g-rm">ลบอัลบัม</button>
+        <button type="button" class="btn-sm" id="g-pick">เลือกหลายไฟล์</button>
+      </div>
+      <div class="g-selbar" id="g-selbar" hidden><b id="g-seln"></b>
+        <button type="button" class="btn-sm" id="g-all">เลือกทั้งหมด</button>
+        <button type="button" class="btn-sm solid" id="g-smove">ย้ายไปอัลบัม</button>
+        <button type="button" class="btn-sm danger" id="g-sdel">ลบ</button>
+        <button type="button" class="btn-sm" id="g-sx">เสร็จ</button></div>
+      <p class="err" id="g-err" role="alert" hidden></p>
+      <p class="muted" id="g-note" role="status"></p>
+      <div class="g-grid" id="g-grid"></div>
+      <button type="button" class="btn line g-more" id="g-more" hidden>แสดงเพิ่ม</button>
+    </div>
   </section>
 
   <!-- สมาชิกแต่ละสนาม -->
@@ -1098,6 +1180,45 @@ dialog{border-radius:18px}
   </section>
   </dialog>
 
+<dialog id="dlg-gview" aria-labelledby="gv-name">
+  <div class="gv-top"><div class="gv-t"><b id="gv-name" tabindex="-1" autofocus></b><span id="gv-pos"></span></div><button type="button" class="gv-x" id="gv-x" aria-label="ปิด"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="gv-stage" id="gv-stage"></div>
+  <button type="button" class="gv-nav l" id="gv-prev" aria-label="ก่อนหน้า"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+  <button type="button" class="gv-nav r" id="gv-next" aria-label="ถัดไป"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+  <div class="gv-acts"><button type="button" id="gv-dl"></button><button type="button" id="gv-sh"></button>
+    <button type="button" id="gv-mv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h6l2 2h8v10H4zM10 14h6M13.500 11.500L16 14l-2.500 2.500"/></svg><span>ย้าย</span></button>
+    <button type="button" id="gv-rn"></button><button type="button" id="gv-rm"></button></div>
+</dialog>
+
+<dialog id="dlg-gup" aria-labelledby="gu-h">
+  <h2 id="gu-h">อัปโหลด</h2>
+  <div class="field"><label for="gu-album">เก็บในอัลบัม</label><select class="f" id="gu-album"></select></div>
+  <input type="file" id="gu-file" multiple hidden>
+  <button type="button" class="btn wide" id="gu-pick">เลือกไฟล์จากเครื่อง</button>
+  <ul class="gu-list" id="gu-list"></ul>
+  <p class="hint" id="gu-hint" role="status"></p>
+  <div class="acts"><button type="button" class="btn line" id="gu-x">ปิด</button></div>
+</dialog>
+
+<dialog id="dlg-gname" aria-labelledby="gn-h">
+  <h2 id="gn-h"></h2>
+  <form id="f-gname" novalidate>
+    <div class="field"><label for="gn-name" id="gn-l"></label><input class="f" id="gn-name" name="name" maxlength="120" autocomplete="off"></div>
+    <p class="err" role="alert" hidden></p>
+    <div class="acts"><button type="button" class="btn line" data-close>ยกเลิก</button><button class="btn">บันทึก</button></div>
+  </form>
+</dialog>
+
+<dialog id="dlg-gmove" aria-labelledby="gm-h">
+  <h2 id="gm-h">ย้ายไปอัลบัม</h2>
+  <form id="f-gmove" novalidate>
+    <p class="muted" id="gm-n"></p>
+    <div class="field"><label for="gm-album">อัลบัมปลายทาง</label><select class="f" id="gm-album" name="album"></select></div>
+    <p class="err" role="alert" hidden></p>
+    <div class="acts"><button type="button" class="btn line" data-close>ยกเลิก</button><button class="btn">ย้าย</button></div>
+  </form>
+</dialog>
+
 <dialog id="dlg-check" aria-labelledby="ck-h">
   <h2 id="ck-h">สแกนยืนยันการวิ่ง</h2>
   <p class="muted" id="ck-venue"></p>
@@ -1161,7 +1282,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '5.7';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '5.8';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -1194,7 +1315,7 @@ async function api(action, data = {}) {
 function show(view) {
   // เข้าระบบเป็นหน้าต่างลอย : ถ้าไม่ได้อยู่หน้าหลักหรือหน้าโหมด ให้กลับหน้าหลักก่อนแล้วลอยทับ
   if (view === 'login') {
-    if (['home', 'music', 'soon', 'clubs'].indexOf(document.body.dataset.view) < 0) show('home');
+    if (['home', 'music', 'soon', 'clubs', 'gallery'].indexOf(document.body.dataset.view) < 0) show('home');
     $('v-login').hidden = false; setErr($('f-login'), '');
     if (!$('dlg-login').open) $('dlg-login').showModal();
     setNavActive('login'); updateBioUI(); fitAll();
@@ -1202,10 +1323,10 @@ function show(view) {
   }
   if ($('dlg-login').open) $('dlg-login').close();
   $('v-login').hidden = true;
-  ['home', 'music', 'soon', 'clubs', 'register', 'loading', 'dash', 'edit', 'staff'].forEach(v => $('v-' + v).hidden = v !== view);
+  ['home', 'music', 'soon', 'clubs', 'gallery', 'register', 'loading', 'dash', 'edit', 'staff'].forEach(v => $('v-' + v).hidden = v !== view);
   $('logout').hidden = ['dash', 'edit', 'staff'].indexOf(view) < 0;
   $('d-staffbar').hidden = !(view === 'dash' && isStaff());
-  const launcher = ['home', 'music', 'soon', 'clubs'].indexOf(view) >= 0;
+  const launcher = ['home', 'music', 'soon', 'clubs', 'gallery'].indexOf(view) >= 0;
   $('top').hidden = launcher || view === 'register';
   document.body.dataset.view = launcher ? view : 'app';
   $('appnav').hidden = ['register', 'edit', 'loading'].indexOf(view) >= 0;
@@ -2091,9 +2212,9 @@ function visiblePermKeys(role, tier) {
 function permGridChecked() { return [...$('rl-perms').querySelectorAll('input:checked')].map(c => c.value); }
 // ค่าเริ่มต้นของสิทธิ์ตามบทบาทที่เลือก (ติ๊กไว้ให้ ปรับเพิ่ม/ลดได้)
 function defaultsForZone(role, tier) {
-  if (tier > 0) return ['view', 'detail', 'edit', 'add', 'del', 'log', 'ad', 'rd', 'statusAD', 'statusRD', 'venue'];
-  if (role === 'AD') return ['view', 'detail', 'edit', 'add', 'del', 'log', 'rd', 'statusRD', 'venue'];
-  if (role === 'RD') return ['view', 'detail', 'edit', 'add', 'log'];
+  if (tier > 0) return ['view', 'detail', 'edit', 'add', 'del', 'log', 'ad', 'rd', 'statusAD', 'statusRD', 'venue', 'gAlbum', 'gUpload', 'gMove', 'gDel'];
+  if (role === 'AD') return ['view', 'detail', 'edit', 'add', 'del', 'log', 'rd', 'statusRD', 'venue', 'gAlbum', 'gUpload', 'gMove', 'gDel'];
+  if (role === 'RD') return ['view', 'detail', 'edit', 'add', 'log', 'gAlbum', 'gUpload', 'gMove'];
   return ['view', 'detail', 'edit', 'add', 'log'];
 }
 function zoneLabelOf(role, tier) { return tier > 0 ? 'แอดมินย่อย' : role === 'AD' ? 'AD WeRun' : role === 'RD' ? 'RD WeRun' : 'ผู้ใช้ทั่วไป'; }
@@ -2124,7 +2245,7 @@ $('pp-role-btn').onclick = () => {
   $('rl-role').value = role.role || ''; $('rl-active').checked = !!role.active;
   const rv = $('rl-venue'); rv.innerHTML = '<option value="">— ไม่ระบุ —</option>' + venueOpts.map(v => '<option value="' + esc(v.code) + '">' + esc(v.code + ' — ' + v.name) + '</option>').join(''); rv.value = role.venue || personData.venue || '';
   if (me && me.main) {
-    const init = (role.perms && role.perms.length) ? role.perms : defaultsForZone($('rl-role').value, Number($('rl-tier').value) || 0);
+    const init = role.role || role.tier ? role.perms : defaultsForZone($('rl-role').value, Number($('rl-tier').value) || 0);
     renderPermGrid(init);
     const reapply = () => renderPermGrid(defaultsForZone($('rl-role').value, Number($('rl-tier').value) || 0));
     $('rl-role').onchange = reapply;
@@ -2283,8 +2404,7 @@ async function enterMember() {
 }
 // ผู้ดูแลที่เข้าระบบค้างไว้เข้าแผงควบคุมเลย คนอื่นใส่ชื่อผู้ใช้และรหัสผ่านก่อน
 async function enterAdmin() {
-  session = store.get();
-  if (session && !me) { try { apply(await api('me')); } catch (e) { if (e.code === 'session') { store.set(null); session = null; } } }
+  await ensureMe();
   if (session && isStaff()) { navKey = 'profile'; return openConsole(); }
   openAdmin();
 }
@@ -2374,14 +2494,15 @@ function openMode(mode) {
     navKey = 'home'; return show('register');
   }
   if (mode === 'clubs') { navKey = 'home'; return openClubs(); }
+  if (mode === 'gallery') { navKey = 'home'; return openGallery(''); }
   if (mode === 'admin') return enterAdmin();
   if (mode === 'music') { navKey = 'home'; return openMusic(); }
   navKey = 'home';
-  const titles = { gallery: ['GALLERY · แกลเลอรี', 'pink'], booking: ['สั่งจอง / ร่วมกิจกรรม', 'peach'], docs: ['ไฟล์เอกสาร · Documents', 'sky'] };
+  const titles = { booking: ['สั่งจอง / ร่วมกิจกรรม', 'peach'], docs: ['ไฟล์เอกสาร · Documents', 'sky'] };
   const t = titles[mode] || [mode, 'blue'];
   openSoon(t[0], t[1], svg);
 }
-document.querySelectorAll('.mode').forEach(b => b.onclick = () => openMode(b.dataset.mode));
+document.querySelectorAll('.mode[data-mode]').forEach(b => b.onclick = () => openMode(b.dataset.mode));
 document.querySelectorAll('.back-home').forEach(b => b.onclick = goHome);
 $('to-home').onclick = goHome;
 $('home-profile').onclick = () => { navKey = 'profile'; enterMember(); };
@@ -2419,7 +2540,12 @@ const fmtSize = b => !b ? '' : b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' :
 const mErr = (id, msg) => { const e = $(id); e.textContent = msg; e.hidden = false; };
 const musicListErr = msg => { parkControls(); $('m-list').replaceChildren(); $('m-empty').hidden = true; $('m-err').textContent = msg; $('m-err').hidden = false; };
 
-function openMusic() { show('music'); updateMusicAdmin(); loadMusic(true); }
+// รีเฟรชหน้าแล้วยังเข้าระบบอยู่ : ดึงสิทธิ์กลับมาก่อนแสดงปุ่มของผู้ดูแล
+async function ensureMe() {
+  session = store.get();
+  if (session && !me) { try { apply(await api('me')); } catch (e) { if (e.code === 'session') { store.set(null); session = null; } } }
+}
+function openMusic() { show('music'); updateMusicAdmin(); loadMusic(true); if (store.get() && !me) ensureMe().then(() => { updateMusicAdmin(); renderAlbums(); renderTracks(); }); }
 function updateMusicAdmin() { const can = musicCan(); $('m-admin').hidden = !can; $('m-login').hidden = can; updateAlbumButtons(); }
 $('ml-go').onclick = async () => {
   const user = $('ml-user').value.trim(), password = $('ml-pass').value;
@@ -2681,35 +2807,37 @@ $('m-playall').onclick = () => {
   const sel = selectedTracks(); setSelMode(false); startQueue(sel.length ? sel : mTracks);
 };
 async function withBusy(b, job) { const s = b.querySelector('span'), old = s.textContent; b.disabled = true; s.textContent = 'กำลังโหลด'; try { await job(); } catch (e) { if (e.name !== 'AbortError') say('ทำรายการไม่สำเร็จ', e.message); } finally { b.disabled = false; s.textContent = old; } }
-function downloadTrack(t, b) {
+const downloadTrack = (t, b) => saveFile(b, t.name, '.mp3', () => trackBlob(t), 'ไฟล์เพลง', 'audio/*');
+function saveFile(b, fname, defExt, getBlob, kind, accept) {
   return withBusy(b, async () => {
-    const ext = (t.name.match(/\.[a-z0-9]{2,4}$/i) || ['.mp3'])[0], name = t.name.endsWith(ext) ? t.name : t.name + ext;
+    const ext = (fname.match(/\.[a-z0-9]{2,5}$/i) || [defExt])[0], name = fname.endsWith(ext) ? fname : fname + ext;
     // Chrome / Edge บนคอมพิวเตอร์ : เปิดหน้าต่างให้เลือกโฟลเดอร์และตั้งชื่อไฟล์ก่อน
     if (window.showSaveFilePicker) {
       let spot = null;
-      try { spot = await window.showSaveFilePicker({ suggestedName: name.replace(/[\\/:*?"<>|]/g, '-'), types: [{ description: 'ไฟล์เพลง', accept: { 'audio/*': [ext.toLowerCase()] } }] }); }
+      try { spot = await window.showSaveFilePicker({ suggestedName: name.replace(/[\\/:*?"<>|]/g, '-'), types: [{ description: kind, accept: { [accept]: [ext.toLowerCase()] } }] }); }
       catch (e) { if (e.name === 'AbortError') return; }
-      if (spot) { const blob = await trackBlob(t), w = await spot.createWritable(); await w.write(blob); await w.close(); say('บันทึกเพลงแล้ว', spot.name); return; }
+      if (spot) { const blob = await getBlob(), w = await spot.createWritable(); await w.write(blob); await w.close(); say('บันทึกแล้ว', spot.name); return; }
     }
-    const blob = await trackBlob(t), file = new File([blob], name, { type: blob.type });
+    const blob = await getBlob(), file = new File([blob], name, { type: blob.type });
     // iPhone / iPad : แผ่นแชร์มี "บันทึกไปยังไฟล์" ซึ่งเลือกโฟลเดอร์ได้
     if (isIOS && navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'NotAllowedError') throw e; say('ไฟล์พร้อมบันทึกแล้ว', 'กด download ที่เพลงนี้อีกครั้ง แล้วเลือก บันทึกไปยังไฟล์'); }
+      try { await navigator.share({ files: [file] }); } catch (e) { if (e.name !== 'NotAllowedError') throw e; say('ไฟล์พร้อมบันทึกแล้ว', 'กด download อีกครั้ง แล้วเลือก บันทึกไปยังไฟล์'); }
       return;
     }
     const a = document.createElement('a'), u = URL.createObjectURL(blob); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000);
     say('บันทึกลงโฟลเดอร์ดาวน์โหลดแล้ว', 'เบราว์เซอร์นี้ไม่ให้เว็บเปิดหน้าต่างเลือกโฟลเดอร์ ถ้าอยากเลือกเอง ให้เปิด “ถามว่าจะบันทึกไฟล์ที่ไหน” ในการตั้งค่าดาวน์โหลดของเบราว์เซอร์');
   });
 }
-function shareTrack(t, b) {
+const shareTrack = (t, b) => shareFile(b, t.name, () => trackBlob(t), t.url);
+function shareFile(b, name, getBlob, url) {
   return withBusy(b, async () => {
-    const blob = await trackBlob(t), file = new File([blob], t.name, { type: blob.type });
-    if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], title: t.name }); }
-      catch (e) { if (e.name !== 'NotAllowedError') throw e; say('ไฟล์พร้อมส่งแล้ว', 'กด share ที่เพลงนี้อีกครั้งเพื่อเลือกแอปที่จะส่ง'); }
+    const blob = getBlob && await getBlob(), file = blob && new File([blob], name, { type: blob.type });
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], title: name }); }
+      catch (e) { if (e.name !== 'NotAllowedError') throw e; say('ไฟล์พร้อมส่งแล้ว', 'กด share อีกครั้งเพื่อเลือกแอปที่จะส่ง'); }
       return;
     }
-    await navigator.clipboard.writeText(t.url); say('เครื่องนี้ส่งตัวไฟล์ไม่ได้', 'คัดลอกลิงก์เพลงไว้ให้แล้ว นำไปวางส่งแทนได้');
+    await navigator.clipboard.writeText(url); say(file ? 'เครื่องนี้ส่งตัวไฟล์ไม่ได้' : 'ไฟล์นี้ใหญ่ ส่งเป็นลิงก์แทน', 'คัดลอกลิงก์ไว้ให้แล้ว นำไปวางส่งได้เลย');
   });
 }
 /* จัดการ (แอดมิน) */
@@ -2750,6 +2878,238 @@ function deleteTrack(t) {
   if (!confirm('ลบเพลง “' + t.name + '” ออกจากอัลบัม?')) return;
   api('musicDelete', { id: t.id }).then(() => { if (mQueue[mIndex] && mQueue[mIndex].id === t.id) stopPlayer(); mReady.delete(t.id); musicStore().then(c => c && c.delete(mKey(t.id))); loadMusic(true); }).catch(e => musicListErr(e.message));
 }
+
+/* ---------- GALLERY : รูปภาพ / วีดีโอ / คำแนะนำการใช้ระบบ (Google Drive) ---------- */
+const GSEC = {
+  photo: { title: 'รูปภาพ', accept: 'image/*', unit: 'รูป', empty: 'ยังไม่มีรูปภาพ' },
+  video: { title: 'วีดีโอ', accept: 'video/*', unit: 'คลิป', empty: 'ยังไม่มีวีดีโอ' },
+  guide: { title: 'คำแนะนำการใช้ระบบ', accept: 'image/*,video/*,.pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx', unit: 'ไฟล์', empty: 'ยังไม่มีคำแนะนำ' }
+};
+const G_POST = 15 * 1048576, G_PART = 8 * 1048576, G_STREAM = 25 * 1048576, G_INAPP = 12 * 1048576, G_PAGE = 60;
+const SVG_TICK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7.500"/></svg>';
+const SVG_DOC = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5"/></svg>';
+let gSec = '', gAlbums = [], gFiles = [], gAlbum = '', gShown = G_PAGE, gSel = null, gAt = -1, gSeq = 0, gView = 0, gNameJob = null, gMoveIds = [], gBusyUp = false;
+const gBlobs = new Map(), gData = {};
+const gList = () => gAlbum ? gFiles.filter(f => f.album === gAlbum) : gFiles;
+const gMsg = e => /ไม่รู้จักคำสั่ง/.test(e.message) ? 'ยังไม่ได้อัปเดต Code.gs รุ่นใหม่ แกลเลอรีจึงยังใช้ไม่ได้' : e.message;
+const gErr = e => { if (e && e.code === 'session') { $('dlg-gview').close(); return signOut(e.message); } setErr2($('g-err'), e ? gMsg(e) : ''); };
+
+function openGallery(sec) {
+  gSec = sec; gAlbum = ''; gSel = null; gShown = G_PAGE; gFiles = []; gAlbums = [];
+  if ($('v-gallery').hidden) show('gallery');
+  $('g-title').textContent = sec ? GSEC[sec].title : 'GALLERY · แกลเลอรี';
+  $('g-secs').hidden = !!sec; $('g-body').hidden = $('g-refresh').hidden = !sec;
+  window.scrollTo(0, 0);
+  ensureMe().then(gTools);
+  if (sec) { if (gData[sec]) ({ albums: gAlbums, files: gFiles } = gData[sec]); gRender(); loadGallery(false); }
+}
+$('g-secs').onclick = e => { const b = e.target.closest('[data-sec]'); if (b) openGallery(b.dataset.sec); };
+$('g-back').onclick = () => gSec ? openGallery('') : goHome();
+$('g-refresh').onclick = () => loadGallery(true);
+async function loadGallery(fresh) {
+  const sec = gSec, seq = ++gSeq; gErr(null);
+  if (!gFiles.length || fresh) $('g-note').textContent = 'กำลังโหลด';
+  try {
+    const o = await api('galList', { sec, fresh });
+    gData[sec] = o;
+    if (seq !== gSeq || sec !== gSec) return;
+    gAlbums = o.albums; gFiles = o.files;
+    if (gAlbum && !gAlbums.some(a => a.id === gAlbum)) gAlbum = '';
+    if (gSel) gSel = new Set([...gSel].filter(id => gFiles.some(f => f.id === id)));
+    gRender();
+    if (o.more) $('g-note').textContent = 'แสดง ' + num(gFiles.length) + ' ไฟล์แรก';
+  } catch (e) { if (seq === gSeq) { $('g-note').textContent = ''; gErr(e); } }
+}
+function gTools() {
+  const up = can('gUpload'), al = can('gAlbum'), mv = can('gMove'), del = can('gDel');
+  $('g-up').hidden = !up; $('g-new').hidden = !al; $('g-ren').hidden = !(al && gAlbum); $('g-rm').hidden = !(del && gAlbum);
+  $('g-pick').hidden = !(mv || del) || !gFiles.length;
+  $('g-tools').hidden = !(up || al || mv || del) || !!gSel;
+  $('g-selbar').hidden = !gSel; $('g-smove').hidden = !mv; $('g-sdel').hidden = !del;
+  if (gSel) { $('g-seln').textContent = gSel.size ? 'เลือกแล้ว ' + num(gSel.size) + ' ' + GSEC[gSec].unit : 'แตะไฟล์ที่ต้องการเลือก'; $('g-smove').disabled = $('g-sdel').disabled = !gSel.size; }
+}
+function gRender() {
+  if (!gSec) return;
+  const chip = (id, label, n) => {
+    const b = el('button', 'm-chip' + (gAlbum === id ? ' on' : ''), label); b.type = 'button'; b.append(el('span', 'c', '(' + num(n) + ')'));
+    b.onclick = () => { gAlbum = id; gShown = G_PAGE; gRender(); }; return b;
+  };
+  $('g-albums').replaceChildren(chip('', 'ทั้งหมด', gFiles.length), ...gAlbums.map(a => chip(a.id, a.name, gFiles.filter(f => f.album === a.id).length)));
+  const list = gList(), names = gSec !== 'photo';
+  $('g-grid').classList.toggle('wide', names);
+  $('g-grid').replaceChildren(...list.slice(0, gShown).map(f => gTile(f, names)));
+  $('g-more').hidden = list.length <= gShown;
+  $('g-note').textContent = list.length ? '' : gAlbum ? 'อัลบัมนี้ยังไม่มีไฟล์' : GSEC[gSec].empty;
+  gTools();
+}
+$('g-more').onclick = () => { gShown += G_PAGE; gRender(); };
+function gTile(f, names) {
+  const b = el('button', 'g-it'), th = el('span', 'g-th'); b.type = 'button'; b.dataset.id = f.id; b.setAttribute('aria-label', f.name);
+  th.innerHTML = f.kind === 'doc' ? SVG_DOC : ''; th.append(gThumb(f, 480));
+  if (f.kind === 'video') { const p = el('span', 'g-play'); p.innerHTML = SVG_PLAY; th.append(p); }
+  b.append(th);
+  if (names) b.append(el('span', 'g-nm', f.name.replace(/\.[a-z0-9]{2,5}$/i, '')));
+  if (gSel) { const t = el('span', 'g-tick'); t.innerHTML = SVG_TICK; b.append(t); b.classList.toggle('sel', gSel.has(f.id)); b.setAttribute('aria-pressed', String(gSel.has(f.id))); }
+  b.onclick = () => {
+    if (!gSel) return gOpen(gList().findIndex(x => x.id === f.id));
+    gSel.has(f.id) ? gSel.delete(f.id) : gSel.add(f.id);
+    b.classList.toggle('sel', gSel.has(f.id)); b.setAttribute('aria-pressed', String(gSel.has(f.id))); gTools();
+  };
+  return b;
+}
+// ภาพย่อ : ขอจาก Google Drive ก่อน ถ้าไม่ได้ให้ Code.gs ส่งมาแทน (ทีละไม่เกิน 3 ภาพ)
+const gWait = []; let gRunning = 0;
+function gThumb(f, w) {
+  const img = el('img'), sec = gSec, src = ['https://drive.google.com/thumbnail?id=' + encodeURIComponent(f.id) + '&sz=w' + w, 'https://lh3.googleusercontent.com/d/' + encodeURIComponent(f.id) + '=w' + w];
+  let n = 0;
+  img.alt = ''; img.loading = 'lazy'; img.decoding = 'async'; img.referrerPolicy = 'no-referrer';
+  img.onerror = () => {
+    if (++n < src.length) { img.src = src[n]; return; }
+    img.onerror = () => img.remove(); img.style.visibility = 'hidden';
+    gWait.push(async () => { try { const o = await api('galThumb', { sec, id: f.id }); img.src = 'data:' + o.mime + ';base64,' + o.data; img.style.visibility = ''; } catch { img.remove(); } }); gPump();
+  };
+  img.src = src[0];
+  return img;
+}
+function gPump() { while (gRunning < 3 && gWait.length) { gRunning++; gWait.shift()().finally(() => { gRunning--; gPump(); }); } }
+function gBlob(f) {
+  if (gBlobs.has(f.id)) return gBlobs.get(f.id);
+  const job = api('galFile', { sec: gSec, id: f.id }).then(o => {
+    const raw = atob(o.data), bytes = new Uint8Array(raw.length);
+    for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+    return new Blob([bytes], { type: o.mime });
+  });
+  gBlobs.set(f.id, job); job.catch(() => gBlobs.delete(f.id));
+  while (gBlobs.size > 4) gBlobs.delete(gBlobs.keys().next().value);
+  return job;
+}
+
+/* เปิดดูเต็มจอ */
+$('gv-dl').innerHTML = ICON_DL + '<span>download</span>'; $('gv-sh').innerHTML = ICON_SHARE + '<span>share</span>';
+$('gv-rn').innerHTML = ICON_EDIT + '<span>แก้ชื่อ</span>'; $('gv-rm').innerHTML = ICON_TRASH + '<span>ลบ</span>';
+let gUrl = '';
+function gClear() { gView++; $('gv-stage').replaceChildren(); if (gUrl) URL.revokeObjectURL(gUrl); gUrl = ''; }
+function gFrame(f) { const i = el('iframe'); i.src = 'https://drive.google.com/file/d/' + encodeURIComponent(f.id) + '/preview'; i.allow = 'autoplay; fullscreen'; i.allowFullscreen = true; i.title = f.name; return i; }
+async function gOpen(i) {
+  const list = gList(), f = list[i]; if (!f) return;
+  gAt = i; gClear(); const v = gView, st = $('gv-stage');
+  $('gv-name').textContent = f.name; $('gv-pos').textContent = (i + 1) + ' / ' + list.length + (f.size ? ' · ' + fmtSize(f.size) : '');
+  $('gv-prev').hidden = i === 0; $('gv-next').hidden = i === list.length - 1;
+  $('gv-mv').hidden = !can('gMove'); $('gv-rn').hidden = !can('gUpload'); $('gv-rm').hidden = !can('gDel');
+  if (!$('dlg-gview').open) $('dlg-gview').showModal();
+  if (f.kind === 'image') { const img = gThumb(f, 2000); img.loading = 'eager'; img.alt = f.name; st.append(img); return; }
+  if (f.kind === 'video' && !audio.paused) audio.pause();
+  if (f.kind === 'video' && f.size && f.size <= G_INAPP) {
+    st.append(el('p', '', 'กำลังโหลดวีดีโอ'));
+    try {
+      const blob = await gBlob(f); if (v !== gView) return;
+      const vd = el('video'); vd.controls = vd.autoplay = vd.playsInline = true;
+      vd.onerror = () => { if (v === gView) st.replaceChildren(gFrame(f)); };   // เบราว์เซอร์เล่นไฟล์ชนิดนี้ไม่ได้ ใช้ตัวเล่นของ Drive
+      gUrl = URL.createObjectURL(blob); vd.src = gUrl; st.replaceChildren(vd); vd.play().catch(() => {});
+      return;
+    } catch { if (v !== gView) return; }
+  }
+  st.replaceChildren(gFrame(f));   // วีดีโอใหญ่และเอกสาร : ดูผ่านตัวแสดงของ Drive เริ่มดูได้ทันทีไม่ต้องรอโหลดครบ
+}
+const gStep = d => { if (gList()[gAt + d]) gOpen(gAt + d); };
+$('gv-prev').onclick = () => gStep(-1); $('gv-next').onclick = () => gStep(1);
+$('gv-x').onclick = () => $('dlg-gview').close();
+$('dlg-gview').addEventListener('close', gClear);
+$('dlg-gview').addEventListener('keydown', e => { if (e.target.tagName === 'VIDEO') return; if (e.key === 'ArrowLeft') gStep(-1); if (e.key === 'ArrowRight') gStep(1); });
+{ let x = 0, y = 0, one = false;
+  $('gv-stage').addEventListener('touchstart', e => { one = e.touches.length === 1 && e.target.tagName !== 'VIDEO'; x = e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
+  $('gv-stage').addEventListener('touchend', e => {
+    const t = e.changedTouches[0], dx = t.clientX - x; if (one && Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(t.clientY - y) && !(window.visualViewport && visualViewport.scale > 1.05)) gStep(dx < 0 ? 1 : -1);
+  }, { passive: true }); }
+const gLink = f => 'https://drive.google.com/file/d/' + f.id + '/view';
+$('gv-dl').onclick = () => {
+  const f = gList()[gAt]; if (!f) return;
+  if (f.size > G_STREAM) { window.open('https://drive.google.com/uc?export=download&id=' + encodeURIComponent(f.id), '_blank', 'noopener'); return; }
+  const gdoc = /google-apps/.test(f.mime);
+  saveFile($('gv-dl'), gdoc ? f.name + '.pdf' : f.name, f.kind === 'video' ? '.mp4' : f.kind === 'doc' ? '.pdf' : '.jpg', () => gBlob(f), 'ไฟล์', f.kind === 'doc' ? 'application/octet-stream' : f.kind + '/*');
+};
+$('gv-sh').onclick = () => { const f = gList()[gAt]; if (f) shareFile($('gv-sh'), /google-apps/.test(f.mime) ? f.name + '.pdf' : f.name, f.size > G_STREAM ? null : () => gBlob(f), gLink(f)); };
+
+/* จัดการ : แสดงและใช้ได้ตามสิทธิ์ที่แอดมินหลักให้ */
+function gName(title, label, value, job) {
+  gNameJob = job; $('gn-h').textContent = title; $('gn-l').textContent = label; $('gn-name').value = value;
+  setErr($('f-gname'), ''); $('dlg-gname').showModal(); $('gn-name').focus(); $('gn-name').select();
+}
+onSubmit('f-gname', 'กำลังบันทึก', async () => {
+  const name = $('gn-name').value.trim(); if (!name) throw new Error('ใส่ชื่อ');
+  await gNameJob(name); $('dlg-gname').close();
+});
+$('g-new').onclick = () => gName('สร้างอัลบัม', 'ชื่ออัลบัม', '', async name => { const o = await api('galAlbumSave', { sec: gSec, name }); gAlbum = o.album.id; gAlbums = [...gAlbums, o.album]; gRender(); loadGallery(false); });
+$('g-ren').onclick = () => { const a = gAlbums.find(x => x.id === gAlbum); if (a) gName('แก้ชื่ออัลบัม', 'ชื่ออัลบัม', a.name, async name => { await api('galAlbumSave', { sec: gSec, id: a.id, name }); a.name = name; gRender(); loadGallery(false); }); };
+$('g-rm').onclick = async () => {
+  const a = gAlbums.find(x => x.id === gAlbum); if (!a || !confirm('ลบอัลบัม “' + a.name + '”?')) return;
+  gErr(null); try { await api('galAlbumDel', { sec: gSec, id: a.id }); gAlbum = ''; gAlbums = gAlbums.filter(x => x !== a); gRender(); loadGallery(false); } catch (e) { gErr(e); }
+};
+$('g-pick').onclick = () => { gSel = new Set(); gRender(); };
+$('g-sx').onclick = () => { gSel = null; gRender(); };
+$('g-all').onclick = () => { const l = gList(); gSel.size >= l.length ? gSel.clear() : l.forEach(f => gSel.add(f.id)); gRender(); };
+const gAlbumOpts = (sel, value) => { const o = (v, t) => { const x = el('option', '', t); x.value = v; return x; }; sel.replaceChildren(o('', '— ไม่อยู่ในอัลบัม —'), ...gAlbums.map(a => o(a.id, a.name))); sel.value = value; };
+function gMove(ids) { gMoveIds = ids; $('gm-n').textContent = 'ย้าย ' + num(ids.length) + ' ' + GSEC[gSec].unit; gAlbumOpts($('gm-album'), ''); setErr($('f-gmove'), ''); $('dlg-gmove').showModal(); }
+// ส่งทีละ 20 ไฟล์ กันระบบทำงานนานเกินกำหนด
+async function gEach(action, ids, extra) { for (let i = 0; i < ids.length; i += 20) await api(action, { sec: gSec, ids: ids.slice(i, i + 20), ...extra }); }
+onSubmit('f-gmove', 'กำลังย้าย', async () => {
+  const album = $('gm-album').value;
+  try { await gEach('galMove', gMoveIds, { album }); } catch (e) { loadGallery(true); throw e; }
+  gFiles.forEach(f => { if (gMoveIds.includes(f.id)) f.album = album; });
+  $('dlg-gmove').close(); if ($('dlg-gview').open) $('dlg-gview').close();
+  gSel = null; gRender(); loadGallery(false);
+});
+async function gDelete(ids, name) {
+  if (!confirm('ลบ' + (name ? ' “' + name + '”' : ' ' + ids.length + ' ' + GSEC[gSec].unit) + '? ไฟล์จะไปอยู่ในถังขยะของ Google Drive')) return;
+  gErr(null);
+  try { await gEach('galDel', ids); gFiles = gFiles.filter(f => !ids.includes(f.id)); gSel = null; if ($('dlg-gview').open) $('dlg-gview').close(); gRender(); loadGallery(false); }
+  catch (e) { if ($('dlg-gview').open) $('dlg-gview').close(); gErr(e); }
+}
+$('g-smove').onclick = () => gMove([...gSel]); $('g-sdel').onclick = () => gDelete([...gSel]);
+$('gv-mv').onclick = () => gMove([gList()[gAt].id]);
+$('gv-rm').onclick = () => { const f = gList()[gAt]; gDelete([f.id], f.name); };
+$('gv-rn').onclick = () => { const f = gList()[gAt]; gName('แก้ชื่อไฟล์', 'ชื่อไฟล์', f.name.replace(/\.[a-z0-9]{2,5}$/i, ''), async name => { const o = await api('galRename', { sec: gSec, id: f.id, name }); f.name = $('gv-name').textContent = o.name; gRender(); loadGallery(false); }); };
+
+/* อัปโหลด : ไฟล์เล็กส่งครั้งเดียว ไฟล์ใหญ่ส่งเป็นท่อน */
+$('g-up').onclick = () => { gAlbumOpts($('gu-album'), gAlbum); $('gu-list').replaceChildren(); $('gu-hint').textContent = 'เลือกได้หลายไฟล์พร้อมกัน ไฟล์ละไม่เกิน 500 MB'; $('gu-file').accept = GSEC[gSec].accept; $('dlg-gup').showModal(); };
+$('gu-pick').onclick = () => { $('gu-file').value = ''; $('gu-file').click(); };
+const gClose = e => { if (gBusyUp) { e.preventDefault(); $('gu-hint').textContent = 'กำลังอัปโหลดอยู่ รอให้เสร็จก่อนจึงปิดได้'; } };
+$('dlg-gup').addEventListener('cancel', gClose);
+$('gu-x').onclick = e => { gClose(e); if (!gBusyUp) $('dlg-gup').close(); };
+addEventListener('beforeunload', e => { if (gBusyUp) e.preventDefault(); });
+const gB64 = b => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.slice(r.result.indexOf(',') + 1)); r.onerror = () => no(new Error('อ่านไฟล์ในเครื่องไม่ได้')); r.readAsDataURL(b); });
+async function gSend(file, sec, album, progress) {
+  const info = { sec, album, name: file.name, mime: file.type || 'application/octet-stream' };
+  if (file.size <= G_POST) return api('galUpload', { ...info, data: await gB64(file) });
+  const { up } = await api('galUpStart', { ...info, size: file.size });
+  let from = 0, bad = 0;
+  for (;;) {
+    let o;
+    try { o = await api('galUpPart', { up, from, data: await gB64(file.slice(from, from + G_PART)) }); bad = 0; }
+    catch (e) {
+      if (e.code || ++bad > 4) throw e;
+      await pause(1500 * bad);
+      try { o = await api('galUpPart', { up }); } catch { continue; }   // เน็ตสะดุด : ถามว่ารับถึงไหนแล้วส่งต่อจากตรงนั้น
+    }
+    if (o.done) return o;
+    from = o.next; progress(from / file.size);
+  }
+}
+$('gu-file').onchange = async () => {
+  const files = [...$('gu-file').files], sec = gSec, album = $('gu-album').value; if (!files.length || gBusyUp) return;
+  gBusyUp = true; $('gu-pick').disabled = $('gu-album').disabled = true; $('gu-hint').textContent = 'อย่าปิดหน้านี้จนกว่าจะเสร็จ';
+  const rows = files.map(f => { const li = el('li'), s = el('span', 'muted', 'รอคิว · ' + fmtSize(f.size)); li.append(el('b', '', f.name), s); $('gu-list').append(li); return [li, s]; });
+  let good = 0;
+  for (let i = 0; i < files.length; i++) {
+    const [li, s] = rows[i], bar = el('progress'); bar.max = 1; s.textContent = 'กำลังอัปโหลด'; li.append(bar); li.scrollIntoView({ block: 'nearest' });
+    try { await gSend(files[i], sec, album, p => { bar.value = p; s.textContent = 'กำลังอัปโหลด ' + Math.round(p * 100) + '%'; }); good++; s.className = 'ok'; s.textContent = 'เสร็จแล้ว'; }
+    catch (e) { s.className = 'bad'; s.textContent = gMsg(e); }
+    bar.remove();
+  }
+  gBusyUp = false; $('gu-pick').disabled = $('gu-album').disabled = false;
+  $('gu-hint').textContent = 'อัปโหลดสำเร็จ ' + good + ' จาก ' + files.length + ' ไฟล์';
+  if (good && gSec === sec) { gAlbum = album; loadGallery(false); }
+};
 
 (async function start() {
   document.title = $('club').textContent = CLUB_NAME;
