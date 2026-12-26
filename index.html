@@ -358,6 +358,67 @@ body[data-style="b"] .nav-lb{ font-size:.68rem }
 .gate-back{display:inline-flex;align-items:center;gap:.3rem;margin:.1rem 0 .55rem;padding:.3rem .75rem .3rem .6rem;background:rgba(255,255,255,.9);color:var(--track);border:1px solid var(--rule);border-radius:999px;font-weight:700;font-size:.82rem;cursor:pointer;box-shadow:0 1px 6px rgba(11,27,92,.08)}
 .gate-back svg{width:16px;height:16px}
 .gate-back:hover{background:#fff}
+
+/* ===================== ปุ่มติดตั้ง/แชร์ หน้าแรก ===================== */
+.install-chip{display:inline-flex;align-items:center;gap:.4rem;margin:.55rem auto 0;padding:.42rem .95rem;border:0;border-radius:999px;background:var(--track);color:#fff;font-weight:700;font-size:.85rem;cursor:pointer;box-shadow:0 4px 14px rgba(11,27,92,.22)}
+.install-chip svg{width:17px;height:17px}
+.install-chip:hover{filter:brightness(1.08)}
+#home-share .rb-lb{font-size:.82rem;margin-left:.15rem}
+
+/* ===================== โหมดเพลง ===================== */
+.m-bar{margin:.2rem 0 .6rem;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.m-albums{display:flex;gap:.45rem;min-width:min-content;padding-bottom:.2rem}
+.m-chip{flex:none;border:1.5px solid var(--rule);background:#fff;color:var(--ink);border-radius:999px;padding:.4rem .9rem;font-weight:700;font-size:.85rem;cursor:pointer;white-space:nowrap}
+.m-chip .c{color:var(--muted);font-weight:600;margin-left:.25rem;font-size:.78rem}
+.m-chip.on{background:var(--track);color:#fff;border-color:var(--track)}
+.m-chip.on .c{color:rgba(255,255,255,.8)}
+.m-chip.add{border-style:dashed;color:var(--track)}
+.m-tools{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:.1rem 0 .5rem}
+.m-admin{display:flex;flex-wrap:wrap;gap:.4rem;margin-left:auto}
+.btn-sm{display:inline-flex;align-items:center;gap:.35rem;border:1.5px solid var(--rule);background:#fff;color:var(--ink);border-radius:10px;padding:.4rem .75rem;font-weight:700;font-size:.82rem;cursor:pointer}
+.btn-sm svg{width:16px;height:16px}
+.btn-sm:hover{background:var(--mist)}
+.btn-sm.solid{background:var(--track);color:#fff;border-color:var(--track)}
+.btn-sm.danger{color:#C0392B;border-color:#ecc6c2}
+.m-note{margin:.2rem 0 .6rem;font-size:.85rem}
+.m-list{display:flex;flex-direction:column;gap:.5rem}
+.m-row{display:flex;align-items:center;gap:.7rem;background:#fff;border:1px solid var(--rule);border-radius:14px;padding:.6rem .7rem;box-shadow:0 2px 8px rgba(11,27,92,.05)}
+.m-row.playing{border-color:var(--track);box-shadow:0 2px 12px rgba(11,27,92,.16)}
+.m-play{flex:none;width:42px;height:42px;border-radius:999px;border:0;background:var(--mist);color:var(--track);display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+.m-play svg{width:20px;height:20px}
+.m-row.playing .m-play{background:var(--track);color:#fff}
+.m-meta{flex:1;min-width:0}
+.m-meta b{display:block;font-size:.95rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m-meta span{font-size:.76rem;color:var(--muted)}
+.m-act{flex:none;display:flex;gap:.25rem}
+.m-act button{width:36px;height:36px;border-radius:9px;border:0;background:transparent;color:var(--muted);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.m-act button:hover{background:var(--mist);color:var(--track)}
+.m-act button svg{width:18px;height:18px}
+.m-act button.del:hover{color:#C0392B}
+
+/* ===================== เครื่องเล่นเพลง ===================== */
+.player{position:fixed;left:0;right:0;bottom:0;z-index:55;background:rgba(255,255,255,.98);backdrop-filter:blur(10px);border-top:1px solid var(--rule);box-shadow:0 -6px 22px rgba(11,27,92,.12);padding:.5rem .8rem calc(.5rem + env(safe-area-inset-bottom,0))}
+.pl-top{display:flex;align-items:center;gap:.6rem}
+.pl-info{display:flex;align-items:center;gap:.55rem;flex:1;min-width:0}
+.pl-ic{flex:none;width:40px;height:40px;border-radius:11px;background:#EADFFB;color:#7A46C7;display:inline-flex;align-items:center;justify-content:center}
+.pl-ic svg{width:22px;height:22px}
+.pl-txt{min-width:0}
+.pl-txt b{display:block;font-size:.9rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-txt span{font-size:.75rem;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl-ctrl{flex:none;display:flex;align-items:center;gap:.15rem}
+.pl-ctrl button{width:40px;height:40px;border:0;background:transparent;color:var(--ink);border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.pl-ctrl button:hover{background:var(--mist)}
+.pl-ctrl button svg{width:22px;height:22px}
+.pl-main{background:var(--track)!important;color:#fff!important}
+.pl-main svg{width:24px;height:24px}
+.pl-seek{display:flex;align-items:center;gap:.55rem;margin-top:.3rem}
+.pl-seek span{font-size:.72rem;color:var(--muted);font-variant-numeric:tabular-nums;min-width:34px;text-align:center}
+#pl-range{flex:1;accent-color:var(--track);height:4px}
+/* เว้นที่ให้เครื่องเล่น/แถบล่าง ไม่บังเนื้อหา */
+body[data-player="1"] main{padding-bottom:168px}
+body[data-player="1"] .appnav{bottom:84px}
+body[data-style="b"][data-player="1"] .appnav{bottom:92px}
+
 /* ===================== เดสก์ท็อป ===================== */
 @media (min-width:760px){
   #v-home{ max-width:960px; margin:0 auto }
@@ -375,6 +436,11 @@ body[data-style="b"] .nav-lb{ font-size:.68rem }
   .nav-ic svg{ width:20px; height:20px }
   .nav-item.on{ background:var(--mist) }
   body[data-style="b"] .nav-item.on .nav-ic{ background:none; color:var(--track); padding:0; margin:0 }
+  .player{left:50%;transform:translateX(-50%);width:min(760px,calc(100% - 2rem));bottom:1rem;border:1px solid var(--rule);border-radius:18px}
+  body[data-player="1"] main{padding-bottom:1.5rem}
+  body[data-player="1"] .appnav,body[data-style="b"][data-player="1"] .appnav{bottom:auto;top:0}
+  body[data-style="b"][data-player="1"] .appnav{top:.8rem}
+
 }
 </style>
 </head>
@@ -400,10 +466,12 @@ body[data-style="b"] .nav-lb{ font-size:.68rem }
         <button type="button" class="round-btn" id="home-profile" aria-label="โปรไฟล์"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/></svg></button>
         <button type="button" class="round-btn" id="home-style" aria-label="สลับสไตล์"><span id="home-style-t">สไตล์ A</span></button>
         <button type="button" class="round-btn" id="home-bell" aria-label="แจ้งเตือน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>
+        <button type="button" class="round-btn" id="home-share" aria-label="แชร์"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg><span class="rb-lb">แชร์</span></button>
       </div>
       <img class="home-logo" src="logo.webp" alt="DATA WERUN KAN">
       <div class="home-title">DATA WERUN KAN</div>
       <div class="home-sub">ยินดีต้อนรับสู่แอปพลิเคชันของคุณ · Welcome</div>
+      <button type="button" class="install-chip" id="home-install" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M8 11l4 4 4-4M5 20h14"/></svg>ติดตั้งแอป</button>
       <div class="home-greet">พร้อมวิ่งไปด้วยกันแล้วหรือยัง • Hello Runners!</div>
     </div>
     <div class="home-grid">
@@ -438,14 +506,24 @@ body[data-style="b"] .nav-lb{ font-size:.68rem }
   <!-- โหมดเพลง -->
   <section id="v-music" hidden>
     <div class="mode-head"><button type="button" class="round-btn back-home" aria-label="กลับหน้าแรก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h1>MUSIC · เสียงเพลง</h1></div>
-    <div class="panel mode-panel">
-      <p class="muted">โหมดเพลงสำหรับฟังเพลงและเสียงประกอบการวิ่ง</p>
-      <div class="music-empty">
-        <span class="mode-ic tint-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span>
-        <p><b>กำลังเตรียมเพลย์ลิสต์</b></p>
-        <p class="muted">ยังไม่มีเพลงในระบบ รอผู้ดูแลเพิ่มรายการเพลง</p>
+    <div class="m-bar"><div class="m-albums" id="m-albums"></div></div>
+    <div class="m-tools">
+      <button type="button" class="btn-sm solid" id="m-playall"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> ฟังทั้งหมด</button>
+      <div class="m-admin" id="m-admin" hidden>
+        <button type="button" class="btn-sm" id="m-add">+ เพิ่มเพลง</button>
+        <button type="button" class="btn-sm" id="m-newalbum">+ อัลบัม</button>
+        <button type="button" class="btn-sm" id="m-editalbum" hidden>แก้ชื่ออัลบัม</button>
+        <button type="button" class="btn-sm danger" id="m-delalbum" hidden>ลบอัลบัม</button>
       </div>
     </div>
+    <p class="m-note muted" id="m-adminhint" hidden>เข้าสู่ระบบในฐานะผู้ดูแลเพื่อสร้างอัลบัมและเพิ่มเพลง</p>
+    <div id="m-list" class="m-list"></div>
+    <div class="music-empty" id="m-empty" hidden>
+      <span class="mode-ic tint-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span>
+      <p><b>ยังไม่มีเพลง</b></p>
+      <p class="muted" id="m-emptytxt">รอผู้ดูแลเพิ่มรายการเพลง</p>
+    </div>
+    <p class="m-err err" id="m-err" hidden></p>
   </section>
 
   <!-- โหมดที่ยังไม่เปิด -->
@@ -659,6 +737,43 @@ body[data-style="b"] .nav-lb{ font-size:.68rem }
     </section>
   </section>
 
+  <!-- เครื่องเล่นเพลง (อยู่เหนือ view ทั้งหมด เล่นต่อเมื่อเปลี่ยนหน้า) -->
+  <audio id="m-audio" preload="none"></audio>
+  <div class="player" id="player" hidden>
+    <div class="pl-top">
+      <div class="pl-info"><span class="pl-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span><div class="pl-txt"><b id="pl-title">—</b><span id="pl-album" class="muted"></span></div></div>
+      <div class="pl-ctrl">
+        <button type="button" id="pl-prev" aria-label="ก่อนหน้า"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h2v14H6zM20 5v14L9 12z"/></svg></button>
+        <button type="button" id="pl-play" class="pl-main" aria-label="เล่น/หยุด"><svg id="pl-play-i" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></button>
+        <button type="button" id="pl-next" aria-label="ถัดไป"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 5h2v14h-2zM4 5l11 7L4 19z"/></svg></button>
+        <button type="button" id="pl-close" aria-label="ปิด"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      </div>
+    </div>
+    <div class="pl-seek"><span id="pl-cur">0:00</span><input type="range" id="pl-range" min="0" max="1000" value="0" step="1" aria-label="ตำแหน่งเพลง"><span id="pl-dur">0:00</span></div>
+  </div>
+
+  <!-- เพิ่มเพลง -->
+  <dialog id="dlg-madd" aria-labelledby="ma-h">
+    <h2 id="ma-h">เพิ่มเพลง</h2>
+    <form id="f-madd" novalidate>
+      <div class="field"><label for="ma-album">อัลบัม</label><select class="f" id="ma-album"></select></div>
+      <div class="field"><label for="ma-url">ลิงก์เพลง (ไฟล์เสียง หรือลิงก์ Google Drive)</label><input class="f" id="ma-url" type="url" placeholder="https://..." autocomplete="off"></div>
+      <div class="field"><label for="ma-name">ตั้งชื่อเพลง</label><input class="f" id="ma-name" type="text" placeholder="เช่น เพลงวิ่งยามเช้า" maxlength="120" autocomplete="off"></div>
+      <p class="err" id="ma-err" role="alert" hidden></p>
+      <div class="acts"><button type="button" class="btn line" data-close>ยกเลิก</button><button type="button" class="btn" id="ma-go">เพิ่มเข้าอัลบัม</button></div>
+    </form>
+  </dialog>
+
+  <!-- สร้าง/แก้ชื่ออัลบัม -->
+  <dialog id="dlg-malbum" aria-labelledby="mal-head">
+    <h2 id="mal-head">สร้างอัลบัม</h2>
+    <form id="f-malbum" novalidate>
+      <div class="field"><label for="mal-name">ชื่ออัลบัม</label><input class="f" id="mal-name" type="text" placeholder="เช่น เพลงงานวิ่งริมน้ำ" maxlength="80" autocomplete="off"></div>
+      <p class="err" id="mal-err" role="alert" hidden></p>
+      <div class="acts"><button type="button" class="btn line" data-close>ยกเลิก</button><button type="button" class="btn" id="mal-go">บันทึก</button></div>
+    </form>
+  </dialog>
+
   <nav class="appnav" id="appnav" hidden>
     <button type="button" class="nav-item" data-nav="home"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9h12v-9"/></svg></span><span class="nav-lb">หน้าหลัก</span></button>
     <button type="button" class="nav-item" data-nav="activity"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5 6 4-13 2.5 7H21"/></svg></span><span class="nav-lb">กิจกรรม</span></button>
@@ -812,7 +927,7 @@ body[data-style="b"] .nav-lb{ font-size:.68rem }
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '3.9';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '4.0';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -1423,7 +1538,7 @@ const needsChrome = isAndroid && (!/Chrome\//.test(ua) || /; wv\)/.test(ua));
 const inApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
 let installEvent = null, wantInstall = false;
 
-function showInstallButton() { $('install').hidden = inApp(); }
+function showInstallButton() { $('install').hidden = inApp(); if ($('home-install')) $('home-install').hidden = inApp(); }
 addEventListener('beforeinstallprompt', e => {
   e.preventDefault(); installEvent = e; wasInstalled.set(false); showInstallButton();
   if (wantInstall) { wantInstall = false; offerInstall(false); }
@@ -1922,7 +2037,7 @@ function openMode(mode) {
   const card = document.querySelector('.mode[data-mode="' + mode + '"]');
   const svg = card ? card.querySelector('.mode-ic').innerHTML : '';
   if (mode === 'member') { navKey = 'profile'; return enterMember(); }
-  if (mode === 'music') { navKey = 'home'; return show('music'); }
+  if (mode === 'music') { navKey = 'home'; return openMusic(); }
   navKey = 'home';
   const titles = { gallery: ['GALLERY · แกลเลอรี', 'pink'], booking: ['สั่งจอง / ร่วมกิจกรรม', 'peach'], docs: ['ไฟล์เอกสาร · Documents', 'blue'] };
   const t = titles[mode] || [mode, 'blue'];
@@ -1940,6 +2055,150 @@ $('appnav').querySelectorAll('[data-nav]').forEach(b => b.onclick = () => {
   if (k === 'activity') { navKey = 'activity'; return openSoon('กิจกรรม', 'peach', svg); }
   if (k === 'alerts') { navKey = 'alerts'; return openSoon('แจ้งเตือน', 'purple', svg); }
 });
+
+/* ---------- ปุ่มติดตั้ง/แชร์ หน้าแรก ---------- */
+$('home-install').onclick = async () => { const b = $('home-install'); if (b.disabled) return; b.disabled = true; try { await installOrOpen(false); } finally { b.disabled = false; } };
+$('home-share').onclick = async () => {
+  const url = new URL('./', location.href).href;
+  const data = { title: CLUB_NAME, text: 'เปิดหรือติดตั้งแอป ' + CLUB_NAME, url };
+  try { if (navigator.share) { await navigator.share(data); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(url); say('คัดลอกลิงก์แล้ว', 'วางลิงก์เพื่อส่งให้เพื่อนเปิดหรือติดตั้งแอปได้เลย'); }
+  catch (e) { say('ลิงก์สำหรับแชร์', url); }
+};
+
+/* ---------- โหมดเพลง (Google Drive) ---------- */
+const SVG_PLAY = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
+const SVG_PAUSE = '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg>';
+const ICON_DL = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M8 11l4 4 4-4M5 19h14"/></svg>';
+const ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L18 10l-4-4L4 16z"/><path d="M13 6l4 4"/></svg>';
+const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg>';
+const audio = $('m-audio');
+let mAlbums = [], mTracks = [], mAlbum = '', mAllCount = 0, mQueue = [], mIndex = -1, mSeeking = false, albumEditId = '';
+const musicCan = () => isStaff();
+const fmtT = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
+const fmtSize = b => !b ? '' : b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
+const mErr = (id, msg) => { const e = $(id); e.textContent = msg; e.hidden = false; };
+const musicListErr = msg => { $('m-list').replaceChildren(); $('m-empty').hidden = true; $('m-err').textContent = msg; $('m-err').hidden = false; };
+
+function openMusic() { show('music'); updateMusicAdmin(); loadMusic(true); }
+function updateMusicAdmin() { const can = musicCan(); $('m-admin').hidden = !can; $('m-adminhint').hidden = can; updateAlbumButtons(); }
+async function loadMusic(reload) {
+  $('m-err').hidden = true;
+  try {
+    if (reload) { const a = await api('musicAlbums'); mAlbums = a.albums || []; mAllCount = a.all || 0; renderAlbums(); }
+    const r = await api('musicList', { album: mAlbum });
+    mTracks = r.tracks || []; renderTracks();
+  } catch (e) { musicListErr(e.message); }
+}
+function renderAlbums() {
+  const box = $('m-albums'); box.replaceChildren();
+  const chip = (id, label, count, on) => {
+    const b = el('button', 'm-chip' + (on ? ' on' : '')); b.type = 'button'; b.append(document.createTextNode(label));
+    if (count != null) b.append(el('span', 'c', '(' + count + ')'));
+    b.onclick = () => { mAlbum = id; renderAlbums(); loadMusic(false); };
+    return b;
+  };
+  box.append(chip('', 'ทั้งหมด', mAllCount, mAlbum === ''));
+  mAlbums.forEach(a => box.append(chip(a.id, a.name, a.count, mAlbum === a.id)));
+  if (musicCan()) { const add = el('button', 'm-chip add', '+ อัลบัม'); add.type = 'button'; add.onclick = () => albumDialog(''); box.append(add); }
+  updateAlbumButtons();
+}
+function updateAlbumButtons() { const sel = musicCan() && mAlbum !== ''; $('m-editalbum').hidden = !sel; $('m-delalbum').hidden = !sel; }
+function renderTracks() {
+  const box = $('m-list'); box.replaceChildren();
+  $('m-empty').hidden = mTracks.length > 0;
+  if (!mTracks.length) { $('m-emptytxt').textContent = musicCan() ? 'กด “เพิ่มเพลง” เพื่อนำเพลงเข้าอัลบัม' : 'รอผู้ดูแลเพิ่มรายการเพลง'; $('m-playall').hidden = true; return; }
+  $('m-playall').hidden = false;
+  mTracks.forEach((t, i) => {
+    const row = el('div', 'm-row'); row.dataset.id = t.id;
+    const play = el('button', 'm-play'); play.type = 'button'; play.innerHTML = SVG_PLAY; play.onclick = () => playFrom(mTracks, i);
+    const meta = el('div', 'm-meta'); meta.append(el('b', null, t.name), el('span', null, [t.album, fmtSize(t.size)].filter(Boolean).join(' · ')));
+    const act = el('div', 'm-act');
+    const dl = el('button'); dl.type = 'button'; dl.title = 'ดาวน์โหลด'; dl.innerHTML = ICON_DL; dl.onclick = () => downloadTrack(t); act.append(dl);
+    if (musicCan()) {
+      const rn = el('button'); rn.type = 'button'; rn.title = 'เปลี่ยนชื่อ'; rn.innerHTML = ICON_EDIT; rn.onclick = () => renameTrack(t);
+      const del = el('button', 'del'); del.type = 'button'; del.title = 'ลบ'; del.innerHTML = ICON_TRASH; del.onclick = () => deleteTrack(t);
+      act.append(rn, del);
+    }
+    row.append(play, meta, act); box.append(row);
+  });
+  markRows();
+}
+/* เครื่องเล่น */
+function playFrom(list, i) { mQueue = list.slice(); mIndex = i; loadCurrent(true); }
+function loadCurrent(autoplay) {
+  const t = mQueue[mIndex]; if (!t) return;
+  audio.src = t.url; $('pl-title').textContent = t.name; $('pl-album').textContent = t.album || 'ทั้งหมด';
+  $('pl-range').value = 0; $('pl-cur').textContent = '0:00'; $('pl-dur').textContent = '0:00';
+  $('player').hidden = false; document.body.dataset.player = '1';
+  if (autoplay) audio.play().catch(() => {});
+  setMediaSession(t); markRows();
+}
+function nextTrack() { if (mIndex < mQueue.length - 1) { mIndex++; loadCurrent(true); } else { audio.pause(); markRows(); } }
+function prevTrack() { if (mIndex > 0) { mIndex--; loadCurrent(true); } }
+function playSync() { $('pl-play').innerHTML = audio.paused ? SVG_PLAY : SVG_PAUSE; }
+function markRows() { const cur = mQueue[mIndex]; document.querySelectorAll('.m-row').forEach(r => r.classList.toggle('playing', !!cur && r.dataset.id === cur.id && !audio.paused)); playSync(); }
+function setMediaSession(t) {
+  if (!('mediaSession' in navigator)) return;
+  try {
+    navigator.mediaSession.metadata = new MediaMetadata({ title: t.name, artist: t.album || CLUB_NAME, album: CLUB_NAME });
+    navigator.mediaSession.setActionHandler('play', () => audio.play());
+    navigator.mediaSession.setActionHandler('pause', () => audio.pause());
+    navigator.mediaSession.setActionHandler('previoustrack', prevTrack);
+    navigator.mediaSession.setActionHandler('nexttrack', nextTrack);
+  } catch (e) {}
+}
+audio.addEventListener('play', markRows);
+audio.addEventListener('pause', markRows);
+audio.addEventListener('ended', nextTrack);
+audio.addEventListener('loadedmetadata', () => { $('pl-dur').textContent = fmtT(audio.duration); });
+audio.addEventListener('timeupdate', () => { if (mSeeking) return; const d = audio.duration || 0; $('pl-range').value = d ? Math.round(audio.currentTime / d * 1000) : 0; $('pl-cur').textContent = fmtT(audio.currentTime); });
+$('pl-play').onclick = () => { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); };
+$('pl-prev').onclick = () => { if (audio.currentTime > 3) audio.currentTime = 0; else prevTrack(); };
+$('pl-next').onclick = () => nextTrack();
+$('pl-close').onclick = () => { audio.pause(); audio.removeAttribute('src'); audio.load(); $('player').hidden = true; document.body.dataset.player = ''; markRows(); };
+$('pl-range').addEventListener('input', () => { mSeeking = true; const d = audio.duration || 0; $('pl-cur').textContent = fmtT(d * $('pl-range').value / 1000); });
+$('pl-range').addEventListener('change', () => { const d = audio.duration || 0; if (d) audio.currentTime = d * $('pl-range').value / 1000; mSeeking = false; });
+$('m-playall').onclick = () => { if (mTracks.length) playFrom(mTracks, 0); };
+function downloadTrack(t) { const a = document.createElement('a'); a.href = t.dl; a.download = t.name; a.rel = 'noopener'; document.body.appendChild(a); a.click(); a.remove(); }
+/* จัดการ (แอดมิน) */
+function albumDialog(id) {
+  albumEditId = id; $('mal-head').textContent = id ? 'แก้ชื่ออัลบัม' : 'สร้างอัลบัม';
+  $('mal-name').value = id ? ((mAlbums.find(a => a.id === id) || {}).name || '') : ''; $('mal-err').hidden = true;
+  $('dlg-malbum').showModal(); $('mal-name').focus();
+}
+$('mal-go').onclick = async () => {
+  const name = $('mal-name').value.trim(); if (!name) return mErr('mal-err', 'ใส่ชื่ออัลบัม');
+  const b = $('mal-go'); b.disabled = true;
+  try { if (albumEditId) await api('musicRenameAlbum', { id: albumEditId, name }); else { const r = await api('musicCreateAlbum', { name }); mAlbum = r.album.id; } $('dlg-malbum').close(); loadMusic(true); }
+  catch (e) { mErr('mal-err', e.message); } finally { b.disabled = false; }
+};
+$('m-newalbum').onclick = () => albumDialog('');
+$('m-editalbum').onclick = () => albumDialog(mAlbum);
+$('m-delalbum').onclick = async () => { if (!mAlbum) return; if (!confirm('ลบอัลบัมนี้? ต้องไม่มีเพลงเหลืออยู่')) return; try { await api('musicDeleteAlbum', { id: mAlbum }); mAlbum = ''; loadMusic(true); } catch (e) { musicListErr(e.message); } };
+$('m-add').onclick = () => {
+  const sel = $('ma-album'); sel.replaceChildren();
+  const o0 = el('option', null, '— เก็บนอกอัลบัม —'); o0.value = ''; sel.append(o0);
+  mAlbums.forEach(a => { const o = el('option', null, a.name); o.value = a.id; sel.append(o); });
+  sel.value = mAlbum; $('ma-url').value = ''; $('ma-name').value = ''; $('ma-err').hidden = true;
+  $('dlg-madd').showModal();
+};
+$('ma-go').onclick = async () => {
+  const url = $('ma-url').value.trim(), name = $('ma-name').value.trim(), albumId = $('ma-album').value;
+  if (!url) return mErr('ma-err', 'ใส่ลิงก์เพลง');
+  const b = $('ma-go'); b.disabled = true;
+  try { await api('musicAdd', { albumId, url, name }); $('dlg-madd').close(); mAlbum = albumId; loadMusic(true); }
+  catch (e) { mErr('ma-err', e.message); } finally { b.disabled = false; }
+};
+function renameTrack(t) {
+  const cur = t.name.replace(/\.[^.]+$/, ''); const name = prompt('ตั้งชื่อเพลงใหม่', cur);
+  if (name == null) return; const nm = name.trim(); if (!nm) return;
+  api('musicRename', { id: t.id, name: nm }).then(() => loadMusic(false)).catch(e => musicListErr(e.message));
+}
+function deleteTrack(t) {
+  if (!confirm('ลบเพลง “' + t.name + '” ออกจากอัลบัม?')) return;
+  api('musicDelete', { id: t.id }).then(() => { if (mQueue[mIndex] && mQueue[mIndex].id === t.id) audio.pause(); loadMusic(true); }).catch(e => musicListErr(e.message));
+}
 
 (async function start() {
   document.title = $('club').textContent = CLUB_NAME;
