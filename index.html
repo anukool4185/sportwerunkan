@@ -444,7 +444,7 @@ body[data-style="b"] .nav-lb{ font-size:.68rem }
 .m-login .err{margin:.3rem 0}
 .m-embed{margin-top:.6rem}
 .m-embed iframe{width:100%;height:72px;border:0;border-radius:12px;background:#fff}
-#m-player.embedded .mp-seek,#m-player.embedded .mp-ctrl{display:none}
+#m-player.embedded .mp-seek,#m-player.embedded #mp-play{display:none}
 
 .mode .mode-ic{width:auto;height:auto;background:none;border-radius:0;padding:0;flex:none;overflow:visible}
 .mode-ic svg{width:60px;height:60px;display:block}
@@ -561,7 +561,7 @@ dialog{border-radius:18px}
     <div id="m-sticky" class="m-sticky">
     <div class="m-bar"><div class="m-albums" id="m-albums"></div></div>
     <div class="m-tools">
-      <button type="button" class="btn-sm solid" id="m-playall"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> <span id="m-playall-t">ฟังทั้งหมด</span></button>
+      <button type="button" class="btn-sm" id="m-playall"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> <span id="m-playall-t">ฟังทั้งหมด</span></button>
       <button type="button" class="btn-sm" id="m-showall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg> กดดูเพลงทั้งหมด</button>
       <div class="m-admin" id="m-admin" hidden>
         <button type="button" class="btn-sm" id="m-add">+ เพิ่มเพลง</button>
@@ -1013,7 +1013,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '5.1';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '5.3';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -2161,7 +2161,7 @@ const ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" st
 const ICON_TRASH = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 7h14M9 7V5h6v2M7 7l1 13h8l1-13"/></svg>';
 const ICON_SHARE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.4"/><circle cx="6" cy="12" r="2.4"/><circle cx="18" cy="19" r="2.4"/><path d="M8.1 10.9l7.8-4.6M8.1 13.1l7.8 4.6"/></svg>';
 const audio = $('m-audio');
-let mAlbums = [], mTracks = [], mAlbum = '', mAllCount = 0, mQueue = [], mIndex = -1, mSeeking = false, albumEditId = '', mShuffle = false, mRepeat = false, mCands = [], mCandIx = 0, mSel = false, mWatch = null;
+let mAlbums = [], mTracks = [], mAlbum = '', mAllCount = 0, mQueue = [], mIndex = -1, mSeeking = false, albumEditId = '', mShuffle = false, mRepeat = false, mCands = [], mCandIx = 0, mSel = false, mWatch = null, mDriveOnly = false;
 const musicCan = () => isStaff();
 const fmtT = s => { s = Math.max(0, Math.floor(s || 0)); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
 const fmtSize = b => !b ? '' : b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.max(1, Math.round(b / 1024)) + ' KB';
@@ -2228,8 +2228,10 @@ function renderTracks() {
     row.append(main, act); box.append(row);
   });
   setListCollapsed(!$('m-player').hidden);
+  updateToolBtns();
   markRows();
 }
+function updateToolBtns() { $('m-playall').classList.toggle('solid', mSel); $('m-showall').classList.toggle('solid', !mSel); }
 /* ---------- เครื่องเล่น (กรอบเดียว + สุ่ม/วนซ้ำ) ---------- */
 function streamCands(t) {
   const id = t.id;
@@ -2262,7 +2264,7 @@ function togglePlay() { if (audio.paused) audio.play().catch(() => {}); else aud
 function openPlayer() { $('m-player').hidden = false; setListCollapsed(true); }
 function stopPlayer() { clearEmbed(); audio.pause(); try { audio.currentTime = 0; } catch (e) {} audio.removeAttribute('src'); audio.load(); $('m-player').hidden = true; mQueue = []; mIndex = -1; setListCollapsed(false); markRows(); }
 function setListCollapsed(c) { $('m-list').classList.toggle('collapsed', c && mTracks.length > 0); }
-$('m-showall').onclick = () => { mSel = false; $('m-playall-t').textContent = 'ฟังทั้งหมด'; mAlbum = ''; renderAlbums(); loadMusic(false); setListCollapsed(false); };
+$('m-showall').onclick = () => { stopPlayer(); mSel = false; $('m-playall-t').textContent = 'ฟังทั้งหมด'; mAlbum = ''; renderAlbums(); loadMusic(false); };
 /* ปรับเสียงทั้งระบบ : ระดับเสียง + ความเร็ว (จำค่าไว้) */
 const sndStore = {
   vol() { const v = parseInt(localStorage.getItem('runner-vol'), 10); return isNaN(v) ? 100 : v; },
@@ -2280,18 +2282,19 @@ $('snd-rates').addEventListener('click', e => { const b = e.target.closest('butt
 initSound();
 function loadCurrent(autoplay) {
   const t = mQueue[mIndex]; if (!t) return;
-  clearEmbed();
-  mCands = streamCands(t); mCandIx = 0; $('mp-err').hidden = true;
-  audio.src = mCands[0];
+  clearEmbed(); clearTimeout(mWatch);
   $('mp-name').textContent = t.name;
   $('mp-pos').textContent = mQueue.length > 1 ? (mIndex + 1) + ' / ' + mQueue.length : (t.album || '');
+  $('mp-err').hidden = true;
+  if (mDriveOnly) { driveEmbed(t); return; }   // เบราว์เซอร์นี้สตรีมตรงไม่ได้ ใช้เครื่องเล่น Google เลย
+  mCands = streamCands(t); mCandIx = 0;
+  audio.src = mCands[0];
   $('mp-range').value = 0; $('mp-cur').textContent = '0:00'; $('mp-dur').textContent = '0:00';
   applySound();
-  clearTimeout(mWatch);
   if (autoplay) {
     audio.play().catch(() => {});
-    // ถ้าภายใน 3.5 วิ ยังไม่เริ่มเล่น ให้สลับมาเล่นด้วยเครื่องเล่น Google ในแอปอัตโนมัติ
-    mWatch = setTimeout(() => { if (!audio.currentTime && !$('m-player').classList.contains('embedded')) driveEmbed(t); }, 3500);
+    // ถ้าภายใน 3 วิ ยังไม่เริ่มเล่น ให้สลับมาเล่นด้วยเครื่องเล่น Google ในแอปอัตโนมัติ
+    mWatch = setTimeout(() => { if (!audio.currentTime && !$('m-player').classList.contains('embedded')) { mDriveOnly = true; driveEmbed(t); } }, 3000);
   }
   setMediaSession(t); markRows();
 }
@@ -2325,7 +2328,7 @@ audio.addEventListener('playing', () => { clearTimeout(mWatch); });
 audio.addEventListener('error', () => {
   if ($('m-player').classList.contains('embedded')) return;
   if (mCandIx < mCands.length - 1) { mCandIx++; audio.src = mCands[mCandIx]; audio.play().catch(() => {}); return; }
-  const t = mQueue[mIndex]; if (t) driveEmbed(t);   // เล่นในแอปด้วยเครื่องเล่น Google อัตโนมัติ
+  const t = mQueue[mIndex]; if (t) { mDriveOnly = true; driveEmbed(t); }   // เล่นในแอปด้วยเครื่องเล่น Google อัตโนมัติ
 });
 $('mp-play').onclick = togglePlay;
 $('mp-prev').onclick = prevTrack;
