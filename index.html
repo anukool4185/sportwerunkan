@@ -31,14 +31,14 @@ button{cursor:pointer}
 :focus-visible{outline:3px solid var(--mat);outline-offset:2px;box-shadow:0 0 0 2px var(--ink)}
 @media (prefers-reduced-motion:reduce){.btn,.btn-bio,.text-btn,input.f{transition:none}.btn:hover,.btn-bio:hover{transform:none}}
 
-header{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem clamp(1rem,4vw,2.5rem);color:#fff}
+header{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding:1rem clamp(1rem,4vw,2.5rem);color:#fff;background:var(--track);border-radius:0 0 20px 20px;box-shadow:0 6px 18px rgba(11,27,92,.14)}
 .brand{display:flex;align-items:center;gap:.7rem}
 .mark{flex:none;width:50px;height:60px;padding:3px;border-radius:6px;background:#fff;object-fit:contain}
 .logo{display:block;width:min(190px,52%);aspect-ratio:546/687;object-fit:contain;margin:.2rem auto .8rem}
 .club{font-weight:700;font-size:1.2rem;line-height:1.2}
 main{flex:1;width:100%;max-width:1240px;margin:0 auto;padding:.5rem 1rem 2.5rem}
 #ver{white-space:nowrap;margin-left:.4em}
-footer{color:#fff;font-size:.875rem;padding:1rem;text-align:center}
+footer{color:var(--muted);font-size:.875rem;padding:1rem;text-align:center}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:.6rem 1.3rem;border:0;border-radius:13px;background:var(--mat);color:var(--ink);font-weight:700;letter-spacing:.01em;box-shadow:0 1px 2px rgba(11,27,92,.12),0 5px 16px rgba(11,27,92,.12);transition:transform .1s ease,box-shadow .16s ease,background .16s ease,border-color .16s ease}
 .btn:hover{background:#FFDC46;box-shadow:0 2px 4px rgba(11,27,92,.16),0 12px 26px rgba(11,27,92,.16);transform:translateY(-1px)}
@@ -271,15 +271,15 @@ table.board tbody tr:hover{background:var(--mist)}
 #dlg-person .scroll{max-height:40vh}
 
 /* ===================== หน้าแรก (launcher) + สลับสไตล์ ===================== */
-body[data-view="home"], body[data-view="music"], body[data-view="soon"]{ color:var(--ink) }
-body[data-view="home"] .lanes, body[data-view="music"] .lanes, body[data-view="soon"] .lanes{ display:none }
+/* พื้นหลังชุดเดียวกันทั้งแอป (หน้าแรก + ตรวจข้อมูลสมาชิก) ใช้สีโซนเป็นแค่สีเน้นบนแถบ/การ์ด */
+.lanes{ display:none }
 /* สไตล์ A : ไล่สีพาสเทล */
-body[data-style="a"][data-view="home"], body[data-style="a"][data-view="music"], body[data-style="a"][data-view="soon"]{
+body[data-style="a"]{
   background:linear-gradient(140deg,#FFE3D6,#FFE7F1 22%,#ECE4FF 45%,#DCEBFF 64%,#DCF6EC 83%,#FFF6D8);
   background-attachment:fixed;
 }
 /* สไตล์ B : ฟองพาสเทล */
-body[data-style="b"][data-view="home"], body[data-style="b"][data-view="music"], body[data-style="b"][data-view="soon"]{
+body[data-style="b"]{
   background:
     radial-gradient(280px circle at 8% 6%, rgba(255,183,210,.55), transparent 70%),
     radial-gradient(260px circle at 95% 12%, rgba(173,214,255,.55), transparent 70%),
@@ -444,7 +444,7 @@ body[data-style="b"][data-player="1"] .appnav{bottom:92px}
 }
 </style>
 </head>
-<body>
+<body data-style="a">
 <svg class="lanes" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
   <g fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="3">
     <path d="M-60 250C420 250 760 420 820 960"/><path d="M-60 130C500 130 900 340 960 960"/>
@@ -464,11 +464,10 @@ body[data-style="b"][data-player="1"] .appnav{bottom:92px}
     <div class="home-head">
       <div class="home-top">
         <button type="button" class="round-btn" id="home-profile" aria-label="โปรไฟล์"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/></svg></button>
-        <button type="button" class="round-btn" id="home-style" aria-label="สลับสไตล์"><span id="home-style-t">สไตล์ A</span></button>
         <button type="button" class="round-btn" id="home-bell" aria-label="แจ้งเตือน"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></button>
         <button type="button" class="round-btn" id="home-share" aria-label="แชร์"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg><span class="rb-lb">แชร์</span></button>
       </div>
-      <img class="home-logo" src="logo.webp" alt="DATA WERUN KAN">
+      <img class="home-logo" id="home-logo" src="logo.webp" alt="DATA WERUN KAN">
       <div class="home-title">DATA WERUN KAN</div>
       <div class="home-sub">ยินดีต้อนรับสู่แอปพลิเคชันของคุณ · Welcome</div>
       <button type="button" class="install-chip" id="home-install" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M8 11l4 4 4-4M5 20h14"/></svg>ติดตั้งแอป</button>
@@ -927,7 +926,7 @@ body[data-style="b"][data-player="1"] .appnav{bottom:92px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '4.0';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '4.1';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -2010,9 +2009,10 @@ const styleStore = { get() { try { return localStorage.getItem('runner-style') |
 function applyStyle() {
   const s = styleStore.get() === 'b' ? 'b' : 'a';
   document.body.dataset.style = s;
-  if ($('home-style-t')) $('home-style-t').textContent = 'สไตล์ ' + s.toUpperCase();
 }
-$('home-style').onclick = () => { styleStore.set(styleStore.get() === 'b' ? 'a' : 'b'); applyStyle(); };
+function toggleStyle() { styleStore.set(styleStore.get() === 'b' ? 'a' : 'b'); applyStyle(); }
+// แตะที่โลโก้ (หน้าแรก หรือหัวหน้าสมาชิก) เพื่อสลับสไตล์
+document.querySelectorAll('#home-logo, header .mark').forEach(l => { l.style.cursor = 'pointer'; l.title = 'แตะเพื่อสลับสไตล์'; l.onclick = toggleStyle; });
 
 let navKey = 'home';
 function setNavActive(view) {
