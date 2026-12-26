@@ -539,6 +539,17 @@ body[data-view="music"] #v-music{flex:1;min-height:0;display:flex;flex-direction
 .club-tw tr:last-child td{ border-bottom:0 }
 .ck-ok{ background:#E4F6EE; color:#0B6B43; font-weight:600; border-radius:12px; padding:.6rem .8rem; margin-bottom:.8rem }
 /* ตารางสิทธิ์ */
+.pt-seg{ display:flex; gap:.5rem; margin:.2rem 0 .8rem } .pt-seg .m-chip{ min-height:44px; padding:.4rem 1.2rem; font-size:.95rem }
+.pt-list{ display:grid; gap:.6rem; margin-top:.8rem }
+.pt-list h3{ font-size:1rem; margin:.6rem 0 0 }
+.pt{ border:1px solid var(--rule); border-radius:14px; overflow:hidden }
+.pt-b{ display:flex; align-items:center; gap:.8rem; width:100%; min-height:60px; padding:.6rem .9rem; border:0; background:#fff; color:var(--ink); text-align:left; cursor:pointer }
+.pt-b:hover{ background:#FAFBFF }
+.pt-b .nm{ flex:1; min-width:0; overflow-wrap:anywhere; line-height:1.4 } .pt-b .nm b{ display:block } .pt-b .nm small{ color:var(--muted); font-size:.85rem }
+.pt-b .tag{ flex:none; font-size:.8rem; font-weight:700; border-radius:999px; padding:.15rem .7rem; background:var(--mist); color:var(--muted) } .pt-b .tag.own{ background:#FFF1CC; color:#7A4B00 }
+.pt-in{ border-top:1px solid var(--rule); padding:.6rem .9rem .9rem }
+.pt-in .acts{ display:flex; flex-wrap:wrap; gap:.6rem; margin-top:.8rem }
+.pt-in .ck-ok{ margin:.7rem 0 0 }
 .lv-wrap{ overflow:auto; border:1px solid var(--rule); border-radius:14px; margin:.8rem 0 }
 .lv{ font-size:.95rem }
 .lv th,.lv td{ white-space:normal; padding:.3rem .25rem; text-align:center; vertical-align:middle; line-height:1.35 }
@@ -1011,9 +1022,15 @@ dialog{border-radius:18px}
     </section>
 
     <section class="panel" id="panel-perms" hidden style="margin-top:1rem">
-      <h2>สิทธิ์ผู้ดูแลแต่ละระดับ</h2>
-      <p class="hint">ติ๊กว่าแต่ละระดับทำอะไรได้บ้าง มีผลทันทีกับทุกคนในระดับนั้น คนที่ไม่ได้ติ๊กยังเปิดดูและดาวน์โหลดได้เหมือนสมาชิกทั่วไป</p>
+      <h2>สิทธิ์ผู้ดูแล</h2>
+      <div class="pt-seg" role="group" aria-label="เลือกวิธีตั้งสิทธิ์"><button type="button" class="m-chip on" id="pt-lv" aria-pressed="true">ตามระดับ</button><button type="button" class="m-chip" id="pt-pp" aria-pressed="false">รายคน</button></div>
+      <div id="pp-box" hidden>
+        <p class="hint">แตะชื่อเพื่อติ๊กสิทธิ์ของคนนั้น คนที่ติ๊กเฉพาะคนไว้จะไม่เปลี่ยนตามระดับ</p>
+        <p class="err" id="pt-err" role="alert" hidden></p>
+        <div class="pt-list" id="pt-list"></div>
+      </div>
       <form id="f-perms" novalidate>
+        <p class="hint">ติ๊กว่าแต่ละระดับทำอะไรได้บ้าง มีผลทันทีกับทุกคนในระดับนั้น คนที่ไม่ได้ติ๊กยังเปิดดูและดาวน์โหลดได้เหมือนสมาชิกทั่วไป</p>
         <div class="lv-wrap"><table class="lv"><thead id="lv-head"></thead><tbody id="lv-body"></tbody></table></div>
         <label class="check" id="lv-allw" hidden><input type="checkbox" id="lv-all"><span id="lv-allt"></span></label>
         <p class="ck-ok" id="lv-ok" role="status" hidden></p>
@@ -1325,7 +1342,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '6.0';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '6.1';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -2290,8 +2307,48 @@ async function loadLevels() {
   setErr($('f-perms'), ''); $('lv-ok').hidden = true;
   try {
     if (!PERMS_CAT.some(p => p.key === 'dUpload')) { const p = await api('permsCatalog'); PERMS_CAT = p.perms || []; LEVEL_PERMS = p.levels || null; }
-    renderLevels((await api('levelPerms')).levels);
+    const o = await api('levelPerms'); renderLevels(o.levels); renderStaff(o.staff);
   } catch (e) { if (e.code === 'session') return signOut(e.message); $('lv-save').hidden = true; setErr($('f-perms'), /ไม่รู้จักคำสั่ง/.test(e.message) ? 'ยังไม่ได้อัปเดต Code.gs รุ่นใหม่ จึงยังตั้งสิทธิ์ตรงนี้ไม่ได้' : e.message); }
+}
+function showPermTab(people) {
+  $('pp-box').hidden = !people; $('f-perms').hidden = people;
+  [['pt-lv', !people], ['pt-pp', people]].forEach(([i, on]) => { $(i).classList.toggle('on', on); $(i).setAttribute('aria-pressed', String(on)); });
+}
+$('pt-lv').onclick = () => showPermTab(false); $('pt-pp').onclick = () => showPermTab(true);
+// รายคน : แยกตามระดับ แตะชื่อแล้วติ๊กของคนนั้น
+function renderStaff(staff, openBib, note) {
+  const nameOf = k => (lvData.find(l => l.key === k) || {}).name || k, allow = k => (lvData.find(l => l.key === k) || { allowed: [] }).allowed;
+  if (!staff) { $('pt-list').replaceChildren(el('p', 'muted', 'ยังไม่ได้อัปเดต Code.gs รุ่นใหม่ จึงยังตั้งสิทธิ์รายคนตรงนี้ไม่ได้')); return; }
+  if (!staff.length) { $('pt-list').replaceChildren(el('p', 'muted', 'ยังไม่มีผู้ดูแล กำหนดบทบาทให้สมาชิกที่แท็บ “สมาชิก” ก่อน')); return; }
+  $('pt-list').replaceChildren(...lvData.flatMap(l => {
+    const own = staff.filter(s => s.level === l.key);
+    return own.length ? [el('h3', '', l.name + ' (' + own.length + ' คน)'), ...own.map(card)] : [];
+  }));
+  function card(s) {
+    const box = el('div', 'pt'), b = el('button', 'pt-b'), nm = el('span', 'nm'), inn = el('div', 'pt-in'); box.dataset.bib = s.bib;
+    nm.append(el('b', '', s.name || s.bib), el('small', '', [s.bib, s.venue, s.on ? '' : 'ปิดสถานะอยู่'].filter(Boolean).join(' · ')));
+    b.type = 'button'; b.append(nm, el('span', 'tag' + (s.custom ? ' own' : ''), s.custom ? 'เฉพาะคน' : 'ตามระดับ'));
+    const open = s.bib === openBib; inn.hidden = !open; b.setAttribute('aria-expanded', String(open));
+    b.onclick = () => { inn.hidden = !inn.hidden; b.setAttribute('aria-expanded', String(!inn.hidden)); };
+    const ok = allow(s.level), grid = el('div', 'perm-grid');
+    permGroups().forEach(([head, list]) => {
+      const show = list.filter(p => ok.includes(p.key)); if (!show.length) return;
+      grid.append(el('span', 'pg-h', head), ...show.map(p => {
+        const lb = el('label'), x = document.createElement('input'); x.type = 'checkbox'; x.value = p.key; x.checked = s.perms.includes(p.key);
+        lb.append(x, document.createTextNode(p.short)); return lb;
+      }));
+    });
+    const err = el('p', 'err'), acts = el('div', 'acts'), save = el('button', 'btn', 'บันทึกของคนนี้'); err.hidden = true; save.type = 'button'; err.setAttribute('role', 'alert');
+    const send = (btn, busy, data, text) => run(inn, btn, busy, async () => {
+      const o = await api('savePersonPerms', { bib: s.bib, ...data }); renderLevels(o.levels); renderStaff(o.staff, s.bib, text);
+    });
+    save.onclick = () => send(save, 'กำลังบันทึก', { perms: [...grid.querySelectorAll('input:checked')].map(x => x.value) }, 'บันทึกสิทธิ์ของคนนี้แล้ว');
+    acts.append(save);
+    if (s.custom) { const f = el('button', 'btn line', 'กลับไปใช้ตาม' + nameOf(s.level)); f.type = 'button'; f.onclick = () => send(f, 'กำลังบันทึก', { follow: true }, 'กลับไปใช้ตามระดับแล้ว'); acts.append(f); }
+    inn.append(grid, err, acts);
+    if (open && note) { const p = el('p', 'ck-ok', note); p.setAttribute('role', 'status'); inn.append(p); grid.addEventListener('change', () => p.remove()); }
+    box.append(b, inn); return box;
+  }
 }
 function renderLevels(levels) {
   lvData = levels; $('lv-save').hidden = false;
@@ -2319,7 +2376,7 @@ onSubmit('f-perms', 'กำลังบันทึก', async () => {
   $('lv-ok').hidden = true;
   const levels = {}; lvData.forEach(l => { levels[l.key] = [...$('lv-body').querySelectorAll('input[data-lv="' + l.key + '"]:checked')].map(x => x.value); });
   const o = await api('saveLevelPerms', { levels, everyone: $('lv-all').checked });
-  LEVEL_PERMS = Object.fromEntries(o.levels.map(l => [l.key, l.perms])); renderLevels(o.levels);
+  LEVEL_PERMS = Object.fromEntries(o.levels.map(l => [l.key, l.perms])); renderLevels(o.levels); renderStaff(o.staff);
   $('lv-ok').textContent = 'บันทึกสิทธิ์แล้ว ผู้ดูแลที่เปิดแอปค้างอยู่ให้รีเฟรชหน้า 1 ครั้ง'; $('lv-ok').hidden = false;
 });
 
