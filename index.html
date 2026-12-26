@@ -421,6 +421,20 @@ body[data-style="b"] .nav-lb{ font-size:.68rem }
 .mp-mode{color:var(--muted)}
 .mp-mode.on{background:var(--mist);color:var(--track)}
 .mp-err{margin:.5rem 0 0}
+.m-sticky{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);margin:0 -.3rem .5rem;padding:.5rem .3rem;border-radius:0 0 16px 16px;box-shadow:0 6px 14px rgba(11,27,92,.06)}
+@media (min-width:760px){.m-sticky{top:58px}}
+.m-sound{display:flex;flex-direction:column;gap:.45rem;background:#fff;border:1px solid var(--rule);border-radius:14px;padding:.6rem .8rem;margin-top:.5rem}
+.snd-row{display:flex;align-items:center;gap:.5rem}
+.snd-ic{display:inline-flex;color:var(--track);flex:none}.snd-ic svg{width:18px;height:18px}
+.snd-lb{font-size:.82rem;font-weight:700;min-width:4.4rem;flex:none}
+#snd-vol{flex:1;accent-color:var(--track);height:4px}
+.snd-val{font-size:.74rem;color:var(--muted);min-width:3rem;text-align:right;flex:none}
+.snd-rates{display:flex;gap:.3rem;flex-wrap:wrap}
+.snd-rates button{border:1.5px solid var(--rule);background:#fff;color:var(--muted);border-radius:8px;padding:.25rem .5rem;font-size:.76rem;font-weight:700;cursor:pointer}
+.snd-rates button.on{background:var(--track);color:#fff;border-color:var(--track)}
+.m-listhead{display:flex;align-items:center;justify-content:space-between;gap:.6rem;margin:.2rem 0 .5rem}
+.m-listhead .m-note{margin:0}
+.m-list.collapsed{display:none}
 
 .mode .mode-ic{width:auto;height:auto;background:none;border-radius:0;padding:0;flex:none;overflow:visible}
 .mode-ic svg{width:60px;height:60px;display:block}
@@ -534,6 +548,7 @@ dialog{border-radius:18px}
   <!-- โหมดเพลง -->
   <section id="v-music" hidden>
     <div class="mode-head"><button type="button" class="round-btn back-home" aria-label="กลับหน้าแรก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h1>MUSIC · เสียงเพลง</h1></div>
+    <div id="m-sticky" class="m-sticky">
     <div class="m-bar"><div class="m-albums" id="m-albums"></div></div>
     <div class="m-tools">
       <button type="button" class="btn-sm solid" id="m-playall"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg> ฟังทั้งหมด</button>
@@ -558,7 +573,29 @@ dialog{border-radius:18px}
       </div>
       <p class="mp-err err" id="mp-err" hidden></p>
     </div>
-    <p class="m-note muted" id="m-selhint">ติ๊กเลือกเพลงที่ต้องการ แล้วกด “ฟังทั้งหมด” (ถ้าไม่ติ๊ก = เล่นทุกเพลง)</p>
+    <div id="m-sound" class="m-sound">
+      <div class="snd-row">
+        <span class="snd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8 8 0 0 1 0 12"/></svg></span>
+        <span class="snd-lb">ระดับเสียง</span>
+        <input type="range" id="snd-vol" min="0" max="100" value="100" aria-label="ระดับเสียง">
+        <span class="snd-val" id="snd-vol-v">100%</span>
+      </div>
+      <div class="snd-row">
+        <span class="snd-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M13 5l7 7-7 7M4 5l7 7-7 7"/></svg></span>
+        <span class="snd-lb">ความเร็ว</span>
+        <div class="snd-rates" id="snd-rates">
+          <button type="button" data-rate="0.75">0.75×</button>
+          <button type="button" data-rate="1" class="on">1×</button>
+          <button type="button" data-rate="1.25">1.25×</button>
+          <button type="button" data-rate="1.5">1.5×</button>
+        </div>
+      </div>
+    </div>
+    </div><!-- /m-sticky -->
+    <div class="m-listhead">
+      <p class="m-note muted" id="m-selhint">ติ๊กเลือกเพลงที่ต้องการ แล้วกด “ฟังทั้งหมด” (ถ้าไม่ติ๊ก = เล่นทุกเพลง)</p>
+      <button type="button" class="btn-sm" id="m-toggle" hidden>ซ่อนรายชื่อเพลง</button>
+    </div>
     <div id="m-list" class="m-list"></div>
     <div class="music-empty" id="m-empty" hidden>
       <span class="mode-ic tint-purple"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V6l10-2v12"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="16" r="2.5"/></svg></span>
@@ -957,7 +994,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '4.6';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '4.7';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -2160,6 +2197,7 @@ function renderTracks() {
     }
     row.append(main, act); box.append(row);
   });
+  setListCollapsed(!$('m-player').hidden);
   markRows();
 }
 /* ---------- เครื่องเล่น (กรอบเดียว + สุ่ม/วนซ้ำ) ---------- */
@@ -2178,8 +2216,30 @@ function playTrack(i) {
   openPlayer(); loadCurrent(true);
 }
 function togglePlay() { if (audio.paused) audio.play().catch(() => {}); else audio.pause(); }
-function openPlayer() { $('m-player').hidden = false; }
-function stopPlayer() { audio.pause(); try { audio.currentTime = 0; } catch (e) {} audio.removeAttribute('src'); audio.load(); $('m-player').hidden = true; mQueue = []; mIndex = -1; markRows(); }
+function openPlayer() { $('m-player').hidden = false; setListCollapsed(true); }
+function stopPlayer() { audio.pause(); try { audio.currentTime = 0; } catch (e) {} audio.removeAttribute('src'); audio.load(); $('m-player').hidden = true; mQueue = []; mIndex = -1; setListCollapsed(false); markRows(); }
+function setListCollapsed(c) {
+  const has = mTracks.length > 0;
+  $('m-list').classList.toggle('collapsed', c && has);
+  $('m-toggle').hidden = !(has && !$('m-player').hidden);
+  $('m-toggle').textContent = (c && has) ? 'แสดงรายชื่อเพลง (' + mTracks.length + ')' : 'ซ่อนรายชื่อเพลง';
+}
+$('m-toggle').onclick = () => setListCollapsed(!$('m-list').classList.contains('collapsed'));
+/* ปรับเสียงทั้งระบบ : ระดับเสียง + ความเร็ว (จำค่าไว้) */
+const sndStore = {
+  vol() { const v = parseInt(localStorage.getItem('runner-vol'), 10); return isNaN(v) ? 100 : v; },
+  rate() { const r = parseFloat(localStorage.getItem('runner-rate')); return isNaN(r) ? 1 : r; },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+function applySound() { audio.volume = Math.min(1, Math.max(0, sndStore.vol() / 100)); audio.playbackRate = sndStore.rate(); }
+function initSound() {
+  const v = sndStore.vol(); $('snd-vol').value = v; $('snd-vol-v').textContent = v + '%';
+  [...$('snd-rates').children].forEach(b => b.classList.toggle('on', parseFloat(b.dataset.rate) === sndStore.rate()));
+  applySound();
+}
+$('snd-vol').addEventListener('input', () => { const v = +$('snd-vol').value; $('snd-vol-v').textContent = v + '%'; sndStore.set('runner-vol', v); applySound(); });
+$('snd-rates').addEventListener('click', e => { const b = e.target.closest('button[data-rate]'); if (!b) return; sndStore.set('runner-rate', b.dataset.rate); [...$('snd-rates').children].forEach(x => x.classList.toggle('on', x === b)); applySound(); });
+initSound();
 function loadCurrent(autoplay) {
   const t = mQueue[mIndex]; if (!t) return;
   mCands = streamCands(t); mCandIx = 0; $('mp-err').hidden = true;
@@ -2187,6 +2247,7 @@ function loadCurrent(autoplay) {
   $('mp-name').textContent = t.name;
   $('mp-pos').textContent = mQueue.length > 1 ? (mIndex + 1) + ' / ' + mQueue.length : (t.album || '');
   $('mp-range').value = 0; $('mp-cur').textContent = '0:00'; $('mp-dur').textContent = '0:00';
+  applySound();
   if (autoplay) audio.play().catch(() => {});
   setMediaSession(t); markRows();
 }
