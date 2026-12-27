@@ -538,8 +538,33 @@ body[data-view="music"] #v-music{flex:1;min-height:0;display:flex;flex-direction
 .club-tw td:last-child{ font-weight:700 }
 .club-tw tr:last-child td{ border-bottom:0 }
 .ck-ok{ background:#E4F6EE; color:#0B6B43; font-weight:600; border-radius:12px; padding:.6rem .8rem; margin-bottom:.8rem }
+/* ช่องสนาม : เลือกจากรายการหรือพิมพ์เอง */
+.vbox{ position:relative } .vbox input.f{ padding-right:3.2rem }
+.vb-go{ position:absolute; right:2px; top:2px; width:44px; height:44px; border:0; background:none; color:var(--muted); display:flex; align-items:center; justify-content:center; cursor:pointer } .vb-go svg{ width:20px; height:20px }
+.vb-list{ margin-top:.3rem; max-height:230px; overflow:auto; background:#fff; border:1.5px solid var(--track); border-radius:12px; text-align:left }
+.vb-list button{ display:block; width:100%; min-height:44px; padding:.45rem .85rem; border:0; border-top:1px solid var(--rule); background:#fff; color:var(--ink); text-align:left; overflow-wrap:anywhere; cursor:pointer }
+.vb-list button:first-child{ border-top:0 } .vb-list button:hover,.vb-list button.at{ background:#FFF3BF }
+.vb-list p{ padding:.6rem .85rem; margin:0; color:var(--muted); font-size:.9rem }
+.mail-bad{ color:#B3261E; font-size:.88rem; margin:.3rem 0 0 }
+.own-red{ color:#D3180C } .mute{ margin:.9rem 0 0 }
+/* แมชสนาม */
+#dlg-match{ width:min(1000px,calc(100vw - 1.2rem)) } #dlg-match h2{ outline:0 }
+.mt-head{ display:none }
+.mt{ display:grid; gap:.45rem .8rem; padding:.8rem 0; border-top:1px solid var(--rule); align-items:start }
+.mt .who b{ font-family:var(--num); font-size:1.05rem } .mt .who,.mt .typed{ overflow-wrap:anywhere; line-height:1.45 }
+.mt .typed small{ color:var(--muted) } .mt .again{ display:block; color:#7A4B00; font-size:.85rem }
+.mt .btn{ min-height:48px } .mt .err{ grid-column:1/-1 }
+.mt.pick{ grid-template-columns:28px minmax(0,1fr) } .mt.pick>*:not(.tick){ grid-column:2 } .mt .tick{ grid-row:1; width:24px; height:24px; margin:.1rem 0 0; accent-color:var(--track) }
+@media (min-width:760px){
+  .mt-head{ display:grid; grid-template-columns:1.1fr 1.1fr 1.8fr 110px; gap:.8rem; font-weight:700; font-size:.88rem; color:var(--muted); padding:.4rem 0 }
+  .mt{ grid-template-columns:1.1fr 1.1fr 1.8fr 110px } .mt .typed small{ display:none }
+  .many .mt-head,.mt.pick{ grid-template-columns:28px 1.1fr 1.1fr 1.9fr } .many .mt-head span:first-child{ grid-column:2 }
+  .mt.pick>*:not(.tick){ grid-column:auto } .mt.pick .err{ grid-column:1/-1 }
+}
+/* แก้ไขสมาชิก : ซ่อนข้อมูลเดิม เห็นเฉพาะช่องแก้ไข */
+#dlg-person.editing>.muted,#dlg-person.editing>.info,#dlg-person.editing>.scroll,#dlg-person.editing>.acts,#dlg-person.editing>#pp-role-wrap{ display:none }
 /* ตารางสิทธิ์ */
-.pt-seg{ display:flex; gap:.5rem; margin:.2rem 0 .8rem } .pt-seg .m-chip{ min-height:44px; padding:.4rem 1.2rem; font-size:.95rem }
+.pt-seg{ display:flex; flex-wrap:wrap; gap:.5rem; margin:.2rem 0 .8rem } .pt-seg .m-chip{ min-height:44px; padding:.4rem 1.2rem; font-size:.95rem }
 .pt-list{ display:grid; gap:.6rem; margin-top:.8rem }
 .pt-list h3{ font-size:1rem; margin:.6rem 0 0 }
 .pt{ border:1px solid var(--rule); border-radius:14px; overflow:hidden }
@@ -912,8 +937,8 @@ dialog{border-radius:18px}
       <div class="field"><label for="r-email">อีเมล</label><input class="f" id="r-email" name="email" type="email" autocomplete="email"></div>
       <div class="field"><label for="r-phone">เบอร์โทร</label><input class="f" id="r-phone" name="phone" type="tel" autocomplete="tel"></div>
       <div class="field"><label for="r-pass">รหัสผ่าน (ล่าสุด ที่ตรงกับ Werun thailand)</label><div class="pw"><input class="f hide" id="r-pass" name="password" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore aria-describedby="r-pass-h"><button type="button" data-eye="r-pass">แสดง</button></div>
-        <p class="hint" id="r-pass-h">อย่างน้อย 8 ตัว ระบบเข้ารหัสไว้ และแสดงเมื่อเข้าระบบ ผู้ที่รู้เลข BIB กับอีเมลหรือเบอร์โทรของท่านจะเห็นรหัสนี้ได้ อย่าใช้รหัสเดียวกับอีเมล ธนาคาร หรือ We Run Thailand</p></div>
-      <div class="field"><label for="r-venue">สนามวิ่ง (ถ้ามี)</label><select class="f" id="r-venue" name="venue"><option value="">— ไม่ระบุ / ให้ระบบจัดจากเลข BIB —</option></select></div>
+        <p class="hint" id="r-pass-h">ใส่ได้ทุกแบบ ไม่มีขั้นต่ำ ระบบเข้ารหัสไว้ และแสดงเมื่อเข้าระบบ ผู้ที่รู้เลข BIB กับอีเมลหรือเบอร์โทรของท่านจะเห็นรหัสนี้ได้ อย่าใช้รหัสเดียวกับอีเมล ธนาคาร หรือ We Run Thailand</p></div>
+      <div class="field"><label for="r-venue">สนามวิ่งที่สังกัด (ถ้ามี)</label><div class="vbox" data-vbox><input class="f" id="r-venue" name="venueText" maxlength="80" autocomplete="off" spellcheck="false" placeholder="แตะเพื่อเลือก หรือพิมพ์ชื่อสนาม" role="combobox" aria-expanded="false" aria-autocomplete="list"><input type="hidden" name="venue"><button type="button" class="vb-go" tabindex="-1" aria-label="เปิดรายชื่อสนาม"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="vb-list" role="listbox" hidden></div></div><p class="hint">ถ้าไม่มีสนามของท่านในรายการ พิมพ์ชื่อสนามได้เลย ผู้ดูแลจะจับคู่กับสนามจริงให้ภายหลัง</p></div>
       <label class="check"><input type="checkbox" name="consent"><span>ยินยอมให้เก็บชื่อ เลขประจำตัวประชาชน 4 ตัวท้าย อีเมล เบอร์โทร รหัสผ่าน (เข้ารหัสไว้และถอดกลับมาแสดงได้) สถิติการวิ่ง และประวัติการแก้ไข เพื่อให้ฉันสืบค้นข้อมูลของตนเอง ผู้ดูแลระบบและผู้ที่รู้เลข BIB กับอีเมลหรือเบอร์โทรของฉันเข้าถึงข้อมูลนี้ได้ และฉันขอให้ลบได้ทุกเมื่อ</span></label>
       <p class="err" role="alert" hidden></p>
       <button class="btn wide">เติมข้อมูลสำรองของท่าน</button>
@@ -936,9 +961,9 @@ dialog{border-radius:18px}
       <div class="field"><label for="e-id">เลขประจำตัวประชาชน เฉพาะ 4 ตัวท้าย</label><input class="f" id="e-id" name="last4" inputmode="numeric" maxlength="4" autocomplete="off" aria-describedby="e-id-h"><p class="hint" id="e-id-h">บันทึกเป็น xxxxxxxxx-1234 ไม่ต้องใส่เลขเต็ม</p></div>
       <div class="field"><label for="e-email">อีเมล</label><input class="f" id="e-email" name="email" type="email" autocomplete="email"></div>
       <div class="field"><label for="e-phone">เบอร์โทร</label><input class="f" id="e-phone" name="phone" type="tel" autocomplete="tel"></div>
-      <div class="field"><label for="e-venue">สนามวิ่ง</label><select class="f" id="e-venue" name="venue"><option value="">— ไม่ระบุ —</option></select></div>
+      <div class="field"><label for="e-venue">สนามวิ่งที่สังกัด</label><div class="vbox" data-vbox><input class="f" id="e-venue" name="venueText" maxlength="80" autocomplete="off" spellcheck="false" placeholder="แตะเพื่อเลือก หรือพิมพ์ชื่อสนาม" role="combobox" aria-expanded="false" aria-autocomplete="list"><input type="hidden" name="venue"><button type="button" class="vb-go" tabindex="-1" aria-label="เปิดรายชื่อสนาม"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="vb-list" role="listbox" hidden></div></div><p class="hint">ถ้าไม่มีสนามของท่านในรายการ พิมพ์ชื่อสนามได้เลย ผู้ดูแลจะจับคู่กับสนามจริงให้ภายหลัง</p></div>
       <div class="field"><label for="e-pass">รหัสผ่าน</label><input class="f" id="e-pass" name="password" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="e-pass-h">
-        <p class="hint" id="e-pass-h">รหัสใหม่ต้องยาวอย่างน้อย 8 ตัว ระบบเข้ารหัสไว้ และแสดงเมื่อเข้าระบบ ผู้ที่รู้เลข BIB กับอีเมลหรือเบอร์โทรของท่านจะเห็นรหัสนี้ได้ อย่าใช้รหัสเดียวกับอีเมล ธนาคาร หรือ We Run Thailand</p></div>
+        <p class="hint" id="e-pass-h">ใส่ได้ทุกแบบ ไม่มีขั้นต่ำ ระบบเข้ารหัสไว้ และแสดงเมื่อเข้าระบบ ผู้ที่รู้เลข BIB กับอีเมลหรือเบอร์โทรของท่านจะเห็นรหัสนี้ได้ อย่าใช้รหัสเดียวกับอีเมล ธนาคาร หรือ We Run Thailand</p></div>
       <p class="err" role="alert" hidden></p>
       <button class="btn wide">บันทึกข้อมูล</button>
       <p class="swap"><button type="button" class="text-btn" id="edit-back">กลับโดยไม่บันทึก</button></p>
@@ -1041,6 +1066,7 @@ dialog{border-radius:18px}
 
     <section class="panel" id="panel-venues" hidden style="margin-top:1rem">
       <h2>จัดการสนาม</h2>
+      <button type="button" class="btn line" id="mt-open" style="margin:.2rem 0 .8rem" hidden></button>
       <ul class="vlist" id="venue-list"></ul>
       <div class="sep"></div>
       <form id="f-venue" class="role-row" novalidate>
@@ -1123,6 +1149,7 @@ dialog{border-radius:18px}
 <dialog id="notice" aria-labelledby="n-h">
   <h2 id="n-h">ระบบนี้ไม่ได้เชื่อมโยงกับ We Run Thailand</h2>
   <p id="notice-text">จัดทำขึ้นเพียงเพื่อให้สมาชิกสามารถสืบค้นข้อมูลของตนเองที่อาจลืมไปแล้ว</p>
+  <label class="check mute"><input type="checkbox" id="n-mute"><span>ไม่ต้องแสดงข้อความนี้อีก 30 วัน</span></label>
   <div class="acts"><button class="btn" id="n-ok" data-close autofocus>รับทราบ</button></div>
 </dialog>
 
@@ -1162,9 +1189,10 @@ dialog{border-radius:18px}
 </dialog>
 
 <dialog id="ask" aria-labelledby="as-h">
-  <h2 id="as-h">ท่านต้องการอัปเดตข้อมูลหรือไม่</h2>
+  <h2 id="as-h">ท่านต้องการอัพเดทข้อมูลของ <span class="own-red">ตนเอง</span> หรือไม่</h2>
   <p>ถ้าอีเมล เบอร์โทร หรือรหัสผ่านเปลี่ยนไป บันทึกไว้ได้เลย ข้อมูลเดิมจะยังอยู่ในประวัติ</p>
-  <div class="acts"><button class="btn line" data-close>ไม่ ดูข้อมูลอย่างเดียว</button><button class="btn" id="ask-yes">อัปเดตข้อมูล</button></div>
+  <label class="check mute"><input type="checkbox" id="ask-mute"><span>ไม่ต้องแสดงข้อความนี้อีก 30 วัน</span></label>
+  <div class="acts"><button class="btn line" data-close>ไม่ ดูข้อมูลอย่างเดียว</button><button class="btn" id="ask-yes">อัพเดทข้อมูล</button></div>
 </dialog>
 
 <template id="share-ico"><svg class="share" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12M8 6.5 12 2.5l4 4M8 10H5.5v11h13V10H16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></template>
@@ -1208,7 +1236,8 @@ dialog{border-radius:18px}
     <div class="field"><label for="am-phone">เบอร์โทร</label><input class="f" id="am-phone" name="phone" type="tel"></div>
     <div class="field"><label for="am-email">อีเมล</label><input class="f" id="am-email" name="email" type="email"></div>
     <div class="field"><label for="am-id">เลขบัตร 4 ตัวท้าย</label><input class="f" id="am-id" name="last4" inputmode="numeric" maxlength="4"></div>
-    <div class="field" id="am-venue-wrap"><label for="am-venue">สนาม</label><select class="f" id="am-venue" name="venue"></select></div>
+    <div class="field"><label for="am-pass">รหัสผ่าน (ไม่ใส่ก็ได้)</label><input class="f" id="am-pass" name="password" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
+    <div class="field" id="am-venue-wrap"><label for="am-venue">สนาม</label><div class="vbox" data-vbox><input class="f" id="am-venue" name="venueText" maxlength="80" autocomplete="off" spellcheck="false" placeholder="แตะเพื่อเลือก หรือพิมพ์ชื่อสนาม" role="combobox" aria-expanded="false" aria-autocomplete="list"><input type="hidden" name="venue"><button type="button" class="vb-go" tabindex="-1" aria-label="เปิดรายชื่อสนาม"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="vb-list" role="listbox" hidden></div></div></div>
     <p class="err" role="alert" hidden></p>
     <div class="acts"><button type="button" class="btn line" data-close>ยกเลิก</button><button class="btn">เพิ่มสมาชิก</button></div>
   </form>
@@ -1279,6 +1308,18 @@ dialog{border-radius:18px}
   </form>
 </dialog>
 
+<dialog id="dlg-match" aria-labelledby="mt-h">
+  <h2 id="mt-h" tabindex="-1" autofocus>แมชสนามที่สมาชิกพิมพ์เข้ามา</h2>
+  <p class="muted" id="mt-sub"></p>
+  <div class="pt-seg" role="group" aria-label="วิธีแมช"><button type="button" class="m-chip on" id="mt-one" aria-pressed="true">ทีละคน</button><button type="button" class="m-chip" id="mt-many" aria-pressed="false">หลายคนพร้อมกัน</button></div>
+  <label class="check" id="mt-allw" hidden><input type="checkbox" id="mt-all"><span>เลือกทุกคนที่มีสนามในช่องแล้ว</span></label>
+  <p class="ck-ok" id="mt-ok" role="status" hidden></p>
+  <p class="err" id="mt-err" role="alert" hidden></p>
+  <div class="mt-head" aria-hidden="true"><span>สมาชิก</span><span>สนามที่สมาชิกพิมพ์</span><span>รหัสสนาม — ชื่อสนามจริง</span></div>
+  <div id="mt-list"></div>
+  <div class="acts"><button type="button" class="btn line" data-close>ไว้ทีหลัง</button><button type="button" class="btn" id="mt-save" hidden>บันทึก</button></div>
+</dialog>
+
 <dialog id="dlg-check" aria-labelledby="ck-h">
   <h2 id="ck-h">สแกนยืนยันการวิ่ง</h2>
   <p class="muted" id="ck-venue"></p>
@@ -1342,7 +1383,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '6.1';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '6.2';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -1417,7 +1458,7 @@ function onSubmit(id, busy, fn) {
 /* ---------- เข้า / ออก ---------- */
 function enter(out, isNew) {
   session = { token: out.token, bib: out.bib || '' };
-  sets = []; searching(false);
+  sets = []; searching(false); matchAsked = false;
   store.set(session); if (out.bib) lastBib.set(out.bib);
   $('f-login').reset(); $('f-register').reset();
   if ($('f-admin')) $('f-admin').reset();
@@ -1436,11 +1477,27 @@ async function installAfterSave() {
     if (c && c.outcome === 'dismissed' && session) showNotice(true, true);
   } catch { installEvent = e; showNotice(true); }   // เบราว์เซอร์ต้องการให้แตะก่อน
 }
+// ปิดข้อความไว้ 30 วัน : จำแยกตามเลข BIB ในเครื่องนี้
+const MUTE_DAYS = 30;
+const mute = {
+  all() { try { return JSON.parse(localStorage.getItem('runner-mute')) || {}; } catch { return {}; } },
+  who: () => (session && session.bib) || 'admin',
+  on(k) { const t = mute.all()[k + ':' + mute.who()]; return !!t && Date.now() - t < MUTE_DAYS * 864e5 && t <= Date.now(); },
+  set(k) { const m = mute.all(); m[k + ':' + mute.who()] = Date.now(); try { localStorage.setItem('runner-mute', JSON.stringify(m)); } catch {} }
+};
 function showNotice(isNew, noInstall) {
-  // รับทราบข้อความแจ้งเตือนก่อน แล้วจึงถามเรื่องอัปเดตข้อมูล
+  // รับทราบข้อความแจ้งเตือนก่อน แล้วจึงถามเรื่องอัปเดตข้อมูล แล้วจึงถึงเรื่องแมชสนามของผู้ดูแล
+  const next = () => { if (session && (member || !isStaff())) { if (isNew) return noInstall || installOrOpen(true); if (!mute.on('ask')) return askUpdateMine(); } askMatches(); };
+  if (!isNew && mute.on('notice')) return next();
   $('n-ok').textContent = isNew && !noInstall && installEvent ? 'รับทราบ และติดตั้งแอป' : 'รับทราบ';
-  $('notice').onclose = () => { $('notice').onclose = null; if (session && (member || !isStaff())) { isNew ? noInstall || installOrOpen(true) : $('ask').showModal(); } };
+  $('n-mute').checked = false;
+  $('notice').onclose = () => { $('notice').onclose = null; if (session && $('n-mute').checked) mute.set('notice'); next(); };
   $('notice').showModal();
+}
+function askUpdateMine() {
+  $('ask-mute').checked = false;
+  $('ask').onclose = () => { $('ask').onclose = null; if (session && $('ask-mute').checked) mute.set('ask'); if (document.body.dataset.view !== 'app' || $('v-edit').hidden) askMatches(); };
+  $('ask').showModal();
 }
 function apply(out) {
   if (out.records) { records = out.records; member = records[records.length - 1]; full = out.full; }
@@ -1454,7 +1511,7 @@ function apply(out) {
 function signOut(msg) {
   session = member = afterVerify = me = null; runs = []; records = []; full = false; board = null; store.set(null);
   applyZone();
-  $('notice').onclose = null;
+  $('notice').onclose = $('ask').onclose = null; matchAsked = false;
   document.querySelectorAll('dialog[open]:not(#dlg-update)').forEach(d => d.close());
   ['d-bib', 'd-name', 'd-id', 'd-email', 'd-phone', 'd-pass', 'd-total', 'pb', 'runs', 'rows', 'e-bib'].forEach(i => $(i).textContent = '');
   ['f-edit', 'f-verify', 'f-run'].forEach(i => $(i).reset());
@@ -1557,6 +1614,7 @@ onSubmit('f-login', 'กำลังตรวจข้อมูล', async d => 
   }
 });
 onSubmit('f-register', 'กำลังบันทึก', async (d, f) => {
+  checkMail(d.email, true);
   if (!f.consent.checked) throw new Error('ต้องยินยอมให้เก็บข้อมูลก่อนบันทึก');
   try { enter(await api('register', { ...d, consent: true }), true); }
   catch (e) {
@@ -1636,7 +1694,7 @@ function render() {
   $('d-name').textContent = (member.first + ' ' + member.last).trim();
   $('d-email').textContent = member.email || 'ยังไม่มีข้อมูล';
   $('d-phone').textContent = member.phone || 'ยังไม่มีข้อมูล';
-  $('d-venue').textContent = me && me.venueName ? me.venueName : (me && me.venue ? me.venue : 'ไม่ระบุ');
+  $('d-venue').textContent = me && me.venueName ? me.venueName : me && me.venue ? me.venue : member.vtext ? member.vtext + ' (รอผู้ดูแลจับคู่สนาม)' : 'ไม่ระบุ';
   const locked = 'ยืนยันเพิ่มเพื่อดู';
   $('d-id').textContent = full ? member.idcard || 'ยังไม่มีข้อมูล' : locked;
   $('d-pass').textContent = full ? passText(member) : locked;
@@ -1705,13 +1763,13 @@ function openEdit() {
   $('e-bib').textContent = member.bib;
   ['first', 'last', 'email', 'phone', 'password'].forEach(k => f.elements[k].value = member[k] || '');
   f.elements.last4.value = (member.idcard || '').slice(-4);
-  if (f.elements.venue) f.elements.venue.value = member.venue || '';
+  setVenue($('e-venue'), member.venue, member.vtext);
   f.elements.password.placeholder = member.hashed ? 'พิมพ์รหัสที่ต้องการเก็บไว้ดู' : '';
   show('edit');
 }
 $('open-verify').onclick = () => needFull(() => {});
 $('open-edit').onclick = () => needFull(openEdit);
-$('ask-yes').onclick = () => { $('ask').close(); needFull(openEdit); };
+$('ask-yes').onclick = () => { if ($('ask-mute').checked) mute.set('ask'); $('ask').onclose = null; $('ask').close(); needFull(openEdit); };
 $('edit-back').onclick = () => show('dash');
 onSubmit('f-verify', 'กำลังตรวจข้อมูล', async (d, f) => {
   if (!d.proof.trim()) throw new Error('ใส่ข้อมูลที่ใช้ยืนยัน');
@@ -1719,6 +1777,7 @@ onSubmit('f-verify', 'กำลังตรวจข้อมูล', async (d, 
   const next = afterVerify; afterVerify = null; if (next) next();
 });
 onSubmit('f-edit', 'กำลังบันทึก', async d => {
+  checkMail(d.email, true);
   apply(await api('update', d)); show('dash'); $('hist').scrollIntoView();
 });
 
@@ -1975,7 +2034,7 @@ addEventListener('appinstalled', async () => {
   installEvent = null; wantInstall = false; wasInstalled.set(true);
   if (toldInstalled) return;   // บางเครื่องส่งสัญญาณซ้ำ แจ้งครั้งเดียวพอ
   toldInstalled = true;
-  $('notice').onclose = null;
+  $('notice').onclose = $('ask').onclose = null;
   ['notice', 'ask', 'dlg-install'].forEach(i => { if ($(i).open) $(i).close(); });
   const b = $('id-go');
   b.disabled = isAndroid; b.textContent = isAndroid ? 'กำลังเตรียมแอป' : 'ทราบแล้ว ไปที่แอป';
@@ -2155,7 +2214,7 @@ function showPanel(k) {
   ['members', 'perms', 'venues', 'log', 'settings', 'admin'].forEach(p => { const n = $('panel-' + p); if (n) n.hidden = p !== k; });
   [...$('staff-tabs').children].forEach(b => b.classList.toggle('on', b.dataset.panel === k));
   if (k === 'perms') loadLevels();
-  if (k === 'venues') renderVenuePanel();
+  if (k === 'venues') { renderVenuePanel(); api('venueMatches').then(matchCount).catch(() => {}); }
   if (k === 'log') loadAccessLog();
   if (k === 'settings') fillConfigForm();
 }
@@ -2189,7 +2248,7 @@ function renderBoard(res) {
   $('board-body').replaceChildren(...(res.rows.length ? res.rows.map(row => {
     const tr = el('tr');
     tr.append(el('td', '', row.bib), el('td', '', row.name || '-'));
-    if (admin) tr.append(el('td', '', row.venueName || row.venue || '-'));
+    if (admin) tr.append(el('td', '', row.venueName || row.venue || (row.vtext ? row.vtext + ' (รอแมช)' : '-')));
     tr.append(roleCell(row));
     tr.onclick = () => askOpen(row.bib, row.name);
     return tr;
@@ -2226,10 +2285,11 @@ function renderPersonHist(recs) {
   $('pp-hist').innerHTML = head + '<tbody>' + body + '</tbody>';
 }
 function renderPerson(res) {
+  $('dlg-person').classList.remove('editing');
   personData = res; personBib = res.bib;
   const cur = res.records[res.records.length - 1];
   $('pp-h').textContent = (cur.first + ' ' + cur.last).trim() + ' · ' + res.bib;
-  $('pp-sub').textContent = 'สนาม ' + (res.venueName || res.venue || 'ไม่ระบุ');
+  $('pp-sub').textContent = 'สนาม ' + (res.venueName || res.venue || (cur.vtext ? cur.vtext + ' (สมาชิกพิมพ์เอง รอแมช)' : 'ไม่ระบุ'));
   $('pp-info').replaceChildren();
   const add = (k, v) => $('pp-info').append(el('dt', '', k), el('dd', '', v || '-'));
   add('เลขประจำตัวประชาชน', cur.idcard); add('อีเมล', cur.email); add('เบอร์โทร', cur.phone);
@@ -2240,28 +2300,33 @@ function renderPerson(res) {
   $('pp-role-btn').hidden = !(me && (me.main || can('ad') || can('rd')));
   $('pp-del-btn').hidden = !can('del');
   setErr2($('pp-err'), '');
-  $('dlg-person').showModal();
+  if (!$('dlg-person').open) $('dlg-person').showModal();
 }
 $('pp-edit-btn').onclick = () => {
   const cur = personData.records[personData.records.length - 1];
-  $('pp-edit-wrap').innerHTML = '<div class="sep"></div><form id="f-pedit">' +
-    '<div class="two"><div class="field"><label>ชื่อ</label><input class="f" name="first" value="' + esc(cur.first) + '" maxlength="60"></div>' +
-    '<div class="field"><label>นามสกุล</label><input class="f" name="last" value="' + esc(cur.last) + '" maxlength="60"></div></div>' +
-    '<div class="field"><label>เลขบัตร 4 ตัวท้าย</label><input class="f" name="last4" maxlength="4" inputmode="numeric" value="' + esc((cur.idcard || '').slice(-4)) + '"></div>' +
-    '<div class="field"><label>อีเมล</label><input class="f" name="email" type="email" value="' + esc(cur.email) + '"></div>' +
-    '<div class="field"><label>เบอร์โทร</label><input class="f" name="phone" type="tel" value="' + esc(cur.phone) + '"></div>' +
-    '<div class="field"><label>สนาม</label><select class="f" name="venue" id="pe-venue"></select></div>' +
-    '<div class="field"><label>รหัสผ่าน</label><input class="f" name="password" autocomplete="off" placeholder="' + (cur.hashed ? 'พิมพ์รหัสที่ต้องการเก็บ' : 'เว้นว่าง = ไม่เปลี่ยน') + '"></div>' +
-    '<p class="err" role="alert" hidden></p><button class="btn">บันทึกข้อมูล</button></form>';
-  const sel = $('pe-venue'); sel.innerHTML = '<option value="">— ไม่ระบุ —</option>' + venueOpts.map(v => '<option value="' + esc(v.code) + '">' + esc(v.code + ' — ' + v.name) + '</option>').join(''); sel.value = cur.venue || '';
-  $('pp-edit-btn').hidden = true;
-  $('f-pedit').addEventListener('submit', ev => {
+  const field = (label, attrs, value) => '<div class="field"><label for="pe-' + attrs.name + '">' + label + '</label><input class="f" id="pe-' + attrs.name + '" autocomplete="off" spellcheck="false" ' +
+    Object.entries(attrs).map(([k, v]) => k + '="' + v + '"').join(' ') + ' value="' + esc(value) + '"></div>';
+  $('pp-edit-wrap').innerHTML = '<form id="f-pedit" novalidate><p class="hint" style="margin-bottom:.8rem">แตะช่องที่ต้องการแก้ ระบบจะเลือกข้อความเดิมให้ทั้งหมด พิมพ์ทับได้เลย</p>' +
+    field('เลข BIB', { name: 'newBib', maxlength: 30, autocapitalize: 'characters' }, personBib) +
+    '<div class="two">' + field('ชื่อ', { name: 'first', maxlength: 60 }, cur.first) + field('นามสกุล', { name: 'last', maxlength: 60 }, cur.last) + '</div>' +
+    field('เลขบัตร 4 ตัวท้าย', { name: 'last4', maxlength: 4, inputmode: 'numeric' }, (cur.idcard || '').slice(-4)) +
+    field('อีเมล', { name: 'email', type: 'email' }, cur.email) +
+    field('เบอร์โทร', { name: 'phone', type: 'tel' }, cur.phone) +
+    field('รหัสผ่าน', { name: 'password', maxlength: 200, autocapitalize: 'none', placeholder: cur.hashed ? 'รหัสเก่าแสดงไม่ได้ พิมพ์รหัสใหม่ทับได้' : 'ยังไม่มีรหัสผ่าน' }, cur.password) +
+    '<div class="field"><label for="pe-venue">สนามวิ่งที่สังกัด</label><div class="vbox" data-vbox><input class="f" id="pe-venue" name="venueText" maxlength="80" autocomplete="off" spellcheck="false" placeholder="แตะเพื่อเลือก หรือพิมพ์ชื่อสนาม" role="combobox" aria-expanded="false" aria-autocomplete="list"><input type="hidden" name="venue"><button type="button" class="vb-go" tabindex="-1" aria-label="เปิดรายชื่อสนาม"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="vb-list" role="listbox" hidden></div></div></div>' +
+    '<p class="err" role="alert" hidden></p><div class="acts"><button type="button" class="btn line" id="pe-back">ยกเลิก</button><button class="btn">บันทึกข้อมูล</button></div></form>';
+  setVenue($('pe-venue'), cur.venue, cur.vtext);
+  $('dlg-person').classList.add('editing'); $('dlg-person').scrollTop = 0;
+  $('pe-back').onclick = () => renderPerson(personData);
+  const f = $('f-pedit');
+  f.addEventListener('submit', ev => {
     ev.preventDefault();
-    run($('f-pedit'), $('f-pedit').querySelector('button.btn'), 'กำลังบันทึก', async () => {
-      const res = await api('staffEdit', Object.assign({ bib: personBib }, Object.fromEntries(new FormData($('f-pedit')))));
-      personData.records = res.records; renderPersonHist(res.records);
-      $('pp-edit-wrap').replaceChildren(); $('pp-edit-btn').hidden = !personData.canEdit;
-      loadBoard();
+    run(f, f.querySelector('button.btn:not([type=button])'), 'กำลังบันทึก', async () => {
+      const d = Object.fromEntries(new FormData(f)), was = personBib; checkMail(d.email);
+      if (!bibFrom(d.newBib)) throw new Error('เลข BIB ใช้ได้เฉพาะตัวเลข ตัวอักษรอังกฤษ และขีด -');
+      const res = await api('staffEdit', { ...d, bib: was });
+      if (me && me.bib === was && res.bib !== was) { me.bib = res.bib; session.bib = res.bib; store.set(session); lastBib.set(res.bib); if (member) apply(await api('me')); }
+      Object.assign(personData, res); renderPerson(personData); loadBoard();
     });
   });
 };
@@ -2422,6 +2487,7 @@ $('f-venue').addEventListener('submit', ev => {
   run($('panel-venues'), $('f-venue').querySelector('button.btn'), 'กำลังบันทึก', async () => {
     const o = await api('venueSave', Object.fromEntries(new FormData($('f-venue'))));
     venueOpts = o.venues; fillVenueSelects(); renderVenuePanel(); $('f-venue').reset();
+    if (o.matches && o.matches.rows.length) openMatch(o.matches, 'มีสมาชิกพิมพ์ชื่อสนามคล้ายกับที่เพิ่งบันทึก ถ้าตรงแล้วกดยืนยัน ถ้ายังไม่ตรง แตะช่องแล้วเลือกใหม่ หรือพิมพ์รหัสหรือชื่อสนามเพื่อค้น');
   });
 });
 $('f-adminpass').addEventListener('submit', ev => {
@@ -2454,11 +2520,11 @@ $('add-member').onclick = () => {
   $('f-add').reset(); setErr($('dlg-add'), '');
   const admin = me && (me.main || me.tier > 0);
   $('am-venue-wrap').style.display = admin ? '' : 'none';
-  const sel = $('am-venue'); sel.innerHTML = '<option value="">— ไม่ระบุ —</option>' + venueOpts.map(v => '<option value="' + esc(v.code) + '">' + esc(v.code + ' — ' + v.name) + '</option>').join('');
-  if (!admin && me) sel.value = me.venue || '';
+  setVenue($('am-venue'), !admin && me ? me.venue : '', '');
   $('dlg-add').showModal();
 };
 onSubmit('f-add', 'กำลังเพิ่ม', async d => {
+  checkMail(d.email);
   await api('staffAdd', d);
   $('dlg-add').close(); loadBoard();
 });
@@ -2509,12 +2575,146 @@ function applyConfig() {
   if (appConfig.notice && $('notice-text')) $('notice-text').textContent = appConfig.notice;
 }
 
+// รายชื่อสนามมาถึงหลังเปิดฟอร์ม : เปลี่ยนรหัสในช่องเป็นชื่อเต็ม
 function fillVenueSelects() {
-  const mk = v => '<option value="' + esc(v.code) + '">' + esc(v.code + ' — ' + v.name) + '</option>';
-  const r1 = $('r-venue'), e1 = $('e-venue');
-  if (r1) { const c = r1.value; r1.innerHTML = '<option value="">— ไม่ระบุ / ให้ระบบจัดจากเลข BIB —</option>' + venueOpts.map(mk).join(''); r1.value = c; }
-  if (e1) { const c = e1.value; e1.innerHTML = '<option value="">— ไม่ระบุ —</option>' + venueOpts.map(mk).join(''); e1.value = c; }
+  document.querySelectorAll('[data-vbox] input[type=hidden]').forEach(x => { if (x.value) x.parentNode.querySelector('input.f').value = venueLabel(x.value); });
 }
+const venueLabel = code => { const v = venueOpts.find(x => x.code === code); return v ? v.code + ' — ' + v.name : code; };
+const vkey = s => String(s).toLowerCase().replace(/[\s—–-]+/g, '');
+function venueFind(text) { const k = vkey(text); return k ? venueOpts.find(v => vkey(v.code) === k || vkey(v.name) === k || vkey(v.code + v.name) === k) : null; }
+function setVenue(input, code, text) {
+  input.parentNode.querySelector('input[type=hidden]').value = code || '';
+  input.value = code ? venueLabel(code) : text || '';
+}
+/* ช่องสนามทุกช่อง : แตะแล้วเลือกคำทั้งหมดและเปิดรายการ พิมพ์รหัสหรือชื่อเพื่อกรอง */
+function vbShow(box, all) {
+  const input = box.querySelector('input.f'), list = box.querySelector('.vb-list'), strict = 'strict' in box.dataset, k = all ? '' : vkey(input.value);
+  const hits = venueOpts.filter(v => !k || vkey(v.code + v.name).includes(k));
+  list.replaceChildren(...hits.map(v => { const b = el('button', '', v.code + ' — ' + v.name); b.type = 'button'; b.tabIndex = -1; b.dataset.code = v.code; b.setAttribute('role', 'option'); return b; }));
+  if (!hits.length) list.append(el('p', '', !venueOpts.length ? 'ยังไม่มีสนามในระบบ' + (strict ? '' : ' พิมพ์ชื่อสนามได้เลย') : strict ? 'ไม่พบสนามนี้ พิมพ์รหัสหรือชื่ออื่น' : 'ไม่มีในรายการ ระบบจะเก็บชื่อที่พิมพ์ไว้'));
+  document.querySelectorAll('.vb-list').forEach(l => { if (l !== list) l.hidden = true; });
+  list.hidden = false; input.setAttribute('aria-expanded', 'true');
+}
+function vbHide(box) { box.querySelector('.vb-list').hidden = true; box.querySelector('input.f').setAttribute('aria-expanded', 'false'); }
+const vbOf = e => e.target.closest && e.target.closest('[data-vbox]');
+document.addEventListener('focusin', e => { const b = vbOf(e); if (b && e.target.matches('input.f')) vbShow(b, true); });
+document.addEventListener('click', e => {
+  const b = vbOf(e); if (!b) { document.querySelectorAll('[data-vbox]').forEach(x => { if (!x.querySelector('.vb-list').hidden) vbHide(x); }); return; }
+  const o = e.target.closest('.vb-list button'), input = b.querySelector('input.f');
+  if (o) { setVenue(input, o.dataset.code); vbHide(b); b.dispatchEvent(new CustomEvent('venue', { bubbles: true })); return; }
+  if (e.target.closest('.vb-go')) { if (b.querySelector('.vb-list').hidden || document.activeElement !== input) { input.focus(); vbShow(b, true); } else vbHide(b); return; }
+  if (e.target === input && b.querySelector('.vb-list').hidden) vbShow(b, true);
+});
+document.addEventListener('input', e => {
+  const b = vbOf(e); if (!b || !e.target.matches('input.f')) return;
+  const v = venueFind(e.target.value); b.querySelector('input[type=hidden]').value = v ? v.code : '';
+  vbShow(b); b.dispatchEvent(new CustomEvent('venue', { bubbles: true }));
+});
+// หน้าจอขยับระหว่างที่นิ้วหรือเมาส์กดค้างจะทำให้กดปุ่มไม่ติด จึงรอให้ปล่อยก่อน
+let pressing = false;
+document.addEventListener('pointerdown', () => { pressing = true; }, true);
+['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, () => { pressing = false; }, true));
+const afterPress = fn => setTimeout(function go() { pressing ? setTimeout(go, 120) : fn(); }, 150);
+document.addEventListener('focusout', e => { const b = vbOf(e); if (b) afterPress(() => { if (!b.contains(document.activeElement)) vbHide(b); }); });
+document.addEventListener('keydown', e => {
+  const b = vbOf(e); if (!b || !e.target.matches('input.f')) return;
+  const list = b.querySelector('.vb-list'), opts = [...list.querySelectorAll('button')], at = opts.findIndex(x => x.classList.contains('at'));
+  if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+    e.preventDefault(); if (list.hidden) return vbShow(b, true); if (!opts.length) return;
+    const n = (at + (e.key === 'ArrowDown' ? 1 : at < 0 ? 0 : -1) + opts.length) % opts.length; opts.forEach((x, i) => x.classList.toggle('at', i === n)); opts[n].scrollIntoView({ block: 'nearest' });
+  } else if (e.key === 'Enter' && !list.hidden && at >= 0) { e.preventDefault(); opts[at].click(); }
+  else if (e.key === 'Escape' && !list.hidden) { e.preventDefault(); vbHide(b); }
+});
+document.addEventListener('reset', e => e.target.querySelectorAll('[data-vbox] input[type=hidden]').forEach(x => { x.value = ''; }));
+// แตะช่องแก้ไข : เลือกข้อความเดิมทั้งหมด พร้อมพิมพ์ทับ
+let selFresh = null;   // ช่องที่เพิ่งแตะและยังไม่ได้พิมพ์
+const selAll = t => { t.select(); try { t.setSelectionRange(0, t.value.length); } catch { /* ช่องอีเมลไม่รองรับ ใช้ select() พอ */ } };
+document.addEventListener('focusin', e => {
+  const t = e.target; if (!t.matches || !t.matches('#f-pedit input.f, #f-edit input.f, [data-vbox] input.f')) return;
+  selFresh = t; selAll(t);
+});
+// การแตะจะวางเคอร์เซอร์ทับหลังโฟกัส จึงเลือกซ้ำอีกครั้งเฉพาะการแตะครั้งแรก
+document.addEventListener('click', e => { if (e.target === selFresh) selAll(selFresh); selFresh = null; });
+['keydown', 'input'].forEach(k => document.addEventListener(k, () => { selFresh = null; }, true));
+/* อีเมล : ตรวจรูปแบบทันทีเมื่อออกจากช่อง และตรวจอีกครั้งตอนบันทึก */
+const mailOk = v => v.length <= 120 && !/\.\.|^\.|\.@/.test(v) && /^[a-z0-9.!#$%&'*+\/=?^_`{|}~-]+@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i.test(v);
+function checkMail(v, need) { v = String(v || '').trim(); if ((v || need) && !mailOk(v)) throw new Error('อีเมลไม่ถูกต้อง ต้องอยู่ในรูปแบบ name@example.com'); }
+function mailHint(t) {
+  const bad = t.value.trim() && !mailOk(t.value.trim()); let p = t.parentNode.querySelector('.mail-bad');
+  if (!bad) { if (p) p.remove(); t.removeAttribute('aria-invalid'); return; }
+  if (!p) { p = el('p', 'mail-bad', 'อีเมลไม่ถูกต้อง ต้องอยู่ในรูปแบบ name@example.com'); p.setAttribute('role', 'alert'); t.after(p); }
+  t.setAttribute('aria-invalid', 'true');
+}
+const isMail = t => t.matches && t.matches('#f-register [name=email], #f-edit [name=email], #f-add [name=email], #f-pedit [name=email]');
+document.addEventListener('focusout', e => { if (isMail(e.target)) afterPress(() => mailHint(e.target)); });
+document.addEventListener('input', e => { if (isMail(e.target) && e.target.parentNode.querySelector('.mail-bad')) mailHint(e.target); });
+
+/* ---------- แมชสนามที่สมาชิกพิมพ์ กับสนามจริง ---------- */
+let matchAsked = false, mtRows = [], mtMany = false, mtTotal = 0;
+// หลังเข้าระบบ 1 ครั้ง : เด้งเมื่อมีชื่อที่คล้ายสนามในระบบ หรือที่แมชไว้แต่ชื่อไม่คล้าย
+async function askMatches() {
+  if (matchAsked || !session || !isStaff() || !can('venue')) return;
+  matchAsked = true;
+  const tok = session.token;
+  try {
+    const o = await api('venueMatches'); if (!session || session.token !== tok) return;
+    matchCount(o);
+    if (!o.rows.some(r => r.code)) return;
+    if (document.querySelector('dialog[open]') || $('v-staff').hidden) { matchAsked = false; return; }   // กำลังทำอย่างอื่นอยู่ รอเข้าแผงควบคุมครั้งหน้า
+    openMatch(o);
+  } catch { /* ไม่ขวางการใช้งาน กดดูเองได้ที่แท็บจัดการสนาม */ }
+}
+function matchCount(o) { mtTotal = o.total; $('mt-open').hidden = !o.total; $('mt-open').textContent = 'สนามที่สมาชิกพิมพ์มา รอแมช ' + num(o.total) + ' คน'; }
+$('mt-open').onclick = () => run($('panel-venues'), $('mt-open'), 'กำลังโหลด', async () => { const o = await api('venueMatches'); openMatch(o); setTimeout(() => matchCount(o), 0); });
+function openMatch(o, note) {
+  mtRows = o.rows.map(r => ({ ...r, on: false })); $('mt-ok').hidden = true; setErr2($('mt-err'), '');
+  $('mt-sub').textContent = note || 'ถ้าสนามในช่องตรงแล้วกดยืนยัน ถ้ายังไม่ตรง แตะช่องแล้วเลือกใหม่ หรือพิมพ์รหัสหรือชื่อสนามเพื่อค้น';
+  mtMode(false); if (!$('dlg-match').open) $('dlg-match').showModal();
+}
+function mtMode(many) {
+  mtMany = many; $('dlg-match').classList.toggle('many', many);
+  [['mt-one', !many], ['mt-many', many]].forEach(([i, on]) => { $(i).classList.toggle('on', on); $(i).setAttribute('aria-pressed', String(on)); });
+  $('mt-allw').hidden = $('mt-save').hidden = !many;
+  if (many) mtRows.forEach(r => { r.on = !!r.code; });
+  mtRender();
+}
+$('mt-one').onclick = () => mtMode(false); $('mt-many').onclick = () => mtMode(true);
+$('mt-all').onchange = () => { mtRows.forEach(r => { r.on = $('mt-all').checked && !!r.code; }); mtRender(); };
+function mtFoot() {
+  const n = mtRows.filter(r => r.on).length, ready = mtRows.filter(r => r.code).length;
+  $('mt-save').textContent = 'บันทึกที่เลือก ' + num(n) + ' คน'; $('mt-save').disabled = !n; $('mt-all').checked = !!ready && mtRows.every(r => !r.code || r.on);
+}
+function mtRender() {
+  $('mt-list').replaceChildren(...mtRows.map(r => {
+    const li = el('div', 'mt' + (mtMany ? ' pick' : '')), who = el('div', 'who'), typed = el('div', 'typed'), box = $('am-venue').parentNode.cloneNode(true), input = box.querySelector('input.f'), err = el('p', 'err');
+    li.dataset.bib = r.bib; err.hidden = true; err.setAttribute('role', 'alert');
+    who.append(el('b', '', r.bib), document.createTextNode(' ' + (r.name || '-')));
+    typed.append(el('small', '', 'สมาชิกพิมพ์ว่า '), document.createTextNode(r.text));
+    if (r.was) typed.append(el('span', 'again', 'เคยแมชกับ ' + venueLabel(r.was) + ' แต่ชื่อไม่คล้ายกัน ตรวจอีกครั้ง'));
+    box.dataset.strict = ''; box.querySelector('.vb-list').hidden = true; input.removeAttribute('id'); input.placeholder = 'เลือกหรือพิมพ์รหัส ชื่อสนาม'; input.setAttribute('aria-label', 'สนามจริงของ ' + r.bib);
+    setVenue(input, r.code, '');
+    const tick = el('input', 'tick'); tick.type = 'checkbox'; tick.checked = r.on; tick.setAttribute('aria-label', 'เลือก ' + r.bib);
+    tick.onchange = () => { r.on = tick.checked; mtFoot(); };
+    box.addEventListener('venue', () => { r.code = box.querySelector('input[type=hidden]').value; setErr2(err, ''); if (mtMany) { r.on = tick.checked = !!r.code; mtFoot(); } });
+    if (mtMany) li.append(tick);
+    li.append(who, typed, box);
+    if (!mtMany) {
+      const ok = el('button', 'btn', 'ยืนยัน'); ok.type = 'button';
+      ok.onclick = () => { if (!r.code) return setErr2(err, 'เลือกสนามจากรายการก่อน'); run(li, ok, 'บันทึก…', () => mtSend([r])); };
+      li.append(ok);
+    }
+    li.append(err); return li;
+  }));
+  if (!mtRows.length) $('mt-list').append(el('p', 'muted', 'แมชครบทุกคนแล้ว'));
+  mtFoot();
+}
+async function mtSend(rows) {
+  const o = await api('venueMatch', { items: rows.map(r => ({ bib: r.bib, code: r.code })) }), sent = new Set(rows.map(r => r.bib));
+  mtRows = mtRows.filter(r => !sent.has(r.bib)); matchCount(o); mtRender(); loadBoard();
+  $('mt-ok').textContent = 'บันทึกแล้ว ' + num(o.done) + ' คน' + (o.again ? ' มี ' + num(o.again) + ' คนที่ชื่อไม่คล้ายสนามที่เลือก ระบบจะให้ตรวจอีกครั้งเมื่อเข้าระบบครั้งหน้า' : '') + (o.done < rows.length ? ' อีก ' + num(rows.length - o.done) + ' คนมีผู้อื่นแก้ไปแล้ว' : '');
+  $('mt-ok').hidden = false;
+}
+$('mt-save').onclick = () => { const rows = mtRows.filter(r => r.on); setErr2($('mt-err'), ''); if (rows.some(r => !r.code)) return setErr2($('mt-err'), 'มีคนที่ติ๊กไว้แต่ยังไม่ได้เลือกสนาม: ' + rows.filter(r => !r.code).map(r => r.bib).join(', ')); run({ querySelector: () => $('mt-err') }, $('mt-save'), 'กำลังบันทึก', () => mtSend(rows)).then(mtFoot); };
 async function loadVenues() {
   try { const o = await api('venues'); venueOpts = o.venues || []; fillVenueSelects(); } catch {}
   try { const p = await api('permsCatalog'); PERMS_CAT = p.perms || []; LEVEL_PERMS = p.levels || null; } catch {}
@@ -2544,7 +2744,7 @@ function openSoon(title, tint, svg) {
   const ic = $('soon-ic'); ic.className = 'mode-ic tint-' + (tint || 'blue'); ic.innerHTML = svg || '';
   show('soon');
 }
-function openConsole() { renderZoneBanner(); renderStaffTabs(); $('to-mydata').hidden = !member; loadBoard(); show('staff'); }
+function openConsole() { renderZoneBanner(); renderStaffTabs(); $('to-mydata').hidden = !member; loadBoard(); show('staff'); askMatches(); }
 async function enterMember() {
   session = store.get();
   if (!session) { navKey = 'profile'; show('login'); return; }
