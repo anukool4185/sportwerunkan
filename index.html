@@ -504,6 +504,8 @@ body[data-view="music"] #v-music{flex:1;min-height:0;display:flex;flex-direction
 @media (min-width:760px){.mode-ic svg{width:66px;height:66px}.mode.big .mode-ic svg{width:80px;height:80px}}
 .tint-sky{ background:linear-gradient(180deg,#EEF9FC,#DDF1F7) }
 .tint-lemon{ background:linear-gradient(180deg,#FFFAEB,#FFF1CC) }
+.tint-coral{ background:linear-gradient(180deg,#FFF3F1,#FFE0DB) }
+@media (max-width:759px){ .mode[data-mode=admin]{ grid-column:1/-1 } }
 .tint-slate{ background:linear-gradient(180deg,#F2F3FB,#E3E6F5) }
 /* หน้าต่างเข้าระบบ ลอยเหนือหน้าหลัก */
 #dlg-login{ padding:0; width:min(480px,calc(100vw - 1.5rem)); max-height:calc(100dvh - 1.5rem); background:#fff }
@@ -556,6 +558,35 @@ body[data-view="music"] #v-music{flex:1;min-height:0;display:flex;flex-direction
 .lab{ display:block; font-weight:600; margin-bottom:.35rem } .edit-no{ background:#FFF1CC; color:#6B4200; border-radius:12px; padding:.7rem .9rem; font-weight:600; margin:0 0 1rem }
 .eye{ min-height:40px; margin-left:.6rem }
 .noid{ display:block; color:#8A4B00; font-size:.8rem }
+/* ติดตามงาน */
+.login-for{ background:#FFF1EE; padding:.7rem 1.2rem; text-align:center; font-size:.92rem } .login-for p{ margin:0 0 .2rem }
+fieldset.tasks{ border:1px solid var(--rule); border-radius:14px; padding:.5rem .9rem .7rem; margin:0 0 1.1rem; min-width:0 } fieldset.tasks legend{ font-weight:600; padding:0 .3rem }
+.tasks label{ display:flex; align-items:center; gap:.7rem; min-height:44px; margin:0; font-weight:500; line-height:1.4; cursor:pointer; overflow-wrap:anywhere }
+.tasks input{ width:22px; height:22px; flex:none; accent-color:#1F9D6B }
+.tk-bar{ display:grid; gap:.6rem; margin-bottom:.7rem }
+.tk-bar .f{ width:100%; min-height:46px; border:1px solid var(--rule); border-radius:12px; background:#fff; padding:.5rem .9rem; font:inherit; color:var(--ink) }
+.tk-bar [hidden]{ display:none }
+#tk-sum{ margin:0 0 .5rem }
+.tk-tot{ list-style:none; margin:0 0 .8rem; padding:0; display:flex; flex-wrap:wrap; gap:.45rem }
+.tk-tot li{ background:#fff; border:1px solid var(--rule); border-radius:999px; padding:.3rem .85rem; font-size:.88rem; overflow-wrap:anywhere } .tk-tot b{ color:#1F7A55; margin-left:.35rem }
+.tk{ width:100%; border-collapse:collapse }
+.tk input{ width:24px; height:24px; accent-color:#1F9D6B; flex:none }
+.tk label{ display:flex; align-items:center; gap:.7rem; min-height:44px; margin:0; cursor:pointer; font-weight:500 }
+.tk .bibc{ font-family:var(--num); font-weight:700; font-size:1.15rem }
+.tk .all .bibc::after{ content:"ครบ"; font-size:.75rem; font-family:"Bai Jamjuree",sans-serif; margin-left:.5rem; background:#E4F6EE; color:#0B6B43; border-radius:999px; padding:.2rem .5rem }
+@media (max-width:759px){
+  .tk thead{ display:none } .tk,.tk tbody{ display:block }
+  .tk tr{ display:grid; grid-template-columns:auto auto 1fr; gap:0 .5rem; background:#fff; border:1px solid var(--rule); border-radius:16px; padding:.7rem .9rem; margin-bottom:.7rem }
+  .tk td{ display:block; border:0; padding:0; white-space:normal; min-width:0; overflow-wrap:anywhere }
+  .tk td.bibc,.tk td.phone,.tk td.task,.tk td.empty{ grid-column:1/-1 } .tk td.phone{ color:var(--muted); font-size:.92rem; margin-bottom:.3rem }
+  .tk td.task{ border-top:1px solid var(--rule) }
+}
+@media (min-width:760px){
+  .tk-bar{ display:flex } .tk-bar #tk-q{ flex:2 } .tk-bar select.f{ flex:1 } .tk-bar .btn{ flex:none }
+  .tk-wrap{ overflow:auto; max-height:70vh; background:#fff; border:1px solid var(--rule); border-radius:16px }
+  .tk th{ position:sticky; top:0; z-index:1; background:var(--mist); color:var(--ink); white-space:normal; min-width:100px; line-height:1.35 } .tk th,.tk td{ padding:.45rem .8rem; vertical-align:middle }
+  .tk .task{ text-align:center } .tk td.task label{ justify-content:center } .tk td.task span{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+}
 /* แมชสนาม */
 #dlg-match{ width:min(1000px,calc(100vw - 1.2rem)) } #dlg-match h2{ outline:0 }
 .mt-head{ display:none }
@@ -666,7 +697,8 @@ dialog select.f{ width:100%; min-height:48px; padding:.5rem .8rem; border:1px so
   #v-home{ max-width:1080px; margin:0 auto }
   .home-logo{ width:120px }
   .home-title{ font-size:2.4rem }
-  .home-grid{ grid-template-columns:repeat(4,1fr); gap:1.1rem }
+  .home-grid{ grid-template-columns:repeat(3,1fr); gap:1.1rem }
+  body[data-view="track"] #v-track{ padding-top:74px; max-width:1180px; margin:0 auto }
   body[data-view="gallery"] #v-gallery{ padding-top:74px; max-width:1080px; margin:0 auto }
   .g-grid.docs:has(.d-folder){ grid-template-columns:repeat(2,minmax(0,1fr)) !important } .g-grid.docs .d-sub{ grid-column:1/-1 }
   .g-secs{ grid-template-columns:repeat(3,1fr) } .g-secs .mode{ flex-direction:column; align-items:flex-start }
@@ -775,6 +807,11 @@ dialog{border-radius:18px}
       <button type="button" class="mode tint-sky" data-mode="docs">
         <span class="mode-ic"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="dc" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#BDD8FF"/><stop offset="1" stop-color="#7FB0F3"/></linearGradient></defs><ellipse cx="32" cy="55" rx="20" ry="3.4" fill="#0B1B5C" opacity=".08"/><g transform="rotate(-7 34 28)"><rect x="25" y="13" width="22" height="28" rx="3" fill="#fff" stroke="#CBDAF2"/><rect x="29" y="20" width="14" height="2.6" rx="1.3" fill="#9DBDEC"/><rect x="29" y="26" width="14" height="2.6" rx="1.3" fill="#C2D6F4"/><rect x="29" y="32" width="9" height="2.6" rx="1.3" fill="#C2D6F4"/></g><path d="M8 25h15l4 4h22a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3V28a3 3 0 0 1 3-3z" fill="url(#dc)"/><path d="M8 25h15l4 4H8z" fill="#fff" opacity=".18"/></svg></span>
         <span class="mode-txt"><b>ไฟล์เอกสาร</b><span class="en">Documents</span><span class="desc">เปิดอ่านเอกสารแยกตามระบบงาน</span></span>
+        <span class="mode-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
+      </button>
+      <button type="button" class="mode tint-coral" data-mode="track">
+        <span class="mode-ic"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFA9A0"/><stop offset="1" stop-color="#E8604F"/></linearGradient></defs><ellipse cx="32" cy="55" rx="20" ry="3.4" fill="#0B1B5C" opacity=".08"/><rect x="11" y="12" width="42" height="41" rx="7" fill="url(#tg)"/><rect x="15" y="20" width="34" height="29" rx="4" fill="#fff"/><path d="M11 19a7 7 0 0 1 7-7h28a7 7 0 0 1 7 7z" fill="#D24B3B"/><rect x="19" y="24" width="6" height="6" rx="1.800" fill="#2FAE7A"/><path d="M20.400 27l1.300 1.300 2.200-2.500" stroke="#fff" stroke-width="1.300" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="19" y="32" width="6" height="6" rx="1.800" fill="#2FAE7A"/><path d="M20.400 35l1.300 1.300 2.200-2.500" stroke="#fff" stroke-width="1.300" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="19.700" y="40.700" width="4.600" height="4.600" rx="1.400" fill="#fff" stroke="#F0A79E" stroke-width="1.400"/><rect x="28" y="25.500" width="17" height="3" rx="1.500" fill="#F7C6C0"/><rect x="28" y="33.500" width="13" height="3" rx="1.500" fill="#F7C6C0"/><rect x="28" y="41.500" width="15" height="3" rx="1.500" fill="#FBE1DE"/></svg></span>
+        <span class="mode-txt"><b>ติดตามการจัดการข้อมูล</b><span class="en">Task Tracking</span><span class="desc">ติ๊กงานที่สมาชิกในสนามทำแล้ว</span></span>
         <span class="mode-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </button>
       <button type="button" class="mode tint-slate" data-mode="admin">
@@ -909,6 +946,21 @@ dialog{border-radius:18px}
   </section>
 
   <!-- สมาชิกแต่ละสนาม -->
+  <section id="v-track" hidden>
+    <div class="mode-head"><button type="button" class="round-btn back-home" aria-label="กลับหน้าแรก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h1>ติดตามการจัดการข้อมูล</h1></div>
+    <div class="tk-bar">
+      <select class="f" id="tk-venue" aria-label="เลือกสนาม" hidden></select>
+      <input class="f" id="tk-q" type="search" placeholder="ค้นเลข BIB ชื่อ หรือเบอร์โทร" aria-label="ค้นเลข BIB ชื่อ หรือเบอร์โทร" autocomplete="off">
+      <select class="f" id="tk-show" aria-label="แสดงสมาชิก"><option value="">แสดงทุกคน</option><option value="part">ยังทำไม่ครบ</option><option value="full">ทำครบแล้ว</option></select>
+      <button type="button" class="btn line" id="tk-topics" hidden>จัดการหัวข้อ</button>
+    </div>
+    <p class="muted" id="tk-sum" role="status"></p>
+    <ul class="tk-tot" id="tk-tot"></ul>
+    <p class="err" id="tk-err" role="alert" hidden></p>
+    <div class="tk-wrap"><table class="tk"><thead id="tk-head"></thead><tbody id="tk-body"></tbody></table></div>
+    <button type="button" class="btn line g-more" id="tk-more" hidden>แสดงเพิ่ม</button>
+  </section>
+
   <section id="v-clubs" hidden>
     <div class="mode-head"><button type="button" class="round-btn back-home" aria-label="กลับหน้าแรก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h1>สมาชิก WeRun Thailand</h1></div>
     <p class="club-sum muted" id="club-sum" role="status"></p>
@@ -948,6 +1000,7 @@ dialog{border-radius:18px}
       <div class="field"><label for="r-pass">รหัสผ่าน (ล่าสุด ที่ตรงกับ Werun thailand)</label><div class="pw"><input class="f hide" id="r-pass" name="password" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore aria-describedby="r-pass-h"><button type="button" data-eye="r-pass">แสดง</button></div>
         <p class="hint" id="r-pass-h">ใส่ได้ทุกแบบ ไม่มีขั้นต่ำ ระบบเข้ารหัสไว้ ดูย้อนหลังได้เมื่อใส่เลขประชาชน 8 ตัวท้ายถูกต้อง อย่าใช้รหัสเดียวกับอีเมล ธนาคาร หรือ We Run Thailand</p></div>
       <div class="field"><label for="r-venue">สนามวิ่งที่สังกัด (ถ้ามี)</label><div class="vbox" data-vbox><input class="f" id="r-venue" name="venueText" maxlength="80" autocomplete="off" spellcheck="false" placeholder="แตะเพื่อเลือก หรือพิมพ์ชื่อสนาม" role="combobox" aria-expanded="false" aria-autocomplete="list"><input type="hidden" name="venue"><button type="button" class="vb-go" tabindex="-1" aria-label="เปิดรายชื่อสนาม"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="vb-list" role="listbox" hidden></div></div><p class="hint">ถ้าไม่มีสนามของท่านในรายการ พิมพ์ชื่อสนามได้เลย ผู้ดูแลจะจับคู่กับสนามจริงให้ภายหลัง</p></div>
+      <fieldset class="tasks" id="r-tasks" hidden><legend>งานที่จัดการแล้ว (ติ๊กหรือไม่ติ๊กก็ได้)</legend><div></div></fieldset>
       <label class="check"><input type="checkbox" name="consent"><span>ยินยอมให้เก็บชื่อ เลขประจำตัวประชาชน 8 ตัวท้ายและรหัสผ่าน (เข้ารหัสไว้และถอดกลับมาแสดงได้) อีเมล เบอร์โทร สถิติการวิ่ง และประวัติการแก้ไข เพื่อให้ฉันสืบค้นข้อมูลของตนเอง ผู้ดูแลระบบและผู้ดูแลที่ได้รับอนุญาตเข้าถึงข้อมูลนี้ได้ ผู้ที่รู้เลข BIB กับอีเมลหรือเบอร์โทรของฉันเข้าดูข้อมูลได้ ยกเว้นรหัสผ่านและเลขประชาชนเต็ม 8 ตัว และฉันขอให้ลบได้ทุกเมื่อ</span></label>
       <p class="err" role="alert" hidden></p>
       <button class="btn wide">เติมข้อมูลสำรองของท่าน</button>
@@ -973,6 +1026,7 @@ dialog{border-radius:18px}
       <div class="field"><label for="e-venue">สนามวิ่งที่สังกัด</label><div class="vbox" data-vbox><input class="f" id="e-venue" name="venueText" maxlength="80" autocomplete="off" spellcheck="false" placeholder="แตะเพื่อเลือก หรือพิมพ์ชื่อสนาม" role="combobox" aria-expanded="false" aria-autocomplete="list"><input type="hidden" name="venue"><button type="button" class="vb-go" tabindex="-1" aria-label="เปิดรายชื่อสนาม"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="vb-list" role="listbox" hidden></div></div><p class="hint">ถ้าไม่มีสนามของท่านในรายการ พิมพ์ชื่อสนามได้เลย ผู้ดูแลจะจับคู่กับสนามจริงให้ภายหลัง</p></div>
       <div class="field"><label for="e-pass">รหัสผ่าน</label><input class="f" id="e-pass" name="password" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="e-pass-h">
         <p class="hint" id="e-pass-h">ใส่ได้ทุกแบบ ไม่มีขั้นต่ำ ระบบเข้ารหัสไว้ ดูย้อนหลังได้เมื่อใส่เลขประชาชน 8 ตัวท้ายถูกต้อง อย่าใช้รหัสเดียวกับอีเมล ธนาคาร หรือ We Run Thailand</p></div>
+      <fieldset class="tasks" id="e-tasks" hidden><legend>งานที่จัดการแล้ว (ติ๊กหรือไม่ติ๊กก็ได้)</legend><div></div></fieldset>
       <p class="err" role="alert" hidden></p>
       <button class="btn wide">บันทึกข้อมูล</button>
       <p class="swap"><button type="button" class="text-btn" id="edit-back">กลับโดยไม่บันทึก</button></p>
@@ -1000,6 +1054,7 @@ dialog{border-radius:18px}
           <dt>เบอร์โทร</dt><dd id="d-phone"></dd>
           <dt>สนาม</dt><dd id="d-venue"></dd>
           <dt>รหัสผ่าน</dt><dd id="d-pass"></dd>
+          <dt id="d-tasks-t" hidden>งานที่จัดการแล้ว</dt><dd id="d-tasks" class="tasks" hidden></dd>
           <dt>ระยะสะสม</dt><dd id="d-total"></dd>
         </dl>
         <button class="btn line wide" id="open-edit">แก้ไขข้อมูล</button>
@@ -1071,6 +1126,19 @@ dialog{border-radius:18px}
         <p class="err" role="alert" hidden></p>
         <button class="btn" id="lv-save">บันทึกสิทธิ์</button>
       </form>
+    </section>
+
+    <section class="panel" id="panel-topics" hidden style="margin-top:1rem">
+      <h2>จัดการหัวข้อติดตามงาน</h2>
+      <p class="hint" id="tp-hint"></p>
+      <form id="f-topic" class="role-row" novalidate>
+        <input id="tp-name" name="name" placeholder="ชื่อหัวข้องาน เช่น รับเสื้อทีมแล้ว" aria-label="ชื่อหัวข้องาน" maxlength="80" autocomplete="off" style="flex:2 1 220px">
+        <select id="tp-venue" name="venue" aria-label="ใช้กับสนาม" style="flex:1 1 180px" hidden></select>
+        <button class="btn">เพิ่มหัวข้อ</button>
+      </form>
+      <p class="err" id="tp-err" role="alert" hidden></p>
+      <ul class="vlist" id="tp-list"></ul>
+      <button type="button" class="btn line" id="tp-open" hidden>เปิดตารางติดตาม</button>
     </section>
 
     <section class="panel" id="panel-venues" hidden style="margin-top:1rem">
@@ -1258,6 +1326,7 @@ dialog{border-radius:18px}
     <span class="pins"></span>
     <button type="button" class="pop-x" id="login-x" aria-label="ปิด"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="bib-top"><h1 id="login-h" tabindex="-1" autofocus>เข้าระบบ/ตรวจสอบข้อมูล</h1><p class="counts" id="counts" hidden><span id="c-today"></span><span id="c-all"></span></p></div>
+    <div class="login-for" id="login-for" hidden><p>โหมดติดตามการจัดการข้อมูลสำหรับผู้ดูแลสนาม เข้าระบบด้วยเลข BIB ของแอดมิน 1 2 3, AD หรือ RD</p><button type="button" class="text-btn" id="login-main">แอดมินหลัก เข้าที่นี่</button></div>
     <form id="f-login" novalidate>
       <div class="head"><img class="logo" src="logo.webp" alt="DATA WERUN KAN"><div>
       <label class="center" for="l-bib" id="l-bib-t" aria-live="polite">เลข BIB</label>
@@ -1401,7 +1470,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '6.4';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '6.5';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -1434,7 +1503,7 @@ async function api(action, data = {}) {
 function show(view) {
   // เข้าระบบเป็นหน้าต่างลอย : ถ้าไม่ได้อยู่หน้าหลักหรือหน้าโหมด ให้กลับหน้าหลักก่อนแล้วลอยทับ
   if (view === 'login') {
-    if (['home', 'music', 'soon', 'clubs', 'gallery'].indexOf(document.body.dataset.view) < 0) show('home');
+    if (['home', 'music', 'soon', 'clubs', 'gallery', 'track'].indexOf(document.body.dataset.view) < 0) show('home');
     $('v-login').hidden = false; setErr($('f-login'), '');
     if (!$('dlg-login').open) $('dlg-login').showModal();
     setNavActive('login'); updateBioUI(); fitAll();
@@ -1442,10 +1511,10 @@ function show(view) {
   }
   if ($('dlg-login').open) $('dlg-login').close();
   $('v-login').hidden = true;
-  ['home', 'music', 'soon', 'clubs', 'gallery', 'register', 'loading', 'dash', 'edit', 'staff'].forEach(v => $('v-' + v).hidden = v !== view);
+  ['home', 'music', 'soon', 'clubs', 'gallery', 'track', 'register', 'loading', 'dash', 'edit', 'staff'].forEach(v => $('v-' + v).hidden = v !== view);
   $('logout').hidden = ['dash', 'edit', 'staff'].indexOf(view) < 0;
   $('d-staffbar').hidden = !(view === 'dash' && isStaff());
-  const launcher = ['home', 'music', 'soon', 'clubs', 'gallery'].indexOf(view) >= 0;
+  const launcher = ['home', 'music', 'soon', 'clubs', 'gallery', 'track'].indexOf(view) >= 0;
   $('top').hidden = launcher || view === 'register';
   document.body.dataset.view = launcher ? view : 'app';
   $('appnav').hidden = ['register', 'edit', 'loading'].indexOf(view) >= 0;
@@ -1483,7 +1552,8 @@ function enter(out, isNew) {
   apply(out);
   const staff = isStaff();
   if (staff) { renderZoneBanner(); renderStaffTabs(); $('to-mydata').hidden = !member; loadBoard(); }
-  show(staff ? 'staff' : 'dash');
+  const track = trackWait && staff && can('tCheck'); trackWait = false;
+  if (track) { navKey = 'home'; openTrack(); } else show(staff ? 'staff' : 'dash');
   if (isNew && installEvent && !inApp()) installAfterSave(); else showNotice(isNew);
 }
 // เติมข้อมูลเสร็จ : ติดตั้งก่อน แล้วแจ้งทุกเรื่องรวมในหน้าต่างเดียวเมื่อติดตั้งเสร็จ
@@ -1523,12 +1593,13 @@ function apply(out) {
   else if (out.me && out.me.main) { records = []; member = null; }
   if (out.runs) runs = out.runs;
   if (out.me) me = out.me;
+  if (out.tasks) tasks = out.tasks;
   applyZone();
   render();
   if ('watchers' in out) renderWatchers(out.watchers);
 }
 function signOut(msg) {
-  session = member = afterVerify = me = seenPass = null; runs = []; records = []; full = false; board = null; store.set(null);
+  session = member = afterVerify = me = seenPass = null; tasks = { topics: [], done: [] }; tkData = null; runs = []; records = []; full = false; board = null; store.set(null);
   applyZone();
   $('notice').onclose = $('ask').onclose = null; matchAsked = false;
   document.querySelectorAll('dialog[open]:not(#dlg-update)').forEach(d => d.close());
@@ -1636,7 +1707,7 @@ onSubmit('f-register', 'กำลังบันทึก', async (d, f) => {
   readId(f.querySelector('[data-idb]'), true);
   checkMail(d.email, true);
   if (!f.consent.checked) throw new Error('ต้องยินยอมให้เก็บข้อมูลก่อนบันทึก');
-  try { enter(await api('register', { ...d, consent: true }), true); }
+  try { enter(await api('register', { ...d, ticks: readTasks('r'), consent: true }), true); }
   catch (e) {
     if (e.code !== 'dup') throw e;
     // มีข้อมูลแล้ว : ไม่บันทึกซ้ำ พาไปหน้าเข้าระบบพร้อมเลข BIB เดิม
@@ -1750,6 +1821,7 @@ function render() {
     $('d-pass').append(b);
   }
   $('unlock').hidden = full; $('hist').hidden = !full;
+  renderMyTasks();
   renderHistory();
   $('d-total').textContent = num(runs.reduce((a, r) => a + r.km, 0)) + ' กม. จาก ' + runs.length + ' รายการ';
 
@@ -1811,6 +1883,7 @@ function openEdit() {
   $('e-id-h').textContent = member.idcard ? 'เลขเดิม ' + member.idcard + ' เว้นว่างไว้ถ้าไม่เปลี่ยน' : 'ยังไม่มีเลขในระบบ';
   $('edit-no').hidden = member.idState === 'full';
   setVenue($('e-venue'), member.venue, member.vtext);
+  fillTasks('e', tasks);
   f.elements.password.placeholder = member.hashed ? 'พิมพ์รหัสที่ต้องการเก็บไว้ดู' : member.hasPass ? 'มีรหัสเดิมอยู่ พิมพ์ใหม่เมื่อต้องการเปลี่ยน' : 'ยังไม่มีรหัสผ่าน';
   show('edit');
 }
@@ -1829,7 +1902,7 @@ onSubmit('f-edit', 'กำลังบันทึก', async d => {
   d.id8 = readId($('f-edit').querySelector('[data-idb]'));
   if (member.idState !== 'full') throw new Error($('edit-no').textContent);
   askId('ยืนยันตัวเพื่อบันทึกการแก้ไข', 'ยืนยันและบันทึก', async proof8 => {
-    const out = await api('update', { ...d, proof8 });
+    const out = await api('update', { ...d, ticks: readTasks('e'), proof8 });
     if (out.bib !== session.bib) {   // เปลี่ยนเลข BIB : เครื่องนี้ใช้เลขใหม่ต่อได้ทันที
       session.bib = out.bib; store.set(session); lastBib.set(out.bib);
       const bs = bioStore.get(); if (bs) bioStore.set({ ...bs, bib: out.bib });
@@ -2258,6 +2331,7 @@ function renderStaffTabs() {
   const tabs = [['members', 'สมาชิก']];
   if (me && me.main) tabs.push(['perms', 'สิทธิ์ผู้ดูแล']);
   if (can('venue')) tabs.push(['venues', 'จัดการสนาม']);
+  if (can('tTopic')) tabs.push(['topics', 'จัดการหัวข้อติดตามงาน']);
   if (can('log')) tabs.push(['log', 'ประวัติการเข้าดู']);
   if (can('settings')) tabs.push(['settings', 'ตั้งค่าระบบ']);
   if (me && me.main) tabs.push(['admin', 'รหัสแอดมิน']);
@@ -2268,9 +2342,10 @@ function renderStaffTabs() {
   showPanel('members');
 }
 function showPanel(k) {
-  ['members', 'perms', 'venues', 'log', 'settings', 'admin'].forEach(p => { const n = $('panel-' + p); if (n) n.hidden = p !== k; });
+  ['members', 'perms', 'venues', 'topics', 'log', 'settings', 'admin'].forEach(p => { const n = $('panel-' + p); if (n) n.hidden = p !== k; });
   [...$('staff-tabs').children].forEach(b => b.classList.toggle('on', b.dataset.panel === k));
   if (k === 'perms') loadLevels();
+  if (k === 'topics') loadTopics();
   if (k === 'venues') { renderVenuePanel(); api('venueMatches').then(matchCount).catch(() => {}); }
   if (k === 'log') loadAccessLog();
   if (k === 'settings') fillConfigForm();
@@ -2379,8 +2454,10 @@ $('pp-edit-btn').onclick = () => {
     field('เบอร์โทร', { name: 'phone', type: 'tel' }, cur.phone) +
     field('รหัสผ่าน', { name: 'password', maxlength: 200, autocapitalize: 'none', placeholder: !cur.hasPass ? 'ยังไม่มีรหัสผ่าน' : cur.hashed ? 'รหัสเก่าแสดงไม่ได้ พิมพ์รหัสใหม่ทับได้' : 'มีรหัสเดิมอยู่ ' + esc(cur.passMask || '') }, cur.password || '') +
     '<div class="field"><label for="pe-venue">สนามวิ่งที่สังกัด</label><div class="vbox" data-vbox><input class="f" id="pe-venue" name="venueText" maxlength="80" autocomplete="off" spellcheck="false" placeholder="แตะเพื่อเลือก หรือพิมพ์ชื่อสนาม" role="combobox" aria-expanded="false" aria-autocomplete="list"><input type="hidden" name="venue"><button type="button" class="vb-go" tabindex="-1" aria-label="เปิดรายชื่อสนาม"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="vb-list" role="listbox" hidden></div></div></div>' +
+    '<fieldset class="tasks" id="pe-tasks" hidden><legend>งานที่จัดการแล้ว (ติ๊กหรือไม่ติ๊กก็ได้)</legend><div></div></fieldset>' +
     '<p class="err" role="alert" hidden></p><div class="acts"><button type="button" class="btn line" id="pe-back">ยกเลิก</button><button class="btn">บันทึกข้อมูล</button></div></form>';
   setVenue($('pe-venue'), cur.venue, cur.vtext);
+  fillTasks('pe', personData.tasks || { topics: [], done: [] });
   if (cur.seen) setId($('f-pedit').querySelector('[data-idb]'), cur.id8 || (cur.idcard || '').slice(-4).replace(/\D/g, ''), cur.id8 ? 0 : 4);
   $('dlg-person').classList.add('editing'); $('dlg-person').scrollTop = 0;
   $('pe-back').onclick = () => renderPerson(personData);
@@ -2390,7 +2467,7 @@ $('pp-edit-btn').onclick = () => {
     run(f, f.querySelector('button.btn:not([type=button])'), 'กำลังบันทึก', async () => {
       const d = Object.fromEntries(new FormData(f)), was = personBib; d.id8 = readId(f.querySelector('[data-idb]')); checkMail(d.email);
       if (!bibFrom(d.newBib)) throw new Error('เลข BIB ใช้ได้เฉพาะตัวเลข ตัวอักษรอังกฤษ และขีด -');
-      const res = await api('staffEdit', { ...d, bib: was });
+      const res = await api('staffEdit', { ...d, ticks: readTasks('pe'), bib: was });
       if (me && me.bib === was && res.bib !== was) { me.bib = res.bib; session.bib = res.bib; store.set(session); lastBib.set(res.bib); if (member) apply(await api('me')); }
       Object.assign(personData, res); renderPerson(personData); loadBoard();
     });
@@ -2407,9 +2484,9 @@ function permGridChecked() { return [...$('rl-perms').querySelectorAll('input:ch
 let LEVEL_PERMS = null;
 function defaultsForZone(role, tier) {
   const lv = LEVEL_PERMS && LEVEL_PERMS[tier > 0 ? 'T' + Math.min(3, tier) : role]; if (lv) return lv;
-  if (tier > 0) return ['view', 'detail', 'edit', 'add', 'del', 'log', 'ad', 'rd', 'statusAD', 'statusRD', 'venue', 'gAlbum', 'gUpload', 'gMove', 'gDel', 'dAlbum', 'dUpload', 'dMove', 'dDel'];
-  if (role === 'AD') return ['view', 'detail', 'edit', 'add', 'del', 'log', 'rd', 'statusRD', 'venue', 'gAlbum', 'gUpload', 'gMove', 'gDel', 'dAlbum', 'dUpload', 'dMove', 'dDel'];
-  if (role === 'RD') return ['view', 'detail', 'edit', 'add', 'log', 'gAlbum', 'gUpload', 'gMove', 'dAlbum', 'dUpload', 'dMove'];
+  if (tier > 0) return ['view', 'detail', 'edit', 'add', 'del', 'log', 'ad', 'rd', 'statusAD', 'statusRD', 'venue', 'gAlbum', 'gUpload', 'gMove', 'gDel', 'dAlbum', 'dUpload', 'dMove', 'dDel', 'tCheck', 'tTopic'];
+  if (role === 'AD') return ['view', 'detail', 'edit', 'add', 'del', 'log', 'rd', 'statusRD', 'venue', 'gAlbum', 'gUpload', 'gMove', 'gDel', 'dAlbum', 'dUpload', 'dMove', 'dDel', 'tCheck', 'tTopic'];
+  if (role === 'RD') return ['view', 'detail', 'edit', 'add', 'log', 'gAlbum', 'gUpload', 'gMove', 'dAlbum', 'dUpload', 'dMove', 'tCheck', 'tTopic'];
   return ['view', 'detail', 'edit', 'add', 'log'];
 }
 function zoneLabelOf(role, tier) { return tier > 0 ? 'แอดมินย่อย' : role === 'AD' ? 'AD WeRun' : role === 'RD' ? 'RD WeRun' : 'ผู้ใช้ทั่วไป'; }
@@ -2429,15 +2506,15 @@ function renderPermGrid(checked) {
   }));
 }
 function permGroups() {
-  const g = [['GALLERY (รูปภาพ วีดีโอ คำแนะนำ)', /^g[A-Z]/], ['ไฟล์เอกสาร', /^d[A-Z]/], ['สมาชิกและสนาม', /^(?![gd][A-Z])/]];
-  return g.map(([head, re]) => [head, PERMS_CAT.filter(p => re.test(p.key)).map(p => ({ ...p, short: p.name.replace(/^(GALLERY|เอกสาร): /, '') }))]);
+  const g = [['GALLERY (รูปภาพ วีดีโอ คำแนะนำ)', /^g[A-Z]/], ['ไฟล์เอกสาร', /^d[A-Z]/], ['ติดตามการจัดการข้อมูล', /^t[A-Z]/], ['สมาชิกและสนาม', /^(?![gdt][A-Z])/]];
+  return g.map(([head, re]) => [head, PERMS_CAT.filter(p => re.test(p.key)).map(p => ({ ...p, short: p.name.replace(/^(GALLERY|เอกสาร|ติดตามงาน): /, '') }))]);
 }
 /* สิทธิ์ของแต่ละระดับ : แอดมินหลักติ๊กครั้งเดียว ใช้กับทุกคนในระดับนั้น */
 let lvData = [];
 async function loadLevels() {
   setErr($('f-perms'), ''); $('lv-ok').hidden = true;
   try {
-    if (!PERMS_CAT.some(p => p.key === 'dUpload')) { const p = await api('permsCatalog'); PERMS_CAT = p.perms || []; LEVEL_PERMS = p.levels || null; }
+    if (!PERMS_CAT.some(p => p.key === 'tCheck')) { const p = await api('permsCatalog'); PERMS_CAT = p.perms || []; LEVEL_PERMS = p.levels || null; }
     const o = await api('levelPerms'); renderLevels(o.levels); renderStaff(o.staff);
   } catch (e) { if (e.code === 'session') return signOut(e.message); $('lv-save').hidden = true; setErr($('f-perms'), /ไม่รู้จักคำสั่ง/.test(e.message) ? 'ยังไม่ได้อัปเดต Code.gs รุ่นใหม่ จึงยังตั้งสิทธิ์ตรงนี้ไม่ได้' : e.message); }
 }
@@ -2744,6 +2821,131 @@ const isMail = t => t.matches && t.matches('#f-register [name=email], #f-edit [n
 document.addEventListener('focusout', e => { if (isMail(e.target)) afterPress(() => mailHint(e.target)); });
 document.addEventListener('input', e => { if (isMail(e.target) && e.target.parentNode.querySelector('.mail-bad')) mailHint(e.target); });
 
+/* ---------- ติดตามการจัดการข้อมูล ---------- */
+let tasks = { topics: [], done: [] }, trackWait = false, tkData = null, tkMax = 100, tkSeq = 0;
+const trackMsg = e => /ไม่รู้จักคำสั่ง/.test(e.message) ? 'ยังไม่ได้อัปเดต Code.gs รุ่นใหม่ โหมดนี้จึงยังใช้ไม่ได้' : e.message;
+function taskLabel(t, on, change) {
+  const l = el('label'), x = el('input'); x.type = 'checkbox'; x.checked = on; x.dataset.topic = t.id;
+  if (change) x.onchange = () => change(x);
+  l.append(x, el('span', '', t.name)); return l;
+}
+// ช่องติ๊กในฟอร์ม (r = เพิ่มข้อมูล, e = แก้ของตนเอง, pe = ผู้ดูแลแก้ให้) เปลี่ยนสนามแล้วหัวข้อเปลี่ยนตาม
+const taskKeep = { r: {}, e: {}, pe: {} };
+function fillTasks(k, o, keep) {
+  if (!keep) { taskKeep[k] = {}; o.done.forEach(id => { taskKeep[k][id] = true; }); }
+  const box = $(k + '-tasks'); if (!box) return;
+  box.querySelector('div').replaceChildren(...o.topics.map(t => taskLabel(t, !!taskKeep[k][t.id], x => { taskKeep[k][t.id] = x.checked; })));
+  box.hidden = !o.topics.length;
+}
+function readTasks(k) { const o = {}; $(k + '-tasks').querySelectorAll('input').forEach(x => { o[x.dataset.topic] = x.checked; }); return o; }
+const taskAsk = {};
+async function loadTasks(k) {
+  const code = $(k + '-venue').parentNode.querySelector('input[type=hidden]').value; taskAsk[k] = code;
+  try { const o = await api('tasks', { code }); if (taskAsk[k] === code && $(k + '-tasks')) fillTasks(k, o, true); } catch { /* ไม่มีหัวข้อก็บันทึกข้อมูลได้ */ }
+}
+document.addEventListener('venue', e => {
+  const input = e.target.querySelector && e.target.querySelector('input.f'), k = input && { 'r-venue': 'r', 'e-venue': 'e', 'pe-venue': 'pe' }[input.id];
+  if (k && taskAsk[k] !== e.target.querySelector('input[type=hidden]').value) loadTasks(k);
+});
+$('f-register').addEventListener('reset', () => { taskKeep.r = {}; $('r-tasks').querySelectorAll('input').forEach(x => { x.checked = false; }); });
+// ข้อมูลของฉัน : ติ๊กแล้วบันทึกทันที
+function renderMyTasks() {
+  const show = full && tasks.topics.length > 0;
+  $('d-tasks').hidden = $('d-tasks-t').hidden = !show;
+  $('d-tasks').replaceChildren(...(show ? tasks.topics.map(t => taskLabel(t, tasks.done.includes(t.id), x => tickMine(t, x))) : []));
+}
+async function tickMine(t, x) {
+  x.disabled = true;
+  try { const o = await api('myTick', { topic: t.id, on: x.checked }); tasks = o.tasks; x.disabled = false; }
+  catch (e) { if (e.code === 'session') return signOut(e.message); x.checked = !x.checked; x.disabled = false; say('ยังบันทึกไม่ได้', trackMsg(e)); }
+}
+
+async function enterTrack() {
+  await ensureMe();
+  if (!session) { navKey = 'home'; show('login'); trackWait = true; $('login-for').hidden = false; return; }
+  if (!isStaff()) return say('โหมดนี้สำหรับผู้ดูแลสนาม', 'งานของท่านเองติ๊กได้ที่ “เข้าระบบ/ตรวจสอบข้อมูล” ใต้รหัสผ่าน');
+  if (!can('tCheck')) return say('ยังไม่มีสิทธิ์ใช้โหมดนี้', 'ให้แอดมินหลักเปิดสิทธิ์ “ดูตารางและติ๊กงานให้สมาชิกในสนาม” ที่แท็บสิทธิ์ผู้ดูแล');
+  navKey = 'home'; openTrack();
+}
+$('login-main').onclick = () => { openAdmin(); $('dlg-login').close(); };
+$('dlg-admin').addEventListener('close', () => { if (!$('dlg-admin').open) trackWait = false; });
+function openTrack() {
+  tkData = null; tkMax = 100; $('tk-q').value = $('tk-show').value = ''; $('tk-venue').hidden = true; $('tk-topics').hidden = !can('tTopic');
+  $('tk-head').replaceChildren(); $('tk-body').replaceChildren(); $('tk-tot').replaceChildren(); $('tk-more').hidden = true;
+  show('track'); loadTrack('');
+}
+async function loadTrack(venue) {
+  const seq = ++tkSeq; setErr2($('tk-err'), ''); $('tk-sum').textContent = 'กำลังโหลดรายชื่อ';
+  try {
+    const o = await api('trackBoard', { venue }); if (seq !== tkSeq) return;
+    tkData = o;
+    if (o.venues.length) {
+      const opt = (v, t) => { const x = el('option', '', t); x.value = v; return x; };
+      $('tk-venue').replaceChildren(opt('', 'ทุกสนาม (เฉพาะหัวข้อหลัก)'), ...o.venues.map(v => opt(v.code, v.code + ' — ' + v.name))); $('tk-venue').value = o.venue; $('tk-venue').hidden = false;
+    }
+    renderTrack();
+  } catch (e) { if (seq !== tkSeq) return; if (e.code === 'session') return signOut(e.message); $('tk-sum').textContent = ''; setErr2($('tk-err'), trackMsg(e)); }
+}
+$('tk-venue').onchange = () => { tkMax = 100; loadTrack($('tk-venue').value); };
+$('tk-q').oninput = $('tk-show').onchange = () => { tkMax = 100; if (tkData) renderTrack(); };
+$('tk-more').onclick = () => { tkMax += 100; renderTrack(); };
+$('tk-topics').onclick = () => { navKey = 'profile'; openConsole(); showPanel('topics'); };
+function trackTotals() {
+  const { rows, topics } = tkData;
+  $('tk-tot').replaceChildren(...topics.map(t => { const li = el('li', '', t.name); li.append(el('b', '', num(rows.filter(r => r.done.includes(t.id)).length) + '/' + num(rows.length))); return li; }));
+}
+function renderTrack() {
+  const { rows, topics, venueName } = tkData, q = $('tk-q').value.trim().toLowerCase(), f = flat(q), want = $('tk-show').value;
+  const isFull = r => topics.length > 0 && topics.every(t => r.done.includes(t.id));
+  const list = rows.filter(r => (!q || r.name.toLowerCase().includes(q) || (f && (flat(r.bib).includes(f) || r.phone.includes(f)))) && (!want || (want === 'full') === isFull(r)));
+  $('tk-sum').textContent = (venueName || 'ทุกสนาม') + ' สมาชิก ' + num(rows.length) + ' คน' + (list.length !== rows.length ? ' แสดง ' + num(list.length) + ' คน' : '') +
+    (topics.length ? '' : ' ยังไม่มีหัวข้องาน' + (can('tTopic') ? ' กด “จัดการหัวข้อ” เพื่อเพิ่ม' : ''));
+  trackTotals();
+  const hr = el('tr'); hr.append(...['เลข BIB', 'ชื่อ', 'นามสกุล', 'เบอร์โทร'].map(t => el('th', '', t)), ...topics.map(t => el('th', 'task', t.name))); $('tk-head').replaceChildren(hr);
+  $('tk-body').replaceChildren(...(list.length ? list.slice(0, tkMax).map(r => {
+    const tr = el('tr', isFull(r) ? 'all' : ''); tr.dataset.bib = r.bib;
+    tr.append(el('td', 'bibc', r.bib), el('td', '', r.first), el('td', '', r.last), el('td', 'phone', r.phone || '-'));
+    topics.forEach(t => {
+      const td = el('td', 'task'); td.append(taskLabel(t, r.done.includes(t.id), async x => {
+        x.disabled = true; setErr2($('tk-err'), '');
+        try { r.done = (await api('trackSet', { bib: r.bib, topic: t.id, on: x.checked })).done; }
+        catch (e) { if (e.code === 'session') return signOut(e.message); x.checked = !x.checked; setErr2($('tk-err'), r.bib + ' ' + trackMsg(e)); $('tk-err').scrollIntoView({ block: 'center' }); }
+        x.disabled = false; tr.classList.toggle('all', isFull(r)); if (tkData && tkData.rows.includes(r)) trackTotals();
+      }));
+      tr.append(td);
+    });
+    return tr;
+  }) : [(() => { const tr = el('tr'), td = el('td', 'empty', rows.length ? 'ไม่พบสมาชิกตามที่ค้น' : 'ยังไม่มีสมาชิกในสนามนี้'); td.colSpan = 4 + topics.length; tr.append(td); return tr; })()]));
+  $('tk-more').hidden = list.length <= tkMax;
+}
+
+/* หัวข้องาน : แอดมินหลักสร้างหัวข้อหลักของทุกสนาม ผู้ดูแลสนามสร้างของสนามตนเอง */
+async function loadTopics() {
+  setErr2($('tp-err'), ''); $('tp-open').hidden = !can('tCheck');
+  try { renderTopics(await api('topicList')); }
+  catch (e) { if (e.code === 'session') return signOut(e.message); $('f-topic').hidden = true; $('tp-hint').textContent = ''; $('tp-list').replaceChildren(); setErr2($('tp-err'), trackMsg(e)); }
+}
+function renderTopics(o) {
+  $('f-topic').hidden = false; $('tp-venue').hidden = !o.main;
+  $('tp-hint').textContent = o.main ? 'หัวข้อหลักแสดงทุกสนาม ถ้าเลือกสนาม จะแสดงเฉพาะสนามนั้น' : 'หัวข้อที่เพิ่มจะแสดงเฉพาะ' + o.venueName + ' สนามอื่นไม่เห็น';
+  if (o.main) { const was = $('tp-venue').value, opt = (v, t) => { const x = el('option', '', t); x.value = v; return x; }; $('tp-venue').replaceChildren(opt('', 'หัวข้อหลัก ทุกสนาม'), ...venueOpts.map(v => opt(v.code, v.code + ' — ' + v.name))); $('tp-venue').value = was; }
+  $('tp-list').replaceChildren(...(o.topics.length ? o.topics.map(t => {
+    const li = el('li'), nm = el('span', 'nm'); nm.style.flex = '1'; nm.append(el('b', '', t.name), el('small', 'muted', '  ' + (t.venue ? t.venueName : 'หัวข้อหลัก ทุกสนาม'))); li.append(nm);
+    if (t.canEdit) {
+      const ed = el('button', 'text-btn', 'แก้ชื่อ'), rm = el('button', 'text-btn del', 'ลบ'); ed.type = rm.type = 'button';
+      ed.onclick = () => gName('แก้ชื่อหัวข้องาน', 'ชื่อหัวข้องาน', t.name, async name => renderTopics(await api('topicSave', { id: t.id, name })));
+      rm.onclick = () => { if (confirm('ลบหัวข้อ “' + t.name + '”? ช่องติ๊กของหัวข้อนี้จะหายไปจากสมาชิกทุกคน')) run($('panel-topics'), rm, 'กำลังลบ', async () => renderTopics(await api('topicDel', { id: t.id }))); };
+      li.append(ed, rm);
+    }
+    return li;
+  }) : [el('li', 'muted', 'ยังไม่มีหัวข้อ')]));
+}
+$('f-topic').addEventListener('submit', ev => {
+  ev.preventDefault();
+  run($('panel-topics'), $('f-topic').querySelector('button.btn'), 'กำลังเพิ่ม', async () => { renderTopics(await api('topicSave', { name: $('tp-name').value, venue: $('tp-venue').value })); $('tp-name').value = ''; $('tp-name').focus(); });
+});
+$('tp-open').onclick = () => { navKey = 'home'; openTrack(); };
+
 /* ---------- แมชสนามที่สมาชิกพิมพ์ กับสนามจริง ---------- */
 let matchAsked = false, mtRows = [], mtMany = false, mtTotal = 0;
 // หลังเข้าระบบ 1 ครั้ง : เด้งเมื่อมีชื่อที่คล้ายสนามในระบบ หรือที่แมชไว้แต่ชื่อไม่คล้าย
@@ -2857,7 +3059,7 @@ $('login-x').onclick = () => $('dlg-login').close();
 $('dlg-login').addEventListener('click', e => { if (e.target === $('dlg-login')) $('dlg-login').close(); });
 $('dlg-login').addEventListener('close', () => {
   if ($('dlg-login').open) return;
-  $('v-login').hidden = true; closePicks();
+  $('v-login').hidden = true; closePicks(); $('login-for').hidden = true; if (!$('dlg-admin').open) trackWait = false;
   if (navKey === 'profile') { navKey = 'home'; setNavActive(document.body.dataset.view); }
 });
 
@@ -2933,6 +3135,7 @@ function openMode(mode) {
   const svg = card ? card.querySelector('.mode-ic').innerHTML : '';
   if (mode === 'member') { navKey = 'profile'; return enterMember(); }
   if (mode === 'register') {
+    loadTasks('r');
     if (appConfig && appConfig.allowRegister === false) return say('ปิดรับข้อมูลชั่วคราว', 'ขณะนี้ปิดรับการเพิ่มข้อมูลผ่านเว็บ ติดต่อผู้ดูแล');
     const typed = typedBib();   // เลขที่เพิ่งพิมพ์หรือสแกนแล้วไม่พบ ไม่ต้องพิมพ์ซ้ำ
     if (!$('r-bib').value && typed && typed !== lastBib.get()) $('r-bib').value = typed;
@@ -2941,6 +3144,7 @@ function openMode(mode) {
   if (mode === 'clubs') { navKey = 'home'; return openClubs(); }
   if (mode === 'gallery') { navKey = 'home'; return openGallery(''); }
   if (mode === 'docs') { navKey = 'home'; return openGallery('docs'); }
+  if (mode === 'track') return enterTrack();
   if (mode === 'admin') return enterAdmin();
   if (mode === 'music') { navKey = 'home'; return openMusic(); }
   navKey = 'home';
