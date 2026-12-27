@@ -560,6 +560,16 @@ body[data-view="music"] #v-music{flex:1;min-height:0;display:flex;flex-direction
 .noid{ display:block; color:#8A4B00; font-size:.8rem }
 /* ติดตามงาน */
 .login-for{ background:#FFF1EE; padding:.7rem 1.2rem; text-align:center; font-size:.92rem } .login-for p{ margin:0 0 .2rem }
+.tk-ro{ display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; background:#fff; border:1px solid var(--rule); border-radius:14px; padding:.7rem .9rem; margin-bottom:.7rem } .tk-ro p{ flex:1 1 240px; margin:0; line-height:1.5 }
+.tk-ro[hidden],.tk-out[hidden]{ display:none } .tk-out{ margin-bottom:.6rem } .tk-out svg{ width:18px; height:18px }
+.tk .mk{ display:flex; align-items:center; gap:.7rem; min-height:40px } .tk .mk i{ flex:none; width:24px; height:24px; border-radius:7px; border:1.5px solid #C3CBDD; display:inline-flex; align-items:center; justify-content:center; color:#fff } .tk .mk svg{ width:16px; height:16px; visibility:hidden } .tk .mk.on i{ background:#1F9D6B; border-color:#1F9D6B } .tk .mk.on svg{ visibility:visible }
+#print-area{ display:none }
+@media print{
+  @page{ margin:12mm }
+  body.printing{ background:#fff !important; display:block !important; min-height:0 !important } body.printing>*:not(#print-area){ display:none !important }
+  body.printing #print-area{ display:block; color:#000; font-size:10pt } #print-area h1{ font-size:14pt; margin:0 0 1mm; color:#000 } #print-area p{ margin:0 0 3mm }
+  #print-area table{ width:100%; border-collapse:collapse } #print-area th,#print-area td{ border:.3mm solid #888; padding:1.2mm 1.6mm; white-space:normal; text-align:left; color:#000; background:none; font-size:9.5pt; line-height:1.35; position:static } #print-area th{ background:#EEF1F8; -webkit-print-color-adjust:exact; print-color-adjust:exact } #print-area .c{ text-align:center } #print-area td:nth-child(2),#print-area td:nth-child(5){ white-space:nowrap } #print-area .many th,#print-area .many td{ font-size:7.5pt; padding:.8mm 1mm; min-width:0; overflow-wrap:anywhere } #print-area tr{ break-inside:avoid } #print-area thead{ display:table-header-group }
+}
 fieldset.tasks{ border:1px solid var(--rule); border-radius:14px; padding:.5rem .9rem .7rem; margin:0 0 1.1rem; min-width:0 } fieldset.tasks legend{ font-weight:600; padding:0 .3rem }
 .tasks label{ display:flex; align-items:center; gap:.7rem; min-height:44px; margin:0; font-weight:500; line-height:1.4; cursor:pointer; overflow-wrap:anywhere }
 .tasks input{ width:22px; height:22px; flex:none; accent-color:#1F9D6B }
@@ -585,7 +595,7 @@ fieldset.tasks{ border:1px solid var(--rule); border-radius:14px; padding:.5rem 
   .tk-bar{ display:flex } .tk-bar #tk-q{ flex:2 } .tk-bar select.f{ flex:1 } .tk-bar .btn{ flex:none }
   .tk-wrap{ overflow:auto; max-height:70vh; background:#fff; border:1px solid var(--rule); border-radius:16px }
   .tk th{ position:sticky; top:0; z-index:1; background:var(--mist); color:var(--ink); white-space:normal; min-width:100px; line-height:1.35 } .tk th,.tk td{ padding:.45rem .8rem; vertical-align:middle }
-  .tk .task{ text-align:center } .tk td.task label{ justify-content:center } .tk td.task span{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
+  .tk .task{ text-align:center } .tk td.task label,.tk td.task .mk{ justify-content:center } .tk td.task span{ position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%) }
 }
 /* แมชสนาม */
 #dlg-match{ width:min(1000px,calc(100vw - 1.2rem)) } #dlg-match h2{ outline:0 }
@@ -811,7 +821,7 @@ dialog{border-radius:18px}
       </button>
       <button type="button" class="mode tint-coral" data-mode="track">
         <span class="mode-ic"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="tg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FFA9A0"/><stop offset="1" stop-color="#E8604F"/></linearGradient></defs><ellipse cx="32" cy="55" rx="20" ry="3.4" fill="#0B1B5C" opacity=".08"/><rect x="11" y="12" width="42" height="41" rx="7" fill="url(#tg)"/><rect x="15" y="20" width="34" height="29" rx="4" fill="#fff"/><path d="M11 19a7 7 0 0 1 7-7h28a7 7 0 0 1 7 7z" fill="#D24B3B"/><rect x="19" y="24" width="6" height="6" rx="1.800" fill="#2FAE7A"/><path d="M20.400 27l1.300 1.300 2.200-2.500" stroke="#fff" stroke-width="1.300" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="19" y="32" width="6" height="6" rx="1.800" fill="#2FAE7A"/><path d="M20.400 35l1.300 1.300 2.200-2.500" stroke="#fff" stroke-width="1.300" fill="none" stroke-linecap="round" stroke-linejoin="round"/><rect x="19.700" y="40.700" width="4.600" height="4.600" rx="1.400" fill="#fff" stroke="#F0A79E" stroke-width="1.400"/><rect x="28" y="25.500" width="17" height="3" rx="1.500" fill="#F7C6C0"/><rect x="28" y="33.500" width="13" height="3" rx="1.500" fill="#F7C6C0"/><rect x="28" y="41.500" width="15" height="3" rx="1.500" fill="#FBE1DE"/></svg></span>
-        <span class="mode-txt"><b>ติดตามการจัดการข้อมูล</b><span class="en">Task Tracking</span><span class="desc">ติ๊กงานที่สมาชิกในสนามทำแล้ว</span></span>
+        <span class="mode-txt"><b>ติดตามการจัดการข้อมูล</b><span class="en">Task Tracking</span><span class="desc">ดูว่าสมาชิกในสนามทำงานใดแล้ว</span></span>
         <span class="mode-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </button>
       <button type="button" class="mode tint-slate" data-mode="admin">
@@ -950,9 +960,15 @@ dialog{border-radius:18px}
     <div class="mode-head"><button type="button" class="round-btn back-home" aria-label="กลับหน้าแรก"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6 6 6"/></svg></button><h1>ติดตามการจัดการข้อมูล</h1></div>
     <div class="tk-bar">
       <select class="f" id="tk-venue" aria-label="เลือกสนาม" hidden></select>
-      <input class="f" id="tk-q" type="search" placeholder="ค้นเลข BIB ชื่อ หรือเบอร์โทร" aria-label="ค้นเลข BIB ชื่อ หรือเบอร์โทร" autocomplete="off">
+      <input class="f" id="tk-q" type="search" placeholder="ค้นเลข BIB หรือชื่อ" aria-label="ค้นเลข BIB หรือชื่อ" autocomplete="off">
       <select class="f" id="tk-show" aria-label="แสดงสมาชิก"><option value="">แสดงทุกคน</option><option value="part">ยังทำไม่ครบ</option><option value="full">ทำครบแล้ว</option></select>
       <button type="button" class="btn line" id="tk-topics" hidden>จัดการหัวข้อ</button>
+    </div>
+    <div class="tk-ro" id="tk-ro" hidden><p>หน้านี้ดูได้อย่างเดียว ถ้าต้องการติ๊กงานของท่าน ไปที่ข้อมูลของฉัน หรือแก้ไขข้อมูล</p><button type="button" class="btn-sm" id="tk-mine">ข้อมูลของฉัน</button><button type="button" class="btn-sm" id="tk-edit">แก้ไขข้อมูล</button></div>
+    <div class="m-tools tk-out" id="tk-out" hidden>
+      <button type="button" class="btn-sm" id="tk-print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V3h10v6M7 17H4v-8h16v8h-3M7 14h10v7H7z"/></svg><span>พิมพ์</span></button>
+      <button type="button" class="btn-sm" id="tk-pdf"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v4h4"/><path d="M12.500 10v7M9.500 14.500l3 3 3-3"/></svg><span>ดาวน์โหลด PDF</span></button>
+      <button type="button" class="btn-sm" id="tk-xls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v16H4zM4 9.500h16M4 15h16M10 4v16"/></svg><span>ดาวน์โหลด Excel</span></button>
     </div>
     <p class="muted" id="tk-sum" role="status"></p>
     <ul class="tk-tot" id="tk-tot"></ul>
@@ -1326,7 +1342,7 @@ dialog{border-radius:18px}
     <span class="pins"></span>
     <button type="button" class="pop-x" id="login-x" aria-label="ปิด"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     <div class="bib-top"><h1 id="login-h" tabindex="-1" autofocus>เข้าระบบ/ตรวจสอบข้อมูล</h1><p class="counts" id="counts" hidden><span id="c-today"></span><span id="c-all"></span></p></div>
-    <div class="login-for" id="login-for" hidden><p>โหมดติดตามการจัดการข้อมูลสำหรับผู้ดูแลสนาม เข้าระบบด้วยเลข BIB ของแอดมิน 1 2 3, AD หรือ RD</p><button type="button" class="text-btn" id="login-main">แอดมินหลัก เข้าที่นี่</button></div>
+    <div class="login-for" id="login-for" hidden><p>เข้าระบบก่อน เพื่อดูการติดตามงานของสนามที่ท่านสังกัด</p><button type="button" class="text-btn" id="login-main">แอดมินหลัก เข้าที่นี่</button></div>
     <form id="f-login" novalidate>
       <div class="head"><img class="logo" src="logo.webp" alt="DATA WERUN KAN"><div>
       <label class="center" for="l-bib" id="l-bib-t" aria-live="polite">เลข BIB</label>
@@ -1465,12 +1481,14 @@ dialog{border-radius:18px}
   </form>
 </dialog>
 
+<div id="print-area"></div>
+
 <script>
 // ===== ตั้งค่า =====
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '6.5';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '6.6';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -1552,7 +1570,7 @@ function enter(out, isNew) {
   apply(out);
   const staff = isStaff();
   if (staff) { renderZoneBanner(); renderStaffTabs(); $('to-mydata').hidden = !member; loadBoard(); }
-  const track = trackWait && staff && can('tCheck'); trackWait = false;
+  const track = trackWait; trackWait = false;
   if (track) { navKey = 'home'; openTrack(); } else show(staff ? 'staff' : 'dash');
   if (isNew && installEvent && !inApp()) installAfterSave(); else showNotice(isNew);
 }
@@ -1599,7 +1617,7 @@ function apply(out) {
   if ('watchers' in out) renderWatchers(out.watchers);
 }
 function signOut(msg) {
-  session = member = afterVerify = me = seenPass = null; tasks = { topics: [], done: [] }; tkData = null; runs = []; records = []; full = false; board = null; store.set(null);
+  session = member = afterVerify = me = seenPass = null; tasks = { topics: [], done: [] }; tkData = tkMade = null; runs = []; records = []; full = false; board = null; store.set(null);
   applyZone();
   $('notice').onclose = $('ask').onclose = null; matchAsked = false;
   document.querySelectorAll('dialog[open]:not(#dlg-update)').forEach(d => d.close());
@@ -2863,22 +2881,20 @@ async function tickMine(t, x) {
 async function enterTrack() {
   await ensureMe();
   if (!session) { navKey = 'home'; show('login'); trackWait = true; $('login-for').hidden = false; return; }
-  if (!isStaff()) return say('โหมดนี้สำหรับผู้ดูแลสนาม', 'งานของท่านเองติ๊กได้ที่ “เข้าระบบ/ตรวจสอบข้อมูล” ใต้รหัสผ่าน');
-  if (!can('tCheck')) return say('ยังไม่มีสิทธิ์ใช้โหมดนี้', 'ให้แอดมินหลักเปิดสิทธิ์ “ดูตารางและติ๊กงานให้สมาชิกในสนาม” ที่แท็บสิทธิ์ผู้ดูแล');
   navKey = 'home'; openTrack();
 }
 $('login-main').onclick = () => { openAdmin(); $('dlg-login').close(); };
 $('dlg-admin').addEventListener('close', () => { if (!$('dlg-admin').open) trackWait = false; });
 function openTrack() {
   tkData = null; tkMax = 100; $('tk-q').value = $('tk-show').value = ''; $('tk-venue').hidden = true; $('tk-topics').hidden = !can('tTopic');
-  $('tk-head').replaceChildren(); $('tk-body').replaceChildren(); $('tk-tot').replaceChildren(); $('tk-more').hidden = true;
+  $('tk-head').replaceChildren(); $('tk-body').replaceChildren(); $('tk-tot').replaceChildren(); $('tk-more').hidden = $('tk-ro').hidden = $('tk-out').hidden = true;
   show('track'); loadTrack('');
 }
 async function loadTrack(venue) {
   const seq = ++tkSeq; setErr2($('tk-err'), ''); $('tk-sum').textContent = 'กำลังโหลดรายชื่อ';
   try {
     const o = await api('trackBoard', { venue }); if (seq !== tkSeq) return;
-    tkData = o;
+    tkData = o; $('tk-ro').hidden = o.canTick; $('tk-out').hidden = false;
     if (o.venues.length) {
       const opt = (v, t) => { const x = el('option', '', t); x.value = v; return x; };
       $('tk-venue').replaceChildren(opt('', 'ทุกสนาม (เฉพาะหัวข้อหลัก)'), ...o.venues.map(v => opt(v.code, v.code + ' — ' + v.name))); $('tk-venue').value = o.venue; $('tk-venue').hidden = false;
@@ -2894,10 +2910,14 @@ function trackTotals() {
   const { rows, topics } = tkData;
   $('tk-tot').replaceChildren(...topics.map(t => { const li = el('li', '', t.name); li.append(el('b', '', num(rows.filter(r => r.done.includes(t.id)).length) + '/' + num(rows.length))); return li; }));
 }
+const isFull = r => tkData.topics.length > 0 && tkData.topics.every(t => r.done.includes(t.id));
+// รายการตามที่ค้นและกรองอยู่ : ใช้ทั้งบนจอ พิมพ์ PDF และ Excel
+function trackList() {
+  const q = $('tk-q').value.trim().toLowerCase(), f = flat(q), want = $('tk-show').value;
+  return tkData.rows.filter(r => (!q || r.name.toLowerCase().includes(q) || (f && (flat(r.bib).includes(f) || (tkData.canTick && r.phone.includes(f))))) && (!want || (want === 'full') === isFull(r)));
+}
 function renderTrack() {
-  const { rows, topics, venueName } = tkData, q = $('tk-q').value.trim().toLowerCase(), f = flat(q), want = $('tk-show').value;
-  const isFull = r => topics.length > 0 && topics.every(t => r.done.includes(t.id));
-  const list = rows.filter(r => (!q || r.name.toLowerCase().includes(q) || (f && (flat(r.bib).includes(f) || r.phone.includes(f)))) && (!want || (want === 'full') === isFull(r)));
+  const { rows, topics, venueName } = tkData, list = trackList();
   $('tk-sum').textContent = (venueName || 'ทุกสนาม') + ' สมาชิก ' + num(rows.length) + ' คน' + (list.length !== rows.length ? ' แสดง ' + num(list.length) + ' คน' : '') +
     (topics.length ? '' : ' ยังไม่มีหัวข้องาน' + (can('tTopic') ? ' กด “จัดการหัวข้อ” เพื่อเพิ่ม' : ''));
   trackTotals();
@@ -2906,7 +2926,12 @@ function renderTrack() {
     const tr = el('tr', isFull(r) ? 'all' : ''); tr.dataset.bib = r.bib;
     tr.append(el('td', 'bibc', r.bib), el('td', '', r.first), el('td', '', r.last), el('td', 'phone', r.phone || '-'));
     topics.forEach(t => {
-      const td = el('td', 'task'); td.append(taskLabel(t, r.done.includes(t.id), async x => {
+      const td = el('td', 'task');
+      if (!tkData.canTick) {
+        const on = r.done.includes(t.id), mk = el('div', 'mk' + (on ? ' on' : '')), i = el('i'); i.innerHTML = SVG_TICK; i.setAttribute('role', 'img'); i.setAttribute('aria-label', on ? 'ทำแล้ว' : 'ยังไม่ทำ');
+        mk.append(i, el('span', '', t.name)); td.append(mk); tr.append(td); return;
+      }
+      td.append(taskLabel(t, r.done.includes(t.id), async x => {
         x.disabled = true; setErr2($('tk-err'), '');
         try { r.done = (await api('trackSet', { bib: r.bib, topic: t.id, on: x.checked })).done; }
         catch (e) { if (e.code === 'session') return signOut(e.message); x.checked = !x.checked; setErr2($('tk-err'), r.bib + ' ' + trackMsg(e)); $('tk-err').scrollIntoView({ block: 'center' }); }
@@ -2917,6 +2942,132 @@ function renderTrack() {
     return tr;
   }) : [(() => { const tr = el('tr'), td = el('td', 'empty', rows.length ? 'ไม่พบสมาชิกตามที่ค้น' : 'ยังไม่มีสมาชิกในสนามนี้'); td.colSpan = 4 + topics.length; tr.append(td); return tr; })()]));
   $('tk-more').hidden = list.length <= tkMax;
+}
+
+$('tk-mine').onclick = () => { navKey = 'profile'; $('to-mydata').hidden = !member; show('dash'); if (!$('d-tasks').hidden) $('d-tasks').scrollIntoView({ block: 'center' }); };
+$('tk-edit').onclick = () => { navKey = 'profile'; needFull(openEdit); };
+
+/* พิมพ์ PDF และ Excel : ใช้รายชื่อตามที่ค้นและกรองอยู่ ครบทุกคน ไม่ใช่แค่ที่เห็นบนจอ */
+function trackReport() {
+  const list = trackList(), filt = [$('tk-q').value.trim() && 'ค้น “' + $('tk-q').value.trim() + '”', $('tk-show').value && $('tk-show').selectedOptions[0].textContent].filter(Boolean).join(' ');
+  return {
+    title: 'ติดตามการจัดการข้อมูล ' + (tkData.venueName || 'ทุกสนาม'),
+    sub: 'สมาชิก ' + num(list.length) + ' คน' + (filt ? ' (' + filt + ')' : '') + '  ข้อมูล ณ ' + new Date().toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' }),
+    head: ['ลำดับ', 'เลข BIB', 'ชื่อ', 'นามสกุล', 'เบอร์โทร'], topics: tkData.topics.map(t => t.name),
+    rows: list.map((r, i) => ({ base: [String(i + 1), r.bib, r.first, r.last, r.phone || '-'], done: tkData.topics.map(t => r.done.includes(t.id)) })),
+    file: ('ติดตามงาน ' + (tkData.venue || 'ทุกสนาม') + ' ' + new Date().toLocaleDateString('sv-SE')).replace(/[\\/:*?"<>|]/g, '-')
+  };
+}
+function trackReady() { if (trackList().length) return true; say('ไม่มีรายชื่อให้ส่งออก', 'ล้างคำค้นหรือตัวกรองก่อน'); return false; }
+$('tk-print').onclick = () => {
+  if (!trackReady()) return;
+  const o = trackReport(), t = el('table'), th = el('thead'), tb = el('tbody'), hr = el('tr');
+  hr.append(...o.head.map(x => el('th', '', x)), ...o.topics.map(x => el('th', 'c', x))); th.append(hr);
+  tb.append(...o.rows.map(r => { const tr = el('tr'); tr.append(...r.base.map(x => el('td', '', x)), ...r.done.map(d => el('td', 'c', d ? '✓' : ''))); return tr; }));
+  t.append(th, tb); if (o.topics.length > 6) t.className = 'many'; $('print-area').replaceChildren(el('h1', '', o.title), el('p', '', o.sub), t);
+  document.body.classList.add('printing'); window.print();
+};
+addEventListener('afterprint', () => { document.body.classList.remove('printing'); $('print-area').replaceChildren(); });
+$('tk-pdf').onclick = () => { if (trackReady()) { const o = trackReport(); saveFile($('tk-pdf'), o.file + '.pdf', '.pdf', () => trackMade('pdf', o, trackPdf), 'ไฟล์ PDF', 'application/pdf'); } };
+$('tk-xls').onclick = () => { if (trackReady()) { const o = trackReport(); saveFile($('tk-xls'), o.file + '.xlsx', '.xlsx', () => trackMade('xls', o, trackXlsx), 'ไฟล์ Excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'); } };
+
+// iPhone ต้องกดซ้ำเพื่อเปิดแผ่นแชร์ : ใช้ไฟล์ที่เพิ่งสร้าง ไม่ต้องสร้างใหม่
+let tkMade = null;
+async function trackMade(kind, o, make) {
+  const key = kind + JSON.stringify([o.title, o.topics, o.rows]);
+  if (!tkMade || tkMade.key !== key || Date.now() - tkMade.at > 120000) tkMade = { key, at: Date.now(), blob: await make(o) };
+  return tkMade.blob;
+}
+// PDF : วาดทีละหน้าด้วยตัวอักษรของเบราว์เซอร์ สระและวรรณยุกต์ไทยจึงวางถูกตำแหน่ง
+async function trackPdf(o) {
+  await document.fonts.ready;
+  const font = getComputedStyle(document.body).fontFamily, wide = o.topics.length > 3, W = wide ? 842 : 595, H = wide ? 595 : 842, M = 34, Z = 2.2, LH = 13;
+  const cv = document.createElement('canvas'); cv.width = Math.round(W * Z); cv.height = Math.round(H * Z);
+  const c = cv.getContext('2d'), pages = [], sets = [];
+  for (let i = 0; i < Math.max(1, o.topics.length); i += 6) sets.push(i);   // หัวข้อเกิน 6 ขึ้นชุดหน้าใหม่ ไม่บีบจนอ่านไม่ออก
+  const seg = window.Intl && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'word' }) : null;
+  const wrap = (text, w) => {
+    const out = ['']; const parts = seg ? [...seg.segment(text)].map(x => x.segment) : text.split(/(\s+)/);
+    const put = p => { const l = out[out.length - 1]; if (c.measureText(l + p).width <= w || !l) out[out.length - 1] = l + p; else out.push(p.trimStart()); };
+    parts.forEach(p => { if (c.measureText(p).width <= w) put(p); else [...(seg ? new Intl.Segmenter('th', { granularity: 'grapheme' }).segment(p) : p)].forEach(g => put(g.segment || g)); });
+    return out;
+  };
+  for (const from of sets) {
+    const tp = o.topics.slice(from, from + 6), base = wide ? [36, 84, 112, 112, 84] : [34, 80, 100, 100, 82], left = W - 2 * M - base.reduce((a, b) => a + b, 0);
+    const cols = [...base, ...tp.map(() => Math.min(left / tp.length, 120))], x0 = i => M + cols.slice(0, i).reduce((a, b) => a + b, 0), full = cols.reduce((a, b) => a + b, 0);
+    let y = 0;
+    const text = (s, x, yy, w, center) => { c.textAlign = center ? 'center' : 'left'; c.fillText(s, center ? x + w / 2 : x + 5, yy); };
+    const line = (h, cells, bold, fill) => {
+      if (fill) { c.fillStyle = fill; c.fillRect(M, y, full, h); }
+      c.strokeStyle = '#9AA3BA'; c.lineWidth = .5; cols.forEach((w, i) => c.strokeRect(x0(i), y, w, h));
+      c.fillStyle = '#0B1B5C'; c.font = (bold ? '700 ' : '500 ') + '9.5px ' + font;
+      cells.forEach((ls, i) => ls.forEach((s, k) => text(s, x0(i), y + (h - ls.length * LH) / 2 + k * LH + 9.5, cols[i], i >= 5))); y += h;
+    };
+    const open = () => {
+      c.setTransform(Z, 0, 0, Z, 0, 0); c.fillStyle = '#fff'; c.fillRect(0, 0, W, H); c.fillStyle = '#0B1B5C';
+      c.textAlign = 'left'; c.font = '700 14px ' + font; c.fillText(o.title, M, M + 10); c.font = '500 9.5px ' + font; c.fillText(o.sub, M, M + 26);
+      y = M + 36; c.font = '700 9.5px ' + font; const hs = [...o.head, ...tp].map((s, i) => wrap(s, cols[i] - 10)); line(Math.max(...hs.map(l => l.length)) * LH + 8, hs, true, '#EEF1F8');
+    };
+    const close = async () => {
+      c.fillStyle = '#5A6485'; c.font = '500 8.5px ' + font; c.textAlign = 'right'; c.fillText('หน้า ' + (pages.length + 1), W - M, H - 16);
+      pages.push(new Uint8Array(await (await new Promise(r => cv.toBlob(r, 'image/jpeg', .9))).arrayBuffer()));
+    };
+    open();
+    for (const r of o.rows) {
+      c.font = '500 9.5px ' + font; const cells = r.base.map((s, i) => wrap(s, cols[i] - 10)), h = Math.max(...cells.map(l => l.length)) * LH + 6;
+      if (y + h > H - 30) { await close(); open(); }
+      const top = y; line(h, cells, false);
+      r.done.slice(from, from + 6).forEach((d, k) => { if (!d) return; const cx = x0(5 + k) + cols[5 + k] / 2, cy = top + h / 2; c.strokeStyle = '#14805A'; c.lineWidth = 1.8; c.beginPath(); c.moveTo(cx - 4.5, cy); c.lineTo(cx - 1.2, cy + 3.5); c.lineTo(cx + 5, cy - 4); c.stroke(); });
+    }
+    await close();
+  }
+  const enc = new TextEncoder(), out = [], at = []; let size = 0;
+  const add = b => { const u = typeof b === 'string' ? enc.encode(b) : b; out.push(u); size += u.length; }, obj = (n, b) => { at[n] = size; add(n + ' 0 obj\n'); b.forEach(add); add('\nendobj\n'); };
+  add('%PDF-1.4\n%\u00e2\u00e3\n');
+  obj(1, ['<</Type/Catalog/Pages 2 0 R>>']); obj(2, ['<</Type/Pages/Count ' + pages.length + '/Kids[' + pages.map((_, i) => 3 + i * 3 + ' 0 R').join(' ') + ']>>']);
+  pages.forEach((jpg, i) => {
+    const n = 3 + i * 3, draw = 'q ' + W + ' 0 0 ' + H + ' 0 0 cm /I Do Q';
+    obj(n, ['<</Type/Page/Parent 2 0 R/MediaBox[0 0 ' + W + ' ' + H + ']/Resources<</XObject<</I ' + (n + 2) + ' 0 R>>>>/Contents ' + (n + 1) + ' 0 R>>']);
+    obj(n + 1, ['<</Length ' + draw.length + '>>stream\n' + draw + '\nendstream']);
+    obj(n + 2, ['<</Type/XObject/Subtype/Image/Width ' + cv.width + '/Height ' + cv.height + '/ColorSpace/DeviceRGB/BitsPerComponent 8/Filter/DCTDecode/Length ' + jpg.length + '>>stream\n', jpg, '\nendstream']);
+  });
+  const xref = size; add('xref\n0 ' + at.length + '\n0000000000 65535 f \n' + at.slice(1).map(n => String(n).padStart(10, '0') + ' 00000 n \n').join('') + 'trailer\n<</Size ' + at.length + '/Root 1 0 R>>\nstartxref\n' + xref + '\n%%EOF');
+  return new Blob(out, { type: 'application/pdf' });
+}
+
+// Excel (.xlsx) : สร้างในเครื่อง ไม่ส่งข้อมูลออกไปที่อื่น   เลข BIB และเบอร์โทรเป็นข้อความ เลข 0 นำหน้าจึงไม่หาย
+function trackXlsx(o) {
+  const X = s => String(s).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const col = n => { let s = ''; for (n++; n; n = Math.floor((n - 1) / 26)) s = String.fromCharCode(65 + (n - 1) % 26) + s; return s; };
+  const cell = (r, c, v, st) => '<c r="' + col(c) + r + '" s="' + (st || 0) + '" t="inlineStr"><is><t xml:space="preserve">' + X(v) + '</t></is></c>';
+  const heads = [...o.head, ...o.topics], lastCol = col(heads.length - 1), end = 4 + o.rows.length;
+  const rows = ['<row r="1">' + cell(1, 0, o.title, 1) + '</row>', '<row r="2">' + cell(2, 0, o.sub) + '</row>', '<row r="4">' + heads.map((t, i) => cell(4, i, t, 2)).join('') + '</row>',
+    ...o.rows.map((r, k) => { const n = 5 + k; return '<row r="' + n + '"><c r="A' + n + '" s="3"><v>' + (k + 1) + '</v></c>' + r.base.slice(1).map((v, i) => cell(n, i + 1, v, 3)).join('') + r.done.map((d, i) => cell(n, i + 5, d ? '✓' : '', 4)).join('') + '</row>'; })];
+  const H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', NS = 'http://schemas.openxmlformats.org/', M = 'xmlns="' + NS + 'spreadsheetml/2006/main"', RT = NS + 'officeDocument/2006/relationships';
+  const widths = [8, 15, 20, 20, 16, ...o.topics.map(t => Math.min(34, Math.max(14, t.length + 3)))];
+  const bd = '<border><left style="thin"><color rgb="FF9AA3BA"/></left><right style="thin"><color rgb="FF9AA3BA"/></right><top style="thin"><color rgb="FF9AA3BA"/></top><bottom style="thin"><color rgb="FF9AA3BA"/></bottom><diagonal/></border>';
+  const files = {
+    '[Content_Types].xml': H + '<Types xmlns="' + NS + 'package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>',
+    '_rels/.rels': H + '<Relationships xmlns="' + NS + 'package/2006/relationships"><Relationship Id="rId1" Type="' + RT + '/officeDocument" Target="xl/workbook.xml"/></Relationships>',
+    'xl/workbook.xml': H + '<workbook ' + M + ' xmlns:r="' + RT + '"><sheets><sheet name="ติดตามงาน" sheetId="1" r:id="rId1"/></sheets><definedNames><definedName name="_xlnm._FilterDatabase" localSheetId="0" hidden="1">\'ติดตามงาน\'!$A$4:$' + lastCol + '$' + end + '</definedName><definedName name="_xlnm.Print_Titles" localSheetId="0">\'ติดตามงาน\'!$4:$4</definedName></definedNames></workbook>',
+    'xl/_rels/workbook.xml.rels': H + '<Relationships xmlns="' + NS + 'package/2006/relationships"><Relationship Id="rId1" Type="' + RT + '/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="' + RT + '/styles" Target="styles.xml"/></Relationships>',
+    'xl/styles.xml': H + '<styleSheet ' + M + '><fonts count="3"><font><sz val="11"/><name val="Tahoma"/></font><font><b/><sz val="14"/><name val="Tahoma"/></font><font><b/><sz val="11"/><name val="Tahoma"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFE3E8F7"/></patternFill></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border>' + bd + '</borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="2" borderId="1" xfId="0" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="49" fontId="0" fillId="0" borderId="1" xfId="0" applyNumberFormat="1" applyBorder="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyBorder="1" applyAlignment="1"><alignment horizontal="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>'.replace('<xf numFmtId="49"', '<xf numFmtId="0"').replace(' applyNumberFormat="1"', ''),
+    'xl/worksheets/sheet1.xml': H + '<worksheet ' + M + '><sheetPr><pageSetUpPr fitToPage="1"/></sheetPr><sheetViews><sheetView workbookViewId="0"><pane ySplit="4" topLeftCell="A5" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>' + widths.map((w, i) => '<col min="' + (i + 1) + '" max="' + (i + 1) + '" width="' + w + '" customWidth="1"/>').join('') + '</cols><sheetData>' + rows.join('') + '</sheetData><autoFilter ref="A4:' + lastCol + end + '"/><pageSetup paperSize="9" orientation="landscape" fitToWidth="1" fitToHeight="0"/></worksheet>'
+  };
+  return zipStore(files, 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+}
+function zipStore(files, type) {
+  const T = zipStore.t || (zipStore.t = Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xEDB88320 ^ (n >>> 1) : n >>> 1; return n >>> 0; }));
+  const enc = new TextEncoder(), body = [], dir = []; let pos = 0, dirSize = 0;
+  const pack = a => { const u = new Uint8Array(a.reduce((s, [, n]) => s + n, 0)), v = new DataView(u.buffer); let p = 0; a.forEach(([x, n]) => { n === 4 ? v.setUint32(p, x, true) : v.setUint16(p, x, true); p += n; }); return u; };
+  Object.entries(files).forEach(([name, text]) => {
+    const nm = enc.encode(name), d = enc.encode(text); let crc = 0xFFFFFFFF; for (let i = 0; i < d.length; i++) crc = T[(crc ^ d[i]) & 255] ^ (crc >>> 8); crc = (crc ^ 0xFFFFFFFF) >>> 0;
+    const meta = [[20, 2], [0x800, 2], [0, 2], [0, 2], [0x5C21, 2], [crc, 4], [d.length, 4], [d.length, 4], [nm.length, 2], [0, 2]];
+    const h = pack([[0x04034b50, 4], ...meta]), c = pack([[0x02014b50, 4], [20, 2], ...meta, [0, 2], [0, 2], [0, 2], [0, 4], [pos, 4]]);
+    body.push(h, nm, d); pos += h.length + nm.length + d.length; dir.push(c, nm); dirSize += c.length + nm.length;
+  });
+  const n = dir.length / 2;
+  return new Blob([...body, ...dir, pack([[0x06054b50, 4], [0, 2], [0, 2], [n, 2], [n, 2], [dirSize, 4], [pos, 4], [0, 2]])], { type });
 }
 
 /* หัวข้องาน : แอดมินหลักสร้างหัวข้อหลักของทุกสนาม ผู้ดูแลสนามสร้างของสนามตนเอง */
