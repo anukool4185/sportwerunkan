@@ -553,6 +553,11 @@ body[data-view="music"] #v-music{flex:1;min-height:0;display:flex;flex-direction
 .geo-map .pc{ display:none } @media (min-width:700px){ .geo-map .pc{ display:block } }
 .geo-see{ overflow-x:auto; margin:.6rem 0 } .geo-see table{ border-collapse:collapse; width:100%; font-size:.86rem } .geo-see th,.geo-see td{ padding:.35rem .5rem; border-bottom:1px solid var(--rule); text-align:left; white-space:nowrap }
 #vn-cc{ display:block; width:100%; min-width:0; max-width:100%; height:48px; padding:0 .6rem 0 .8rem; border:1.5px solid var(--rule); border-radius:12px; background:#fff; color:var(--ink); font:inherit; font-size:1rem; text-overflow:ellipsis }
+.bgs{ border-top:1px solid var(--rule); margin-top:.6rem } .bg-h{ display:flex; align-items:center; gap:.8rem; width:100%; min-height:56px; padding:.65rem .2rem; border:0; background:none; color:var(--ink); font:inherit; text-align:left; cursor:pointer } .bg{ border-bottom:1px solid var(--rule) }
+.bg-h .n{ flex:1; min-width:0; overflow-wrap:anywhere } .bg-h b{ display:block; font-weight:600 } .bg-h small{ display:block; color:var(--muted); font-size:.86rem } .bg-h .c{ flex:none; color:var(--muted); font-size:.92rem; text-align:right } .bg-h svg{ flex:none; width:18px; height:18px; transition:transform .15s } .bg-h[aria-expanded=true] svg{ transform:rotate(180deg) } .bg-h[aria-busy=true]{ opacity:.55 }
+.bg-b{ padding:0 0 .8rem } .bgs .none{ padding:1.2rem .2rem; color:var(--muted); margin:0 } #bgeo{ margin-top:.7rem }
+.vl-q{ width:100%; height:46px; margin:.7rem 0 .3rem; padding:0 .8rem; border:1.5px solid var(--rule); border-radius:12px; background:#fff; color:var(--ink); font:inherit; font-size:1rem }
+@media (prefers-reduced-motion:reduce){ .bg-h svg{ transition:none } }
 .vn-next{ margin:.6rem 0; padding:.55rem .8rem; border-radius:10px; background:#FFF3BF; color:var(--ink) } .vn-next b{ font-variant-numeric:tabular-nums }
 .geo-check{ margin-top:.8rem; padding:.8rem; border:1.5px solid var(--rule); border-radius:12px } .geo-check ul{ margin:.4rem 0 .8rem; padding-left:1.2rem } .geo-check .bad{ color:#B3261E }
 .vbox{ position:relative } .vbox input.f{ padding-right:3.2rem }
@@ -1131,11 +1136,12 @@ dialog{border-radius:18px}
       <div class="staff-bar" style="margin-bottom:.4rem"><h2 id="members-h">สมาชิก</h2><button type="button" class="btn" id="add-member" hidden>+ เพิ่มสมาชิก</button></div>
       <div class="bsearch">
         <input id="bq" placeholder="ค้นเลข BIB / ชื่อ / นามสกุล / เบอร์โทร" autocomplete="off">
-        <select id="bvenue" hidden></select>
         <button type="button" class="btn line" id="bq-clear">ล้าง</button>
       </div>
+      <div class="vb-geo" id="bgeo" hidden></div>
       <p class="err" id="board-err" role="alert" hidden></p>
-      <div class="btable-wrap"><table class="board">
+      <div id="board-groups" class="bgs" hidden></div>
+      <div class="btable-wrap" id="board-flat"><table class="board">
         <thead><tr id="board-head"></tr></thead>
         <tbody id="board-body"></tbody></table></div>
       <p class="hint" id="board-count" style="margin-top:.6rem"></p>
@@ -1175,6 +1181,7 @@ dialog{border-radius:18px}
     <section class="panel" id="panel-venues" hidden style="margin-top:1rem">
       <h2>จัดการสนาม</h2>
       <button type="button" class="btn line" id="mt-open" style="margin:.2rem 0 .8rem" hidden></button>
+      <input id="vl-q" class="vl-q" placeholder="ค้นชื่อสนาม รหัส หรือที่ตั้ง" aria-label="ค้นหาสนามจากชื่อ รหัส จังหวัด อำเภอ/เขต หรือตำบล/แขวง" autocomplete="off" hidden>
       <ul class="vlist" id="venue-list"></ul>
       <div class="sep"></div>
       <form id="f-venue" class="vform" novalidate>
@@ -1530,7 +1537,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '7.2';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '7.3';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -2413,15 +2420,59 @@ function showPanel(k) {
   if (k === 'settings') fillConfigForm();
 }
 
+let boardRun = 0, bgState = new Map(), bgQ = '';
+const isAdminView = () => !!(me && (me.main || me.tier > 0));
 async function loadBoard() {
-  setErr2($('board-err'), '');
-  try { renderBoard(await api('staffBoard', { q: $('bq').value, venue: $('bvenue').value || '' })); }
-  catch (e) { if (e.code === 'session') return signOut(e.message); setErr2($('board-err'), e.message); }
+  setErr2($('board-err'), ''); const n = ++boardRun, q = $('bq').value.trim();
+  if (q !== bgQ) { bgState = new Map(); bgQ = q; }   // คำค้นใหม่ เริ่มจากยุบทุกสนาม
+  try { const o = await api('staffBoard', isAdminView() ? { q, group: true, open: [...bgState].filter(x => x[1]).map(x => x[0]) } : { q }); if (n === boardRun) renderBoard(o); }
+  catch (e) { if (n !== boardRun) return; if (e.code === 'session') return signOut(e.message); setErr2($('board-err'), e.message); }
 }
 let boardTimer = 0;
 $('bq').addEventListener('input', () => { clearTimeout(boardTimer); boardTimer = setTimeout(loadBoard, 300); });
-$('bq-clear').onclick = () => { $('bq').value = ''; loadBoard(); };
-$('bvenue').addEventListener('change', loadBoard);
+$('bq-clear').onclick = () => { $('bq').value = ''; if (bGeo) bGeo.set(''); bgState = new Map(); loadBoard(); };
+// ช่องกรองที่ตั้งเหนือรายชื่อสนามของแอดมิน
+let bGeo = null;
+function boardGeo() {
+  const on = isAdminView() && venueOpts.some(v => v.p); $('bgeo').hidden = !on; if (!on) return;
+  if (!bGeo) bGeo = geoCombo($('bgeo'), () => { if (board) renderBoard(board); }, 'ทั้งหมด');
+  bGeo.load(venueOpts.filter(v => v.p).map(v => geoPath([v.p, v.a, v.t], [v.pn, v.an, v.tn], [v.pe, v.ae, v.te])));
+}
+// ค้นสนามจากรหัส ชื่อ หรือที่ตั้ง ไทยหรืออังกฤษ พิมพ์หลายคำได้ เช่น "ปากแพรก กาญจนบุรี"
+function venueHit(v, q) {
+  const text = [v.code, v.name, v.pn, v.an, v.tn, v.pe, v.ae, v.te, venueWhere(v), venueWhereEn(v)].map(gkey).join('\n');
+  return text.includes(gkey(q)) || q.split(/\s+/).filter(Boolean).every(w => text.includes(gquery(w)));
+}
+function boardGroups(res) {
+  const q = bgQ, geo = !$('bgeo').hidden && bGeo && bGeo.active() ? bGeo : null, all = new Map(res.groups.map(g => [g.venue, g])), codes = [...new Set([...venueOpts.map(v => v.code), ...all.keys()])];
+  const list = codes.map(code => { const v = venueOf(code) || { code, name: code || 'ยังไม่ระบุสนาม' }, g = all.get(code) || { members: 0, hits: 0 }; return { code, v, members: g.members, hits: g.hits, same: !!q && !!code && venueHit(v, q) }; })
+    .filter(x => (!q || x.same || x.hits) && (!geo || (x.code && geo.hit(x.v)))).sort((a, b) => !a.code - !b.code || b.same - a.same || thCmp(a.v.name, b.v.name));
+  const found = list.reduce((s, x) => s + (x.same ? 0 : x.hits), 0);
+  $('board-groups').replaceChildren(...list.map(x => {
+    const only = q && x.hits && !x.same, open = bgState.has(x.code) ? bgState.get(x.code) : !!only && found <= 30;   // ค้นชื่อคนหรือ BIB : ขึ้นคนที่ตรงให้เลย
+    const box = el('div', 'bg'), b = el('button', 'bg-h'), n = el('span', 'n'), where = [venueWhere(x.v), venueWhereEn(x.v)].filter(Boolean);
+    b.type = 'button'; b.dataset.code = x.code; b.setAttribute('aria-expanded', String(open));
+    n.append(el('b', '', x.v.name)); if (x.code) n.append(el('small', '', x.code)); where.forEach(w => n.append(el('small', '', w)));
+    b.append(n, el('span', 'c', only ? 'พบ ' + num(x.hits) + ' จาก ' + num(x.members) + ' คน' : num(x.members) + ' คน'));
+    b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>');
+    b.onclick = () => { bgState.set(x.code, !open); if (open || only || !x.members) return renderBoard(board); b.setAttribute('aria-busy', 'true'); loadBoard(); };
+    box.append(b);
+    if (open) {
+      const rows = res.rows.filter(r => (r.venue || '') === x.code && (!only || r.hit)), body = el('div', 'bg-b');
+      if (rows.length) { const w = el('div', 'btable-wrap'), t = el('table', 'board'), h = el('thead'), tr = el('tr'), tb = el('tbody'); tr.append(...['เลข BIB', 'ชื่อ', ...(x.code ? [] : ['สนามที่พิมพ์ไว้']), 'บทบาท'].map(c => el('th', '', c))); h.append(tr); tb.append(...rows.map(r => boardRow(r, !x.code))); t.append(h, tb); w.append(t); body.append(w); }
+      const most = only ? x.hits : x.members;
+      if (!most) body.append(el('p', 'none', 'สนามนี้ยังไม่มีสมาชิก')); else if (rows.length < most) body.append(el('p', 'hint', 'แสดง ' + num(rows.length) + ' จาก ' + num(most) + ' คน พิมพ์ชื่อหรือ BIB เพื่อค้นหา'));
+      box.append(body);
+    }
+    return box;
+  }), ...(list.length ? [] : [el('p', 'none', q || geo ? 'ไม่พบสนามหรือสมาชิกที่ตรงกับที่ค้น' : 'ยังไม่มีสนามและสมาชิก')]));
+  $('board-count').textContent = list.length ? num(list.filter(x => x.code).length) + ' สนาม' + (q ? (found ? ' พบสมาชิก ' + num(found) + ' คน' : '') : ' สมาชิก ' + num(list.reduce((s, x) => s + x.members, 0)) + ' คน') : '';
+}
+function boardRow(row, vtext) {
+  const tr = el('tr'), who = el('td', '', row.name || '-'); if (row.noid && can('edit')) who.append(el('span', 'noid', 'เลขประชาชนไม่ครบ 8 ตัว'));
+  tr.append(el('td', '', row.bib), who); if (vtext) tr.append(el('td', '', row.vtext ? row.vtext + ' (รอแมช)' : '-'));
+  tr.append(roleCell(row)); tr.onclick = () => askOpen(row.bib, row.name); return tr;
+}
 
 function badge(cls, txt) { return el('span', 'rbadge ' + cls, txt); }
 function roleCell(row) {
@@ -2434,21 +2485,12 @@ function roleCell(row) {
 }
 function renderBoard(res) {
   board = res;
-  const admin = res.isMain || (me && me.tier > 0);
-  const bv = $('bvenue'); bv.hidden = !admin;
-  if (admin) { const cur = bv.value; bv.innerHTML = '<option value="">ทุกสนาม</option>' + venueOpts.map(v => '<option value="' + esc(v.code) + '">' + esc(v.code + ' — ' + v.name) + '</option>').join(''); bv.value = cur; }
-  const cols = admin ? ['เลข BIB', 'ชื่อ', 'สนาม', 'บทบาท'] : ['เลข BIB', 'ชื่อ', 'บทบาท'];
+  const grouped = !!res.groups; $('board-groups').hidden = !grouped; $('board-flat').hidden = grouped; $('add-member').hidden = !can('add');
+  $('bq').placeholder = grouped ? 'ค้นสนาม ที่ตั้ง BIB หรือชื่อ' : 'ค้นเลข BIB / ชื่อ / นามสกุล / เบอร์โทร';
+  if (grouped) { boardGeo(); return boardGroups(res); }
+  const cols = ['เลข BIB', 'ชื่อ', 'บทบาท'];
   $('board-head').replaceChildren(...cols.map(c => el('th', '', c)));
-  $('board-body').replaceChildren(...(res.rows.length ? res.rows.map(row => {
-    const tr = el('tr');
-    const who = el('td', '', row.name || '-'); if (row.noid && can('edit')) who.append(el('span', 'noid', 'เลขประชาชนไม่ครบ 8 ตัว'));
-    tr.append(el('td', '', row.bib), who);
-    if (admin) tr.append(el('td', '', row.venueName || row.venue || (row.vtext ? row.vtext + ' (รอแมช)' : '-')));
-    tr.append(roleCell(row));
-    tr.onclick = () => askOpen(row.bib, row.name);
-    return tr;
-  }) : [(() => { const tr = el('tr'), td = el('td', 'empty', 'ไม่พบสมาชิก'); td.colSpan = cols.length; tr.append(td); return tr; })()]));
-  $('add-member').hidden = !can('add');
+  $('board-body').replaceChildren(...(res.rows.length ? res.rows.map(r => boardRow(r)) : [(() => { const tr = el('tr'), td = el('td', 'empty', 'ไม่พบสมาชิก'); td.colSpan = cols.length; tr.append(td); return tr; })()]));
   $('board-count').textContent = 'พบ ' + res.rows.length + ' คน' + (res.more ? ' (แสดง 1000 คนแรก พิมพ์ค้นหาให้แคบลง)' : '');
 }
 
@@ -2681,7 +2723,8 @@ $('pp-role-btn').onclick = () => {
 /* จัดการสนาม : รหัส = จังหวัด + อำเภอ + ตำบล + ลำดับ ระบบออกให้ */
 let GEO = null, geoVer = '';   // [[รหัส, ชื่อ, [[รหัส, ชื่อ, [[รหัส, ชื่อ]]]]]]
 function renderVenuePanel() {
-  $('venue-list').replaceChildren(...(venueOpts.length ? venueOpts.map(v => {
+  const vq = $('vl-q').value.trim(), shown = vq ? venueOpts.filter(v => venueHit(v, vq)) : venueOpts; $('vl-q').hidden = venueOpts.length < 4;
+  $('venue-list').replaceChildren(...(venueOpts.length ? !shown.length ? [el('li', 'muted', 'ไม่พบสนามที่ตรงกับ “' + vq + '”')] : shown.map(v => {
     const li = el('li'), what = el('span', '', v.code + ' — ' + v.name + (v.prefix ? ' (' + v.prefix + ')' : '')), acts = el('span', 'acts');
     li.dataset.code = v.code; what.append(el('span', 'where', venueWhere(v) || 'ยังไม่ระบุพื้นที่')); if (venueWhereEn(v)) what.append(el('span', 'where', venueWhereEn(v)));
     const ed = el('button', 'text-btn', 'แก้ไข'), rm = el('button', 'text-btn del', 'ลบ'); ed.type = rm.type = 'button';
@@ -2761,6 +2804,7 @@ function venueLike(same, near, ask) {
 }
 $('vn-name').addEventListener('input', () => { vnRun++; venueLike('', []); clearTimeout(vnTimer); vnTimer = setTimeout(venueNext, 350); });
 $('vn-cancel').onclick = () => venueForm();
+$('vl-q').addEventListener('input', renderVenuePanel);
 $('vn-cc').onchange = () => { ccShow(); venueNext(); };
 $('fr-text').addEventListener('input', () => { setErr2($('fr-ok'), ''); frontSee(); });
 $('f-front').addEventListener('submit', ev => {
@@ -3583,7 +3627,7 @@ async function mtSend(rows) {
 }
 $('mt-save').onclick = () => { const rows = mtRows.filter(r => r.on); setErr2($('mt-err'), ''); if (rows.some(r => !r.code)) return setErr2($('mt-err'), 'มีคนที่ติ๊กไว้แต่ยังไม่ได้เลือกสนาม: ' + rows.filter(r => !r.code).map(r => r.bib).join(', ')); run({ querySelector: () => $('mt-err') }, $('mt-save'), 'กำลังบันทึก', () => mtSend(rows)).then(mtFoot); };
 async function loadVenues() {
-  try { const o = await api('venues'); venueOpts = o.venues || []; venueFront = o.front || ''; fillVenueSelects(); } catch {}
+  try { const o = await api('venues'); venueOpts = o.venues || []; venueFront = o.front || ''; fillVenueSelects(); if (board && board.groups) renderBoard(board); } catch {}
   try { const p = await api('permsCatalog'); PERMS_CAT = p.perms || []; LEVEL_PERMS = p.levels || null; } catch {}
   try { const c = await api('config'); appConfig = c.config || {}; applyConfig(); } catch {}
 }
