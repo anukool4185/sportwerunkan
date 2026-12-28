@@ -1530,7 +1530,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '7.1';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '7.2';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -2832,6 +2832,24 @@ function csvRows(buf) {
 }
 const GEO_FIELDS = ['รหัสจังหวัด', 'ชื่อจังหวัด', 'รหัสอำเภอ/เขต', 'ชื่ออำเภอ/เขต', 'รหัสตำบล/แขวง', 'ชื่อตำบล/แขวง', 'จังหวัด (อังกฤษ)', 'อำเภอ/เขต (อังกฤษ)', 'ตำบล/แขวง (อังกฤษ)'];
 const GEO_ORDER = [0, 1, 6, 2, 3, 7, 4, 5, 8];   // ลำดับที่แสดง
+const geoDigits = s => String(s || '').replace(/\.0+$/, '').replace(/[๐-๙]/g, c => c.charCodeAt(0) - 0x0E50).replace(/\s/g, '');
+// ช่องที่หัวตารางบอกไม่ได้ ดูจากข้อมูล : รหัส 4 หลัก = อำเภอ  6 หรือ 8 หลัก = ตำบล  5 หลัก = รหัสไปรษณีย์ (ไม่ใช้)  ชื่อที่มีไม่ซ้ำน้อยสุด = จังหวัด
+function geoGuess(rows, col) {
+  const wide = rows.slice(0, 60).reduce((n, r) => Math.max(n, r.length), 0), info = [];
+  for (let c = 0; c < Math.min(wide, 60); c++) {
+    if (col.includes(c)) continue;
+    const v = rows.map(r => r[c]).filter(Boolean); if (v.length < rows.length / 3) continue;
+    const share = f => v.filter(f).length / v.length, of = n => share(x => /^\d+$/.test(geoDigits(x)) && n.includes(geoDigits(x).length)) > .9;
+    info.push({ c, n: new Set(v).size, code: of([4]) ? 2 : of([6, 8]) && !v.every(x => geoDigits(x).endsWith('0000')) ? 4 : of([1, 2]) ? 0 : -1, lang: share(x => /[ก-ฮ]/.test(x)) > .8 ? 1 : share(x => /^[^ก-๙]*[a-z]{2}[^ก-๙]*$/i.test(x)) > .8 ? 6 : 0 });
+  }
+  info.filter(x => x.code > 0).forEach(x => { if (col[x.code] < 0) col[x.code] = x.c; });
+  [[1, k => k * 2 + 1], [6, k => k + 6]].forEach(([lang, at]) => {
+    if ([0, 1, 2].some(k => col[at(k)] >= 0)) return;   // หัวตารางบอกไว้บ้างแล้ว ไม่เดาทับ
+    const t = info.filter(x => x.lang === lang).sort((a, b) => a.n - b.n); if (t.length === 3) t.forEach((x, k) => { col[at(k)] = x.c; });
+  });
+  // รหัส 2 หลักที่จับคู่กับชื่อจังหวัดหนึ่งต่อหนึ่ง = รหัสจังหวัด
+  if (col[0] < 0 && col[1] >= 0) { const p = info.find(x => x.code === 0 && new Set(rows.map(r => r[x.c] + '|' + r[col[1]])).size === new Set(rows.map(r => r[col[1]])).size && x.n > 1); if (p) col[0] = p.c; }
+}
 // เดาคู่คอลัมน์จากหัวตารางและข้อมูลข้างใต้ (คอลัมน์ที่เป็นตัวเลข = รหัส) ผู้ใช้แก้คู่ได้
 function geoCols(rows) {
   const LV = [/จังหวัด|province|changwat/i, /อำเภอ|เขต|district|amphoe|amphur/i, /ตำบล|แขวง|sub.?district|tambon|tumbon/i], isCode = /รหัส|code|id$/i;
@@ -2842,11 +2860,13 @@ function geoCols(rows) {
       const lv = LV[2].test(h) ? 2 : LV[1].test(h) ? 1 : LV[0].test(h) ? 0 : -1; if (lv < 0 || h.length > 40) return;
       const some = rows.slice(i + 1, i + 40).map(r => r[c]).filter(Boolean), most = re => some.filter(x => re.test(x)).length > some.length / 2;
       const code = some.length ? most(/^[\d๐-๙.\s]+$/) : isCode.test(h), eng = some.length ? most(/^[^ก-๙]*[a-z][^ก-๙]*$/i) : /eng|อังกฤษ|[_\s]en$/i.test(h), k = code ? lv * 2 : eng ? 6 + lv : lv * 2 + 1;
+      if (code && (/ไปรษณีย์|post|zip/i.test(h) || (some.length && some.every(x => geoDigits(x).length === 5)))) return;   // รหัสไปรษณีย์ ไม่ใช่รหัสพื้นที่
       if (col[k] < 0 || (!code && /short|ย่อ/i.test(h) && !/short|ย่อ/i.test(rows[i][col[k]]))) col[k] = c;
     });
     const n = col.filter(c => c >= 0).length; if (n > 1 && (!best || n > best.n)) best = { n, head: i + 1, col };
   }
-  return best || { n: 0, head: rows.length && !/\d/.test(rows[0][0] || '') ? 1 : 0, col: [0, 1, 2, 3, 4, 5, 6, 7, 8].map(c => c < 6 && rows.slice(0, 20).some(r => r[c]) ? c : -1) };
+  if (!best) best = { n: 0, head: rows.length && !rows[0].some(x => /^\d+$/.test(x)) ? 1 : 0, col: Array(9).fill(-1) };
+  geoGuess(rows.slice(best.head), best.col); return best;
 }
 // รหัสเต็ม (71 / 7101 / 710101 หรือเติม 00 ท้าย) และรหัสสั้น (71 / 1 / 1) ให้เหลือส่วนละ 2 หลัก
 function geoCode(v, up) {
@@ -2920,7 +2940,11 @@ function geoMatch(fname, sheets, cur) {
     map.querySelectorAll('select[data-k]').forEach(s => s.classList.toggle('miss', need.includes(GEO_FIELDS[s.dataset.k]) || (twice >= 0 && c[s.dataset.k] === c[twice])));
     const why = twice >= 0 ? 'คอลัมน์ ' + colName(c[twice]) + ' ถูกเลือกซ้ำสองช่อง' : need.length ? 'ยังไม่ได้จับคู่ ' + need.join(' และ ') : '';
     got = why ? null : geoParse(rows, m); ok.disabled = !got || !got.rows.length;
-    if (!got || !got.rows.length) { res.replaceChildren(el('p', 'bad', why || 'จับคู่แบบนี้แล้วอ่านข้อมูลไม่ได้เลย' + (got.bad[0] ? ' เช่น แถว ' + got.bad[0][0] + ' ' + got.bad[0][1] : '') + ' ลองเปลี่ยนคอลัมน์หรือแถวหัวตาราง')); return; }
+    if (!got || !got.rows.length) {
+      const zip = [0, 2, 4].filter(k => c[k] >= 0 && (/ไปรษณีย์|post|zip/i.test(m.head ? rows[m.head - 1][c[k]] || '' : '') || rows.slice(m.head, m.head + 40).map(r => r[c[k]]).filter(Boolean).every(x => geoDigits(x).length === 5)));
+      zip.forEach(k => map.querySelector('select[data-k="' + k + '"]').classList.add('miss'));
+      res.replaceChildren(el('p', 'bad', 'ยังนำเข้าไม่ได้ และยังไม่มีอะไรถูกบันทึก'), el('p', '', zip.length ? 'คอลัมน์ ' + colName(c[zip[0]]) + ' ที่เลือกเป็น' + GEO_FIELDS[zip[0]] + ' เป็นรหัสไปรษณีย์ 5 หลัก เลือกคอลัมน์รหัสจังหวัด 2 หลัก เช่น 10 หรือ 71 แทน ถ้าไฟล์มีรหัสตำบล/แขวง 6 หลัก เช่น 710103 ให้เลือกคอลัมน์นั้นที่ช่องรหัสตำบล/แขวง แล้วเลือก “ไม่มีในไฟล์” ที่รหัสจังหวัดกับรหัสอำเภอ/เขต' : why || 'จับคู่แบบนี้แล้วอ่านข้อมูลไม่ได้' + (got.bad[0] ? ' เช่น แถว ' + got.bad[0][0] + ' ' + got.bad[0][1] : '') + ' ลองเปลี่ยนคอลัมน์หรือแถวหัวตาราง')); return;
+    }
     const tree = geoTree(got.rows), ul = el('ul'), ex = got.rows.find(r => r[4]) || got.rows[0], see = el('div', 'geo-see'), tb = el('table'), clash = geoClash(tree);
     const line = (t, cells) => { const tr = el('tr'); tr.append(...cells.map(x => el(t, '', x || '-'))); return tr; };
     const cs = GEO_ORDER.filter(k => k < 6 || c[k] >= 0); tb.append(line('th', cs.map(k => GEO_FIELDS[k])), ...got.rows.slice(0, 4).map(r => line('td', cs.map(k => r[k])))); see.append(tb);
@@ -2940,7 +2964,7 @@ function geoMatch(fname, sheets, cur) {
     const o = await api('geoImport', { rows: got.rows }); geoKeep(o); venueNew(o); try { localStorage.setItem('wr_geomap', JSON.stringify({ [geoSig(cur)]: cur.map })); } catch {}
     box.hidden = true; geoShow(); venueForm(); vnOk('นำเข้าแล้ว ' + geoCount(GEO));
   });
-  foot.append(ok, no); box.replaceChildren(el('b', '', fname), el('p', 'hint', 'จับคู่คอลัมน์ในไฟล์กับช่องในระบบ ระบบเดาให้แล้ว ตรวจให้ตรงก่อนบันทึก'), map, res, foot); draw(); box.hidden = false;
+  foot.append(ok, no); box.replaceChildren(el('b', '', fname), el('p', 'hint', 'ขั้นนี้แค่เปิดไฟล์มาตรวจ ยังไม่ได้นำเข้า จับคู่คอลัมน์ให้ตรง แล้วกด “บันทึกเข้าระบบ” จึงจะนำเข้าจริง'), map, res, foot); draw(); box.hidden = false;
 }
 $('f-adminpass').addEventListener('submit', ev => {
   ev.preventDefault();
