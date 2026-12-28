@@ -540,6 +540,17 @@ body[data-view="music"] #v-music{flex:1;min-height:0;display:flex;flex-direction
 .club-tw tr:last-child td{ border-bottom:0 }
 .ck-ok{ background:#E4F6EE; color:#0B6B43; font-weight:600; border-radius:12px; padding:.6rem .8rem; margin-bottom:.8rem }
 /* ช่องสนาม : เลือกจากรายการหรือพิมพ์เอง */
+.vb-geo{ display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:.5rem; margin-bottom:.5rem }
+.vb-geo label{ font-size:.85rem; font-weight:500; color:var(--muted); margin:0; min-width:0 } .vb-geo select{ display:block; width:100%; min-width:0; height:46px; margin-top:.15rem; padding:0 .3rem 0 .6rem; border:1.5px solid var(--rule); border-radius:12px; background:#fff; color:var(--ink); font:inherit; font-size:1rem; text-overflow:ellipsis } .vb-geo select:disabled{ background:#F3F4F8; color:var(--muted) } #vn-nogeo{ margin-bottom:.8rem } #geo-pick{ margin-top:.6rem }
+@media (max-width:560px){ .vb-geo{ grid-template-columns:1fr 1fr } .vb-geo label:first-child{ grid-column:1/-1 } }
+.vb-list small{ display:block; color:var(--muted); font-size:.82rem }
+.vform h3,#geo-box h3{ margin:.2rem 0 .7rem; font-size:1.05rem } .vlist .where{ display:block; color:var(--muted); font-size:.86rem } .vlist .acts{ display:flex; gap:.9rem; flex:none }
+#f-venue .vn-like{ margin:0 0 .8rem; border:1.5px solid var(--rule); border-radius:12px; overflow:hidden } .vn-like p{ margin:0; padding:.6rem .8rem; font-weight:600 } .vn-like.same p{ color:#B3261E }
+.vn-like .pick{ display:block; width:100%; min-height:48px; padding:.5rem .8rem; border:0; border-top:1px solid var(--rule); background:#fff; color:var(--ink); text-align:left; overflow-wrap:anywhere; cursor:pointer; font:inherit } .vn-like .pick:hover{ background:#FFF3BF } .vn-like .pick small{ display:block; color:var(--muted); font-size:.84rem } .vn-like .foot{ padding:.7rem .8rem; border-top:1px solid var(--rule) }
+.geo-map{ display:grid; grid-template-columns:1fr 1fr; gap:.6rem; margin:.7rem 0 } .geo-map label{ margin:0; min-width:0; font-size:.88rem; font-weight:500 } .geo-map select{ display:block; width:100%; min-width:0; height:46px; margin-top:.15rem; padding:0 .3rem 0 .6rem; border:1.5px solid var(--rule); border-radius:12px; background:#fff; color:var(--ink); font:inherit; font-size:.95rem; text-overflow:ellipsis } .geo-map select.miss{ border-color:#B3261E }
+.geo-see{ overflow-x:auto; margin:.6rem 0 } .geo-see table{ border-collapse:collapse; width:100%; font-size:.86rem } .geo-see th,.geo-see td{ padding:.35rem .5rem; border-bottom:1px solid var(--rule); text-align:left; white-space:nowrap }
+.vn-next{ margin:.6rem 0; padding:.55rem .8rem; border-radius:10px; background:#FFF3BF; color:var(--ink) } .vn-next b{ font-variant-numeric:tabular-nums }
+.geo-check{ margin-top:.8rem; padding:.8rem; border:1.5px solid var(--rule); border-radius:12px } .geo-check ul{ margin:.4rem 0 .8rem; padding-left:1.2rem } .geo-check .bad{ color:#B3261E }
 .vbox{ position:relative } .vbox input.f{ padding-right:3.2rem }
 .vb-go{ position:absolute; right:2px; top:2px; width:44px; height:44px; border:0; background:none; color:var(--muted); display:flex; align-items:center; justify-content:center; cursor:pointer } .vb-go svg{ width:20px; height:20px }
 .vb-list{ margin-top:.3rem; max-height:230px; overflow:auto; background:#fff; border:1.5px solid var(--track); border-radius:12px; text-align:left }
@@ -1162,14 +1173,34 @@ dialog{border-radius:18px}
       <button type="button" class="btn line" id="mt-open" style="margin:.2rem 0 .8rem" hidden></button>
       <ul class="vlist" id="venue-list"></ul>
       <div class="sep"></div>
-      <form id="f-venue" class="role-row" novalidate>
-        <input id="vn-code" name="code" placeholder="รหัสสนาม" maxlength="20" style="flex:1 1 120px">
-        <input id="vn-name" name="name" placeholder="ชื่อสนาม" maxlength="80" style="flex:2 1 180px">
-        <input id="vn-prefix" name="prefix" placeholder="คำนำหน้า BIB (ถ้ามี)" maxlength="20" style="flex:1 1 140px">
-        <button class="btn">บันทึกสนาม</button>
+      <form id="f-venue" class="vform" novalidate>
+        <p class="ck-ok" id="vn-ok" role="status" hidden></p>
+        <h3 id="vn-title">เพิ่มสนาม</h3>
+        <input type="hidden" name="id" id="vn-id">
+        <div class="vb-geo" id="vn-geo">
+          <label>จังหวัด<select class="f" id="vn-p" name="p"></select></label>
+          <label>อำเภอ/เขต<select class="f" id="vn-a" name="a"></select></label>
+          <label>ตำบล/แขวง<select class="f" id="vn-t" name="t"></select></label>
+        </div>
+        <p class="hint" id="vn-nogeo" hidden>ยังไม่มีข้อมูลจังหวัด อำเภอ/เขต ตำบล/แขวง บันทึกสนามด้วยลำดับไปก่อนได้ เพิ่มพื้นที่ทีหลัง ระบบจะเปลี่ยนรหัสให้เอง</p>
+        <div class="field"><label for="vn-name">ชื่อสนาม</label><input class="f" id="vn-name" name="name" maxlength="80" autocomplete="off" aria-describedby="vn-like"></div>
+        <div class="vn-like" id="vn-like" aria-live="polite" hidden></div>
+        <div class="field"><label for="vn-prefix">คำนำหน้า BIB (ถ้ามี)</label><input class="f" id="vn-prefix" name="prefix" maxlength="20" autocomplete="off"></div>
+        <p class="vn-next" id="vn-next" aria-live="polite" hidden></p>
+        <div class="role-row"><button class="btn">บันทึกสนาม</button><button type="button" class="text-btn" id="vn-cancel" hidden>ยกเลิกการแก้ไข</button></div>
       </form>
       <p class="hint">คำนำหน้า BIB: ถ้าตั้งไว้ สมาชิกที่เลข BIB ขึ้นต้นด้วยคำนี้จะถูกจัดเข้าสนามนี้เองเมื่อไม่ได้เลือกสนาม</p>
       <p class="err" id="venue-err" role="alert" hidden></p>
+      <div id="geo-box" hidden>
+        <div class="sep"></div>
+        <h3>ข้อมูลจังหวัด อำเภอ/เขต ตำบล/แขวง</h3>
+        <p class="hint" id="geo-now"></p>
+        <p class="hint">ใช้ไฟล์ Excel (.xlsx) หรือ CSV ที่มีรหัสและชื่อของจังหวัด อำเภอ/เขต ตำบล/แขวง ชื่อหัวตารางและลำดับคอลัมน์ไม่ต้องตรงกับระบบ จับคู่ได้หลังเลือกไฟล์</p>
+        <input type="file" id="geo-file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
+        <button type="button" class="btn line" id="geo-pick">เลือกไฟล์ Excel</button>
+        <div id="geo-check" class="geo-check" hidden></div>
+        <p class="err" id="geo-err" role="alert" hidden></p>
+      </div>
     </section>
 
     <section class="panel" id="panel-log" hidden style="margin-top:1rem">
@@ -1488,7 +1519,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '6.6';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '6.8';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -2335,7 +2366,9 @@ const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&am
 const setErr2 = (p, msg) => { p.textContent = msg || ''; p.hidden = !msg; };
 const isStaff = () => me && me.zone && me.zone !== 'member';
 const can = p => me && (me.main || (me.perms || []).indexOf(p) >= 0);
-const nameOfVenue = code => { const v = venueOpts.find(x => x.code === code); return v ? v.name : code; };
+// รหัสสนามเปลี่ยนได้เมื่อเพิ่มอำเภอหรือตำบล ข้อมูลที่โหลดไว้ก่อนหน้าอาจยังเป็นรหัสเก่า
+const venueOf = code => code ? venueOpts.find(x => x.code === code) || venueOpts.find(x => String(x.old || '').split(',').includes(code)) : null;
+const nameOfVenue = code => { const v = venueOf(code); return v ? v.name : code; };
 function applyZone() { document.body.dataset.zone = (me && me.zone) || 'member'; }
 
 const ZONE = { ad: 'AD WeRun — โซนผู้ดูแลสนาม', rd: 'RD WeRun — โซนผู้ประสานสนาม', admin: 'ผู้ดูแลระบบ' };
@@ -2364,7 +2397,7 @@ function showPanel(k) {
   [...$('staff-tabs').children].forEach(b => b.classList.toggle('on', b.dataset.panel === k));
   if (k === 'perms') loadLevels();
   if (k === 'topics') loadTopics();
-  if (k === 'venues') { renderVenuePanel(); api('venueMatches').then(matchCount).catch(() => {}); }
+  if (k === 'venues') { renderVenuePanel(); loadGeo(); api('venueMatches').then(matchCount).catch(() => {}); }
   if (k === 'log') loadAccessLog();
   if (k === 'settings') fillConfigForm();
 }
@@ -2474,7 +2507,7 @@ $('pp-edit-btn').onclick = () => {
     '<div class="field"><label for="pe-venue">สนามวิ่งที่สังกัด</label><div class="vbox" data-vbox><input class="f" id="pe-venue" name="venueText" maxlength="80" autocomplete="off" spellcheck="false" placeholder="แตะเพื่อเลือก หรือพิมพ์ชื่อสนาม" role="combobox" aria-expanded="false" aria-autocomplete="list"><input type="hidden" name="venue"><button type="button" class="vb-go" tabindex="-1" aria-label="เปิดรายชื่อสนาม"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="vb-list" role="listbox" hidden></div></div></div>' +
     '<fieldset class="tasks" id="pe-tasks" hidden><legend>งานที่จัดการแล้ว (ติ๊กหรือไม่ติ๊กก็ได้)</legend><div></div></fieldset>' +
     '<p class="err" role="alert" hidden></p><div class="acts"><button type="button" class="btn line" id="pe-back">ยกเลิก</button><button class="btn">บันทึกข้อมูล</button></div></form>';
-  setVenue($('pe-venue'), cur.venue, cur.vtext);
+  setVenue($('pe-venue'), cur.venue, cur.vtext); geoBar($('pe-venue').parentNode);
   fillTasks('pe', personData.tasks || { topics: [], done: [] });
   if (cur.seen) setId($('f-pedit').querySelector('[data-idb]'), cur.id8 || (cur.idcard || '').slice(-4).replace(/\D/g, ''), cur.id8 ? 0 : 4);
   $('dlg-person').classList.add('editing'); $('dlg-person').scrollTop = 0;
@@ -2634,23 +2667,243 @@ $('pp-role-btn').onclick = () => {
   });
 };
 
-/* จัดการสนาม */
+/* จัดการสนาม : รหัส = จังหวัด + อำเภอ + ตำบล + ลำดับ ระบบออกให้ */
+let GEO = null, geoVer = '';   // [[รหัส, ชื่อ, [[รหัส, ชื่อ, [[รหัส, ชื่อ]]]]]]
 function renderVenuePanel() {
   $('venue-list').replaceChildren(...(venueOpts.length ? venueOpts.map(v => {
-    const li = el('li'); li.append(el('span', '', v.code + ' — ' + v.name + (v.prefix ? ' (' + v.prefix + ')' : '')));
-    const rm = el('button', 'text-btn del', 'ลบ'); rm.type = 'button';
-    rm.onclick = () => run($('panel-venues'), rm, 'กำลังลบ', async () => { const o = await api('venueRemove', { code: v.code }); venueOpts = o.venues; fillVenueSelects(); renderVenuePanel(); });
-    li.append(rm); return li;
+    const li = el('li'), what = el('span', '', v.code + ' — ' + v.name + (v.prefix ? ' (' + v.prefix + ')' : '')), acts = el('span', 'acts');
+    li.dataset.code = v.code; what.append(el('span', 'where', venueWhere(v) || 'ยังไม่ระบุพื้นที่'));
+    const ed = el('button', 'text-btn', 'แก้ไข'), rm = el('button', 'text-btn del', 'ลบ'); ed.type = rm.type = 'button';
+    ed.onclick = () => venueForm(v);
+    rm.onclick = () => { if (confirm('ลบ “' + v.name + '”? สมาชิกของสนามนี้จะกลับไปรอจับคู่กับสนามอื่น และรหัส ' + v.code + ' จะไม่ถูกใช้ซ้ำ')) run($('panel-venues'), rm, 'กำลังลบ', async () => { const o = await api('venueRemove', { code: v.code }); venueForm(); venueNew(o); }); };
+    acts.append(ed, rm); li.append(what, acts); return li;
   }) : [el('li', 'muted', 'ยังไม่มีสนาม')]));
 }
-$('f-venue').addEventListener('submit', ev => {
-  ev.preventDefault();
-  run($('panel-venues'), $('f-venue').querySelector('button.btn'), 'กำลังบันทึก', async () => {
-    const o = await api('venueSave', Object.fromEntries(new FormData($('f-venue'))));
-    venueOpts = o.venues; fillVenueSelects(); renderVenuePanel(); $('f-venue').reset();
+// ได้รายการสนามชุดใหม่ : ทุกจอที่แสดงสนามต้องเป็นรหัสปัจจุบัน
+function venueNew(o) {
+  venueOpts = o.venues; if (me && me.venue) { const v = venueOf(me.venue); if (v) me.venue = v.code; }
+  fillVenueSelects(); renderVenuePanel(); loadBoard();
+}
+async function loadGeo() {
+  $('geo-box').hidden = !(me && me.main);
+  try {
+    if (!GEO) try { const s = JSON.parse(localStorage.getItem('wr_geo') || 'null'); if (s) { GEO = s.data; geoVer = s.v; } } catch {}
+    const o = await api('geo', { v: geoVer }); if (!o.same) geoKeep(o);
+  } catch (e) { if (e.code !== 'session') setErr2($('venue-err'), 'โหลดข้อมูลจังหวัดไม่สำเร็จ: ' + e.message); if (!GEO) { geoShow(); $('vn-nogeo').hidden = true; return false; } }
+  // โหลดเสร็จระหว่างที่กำลังกรอก : เติมเฉพาะช่องพื้นที่ ไม่ล้างสิ่งที่พิมพ์ไว้
+  const v = venueOf($('vn-id').value), s = ['p', 'a', 't'].map(k => $('vn-' + k).value || (v && !$('vn-p').value ? v[k] : ''));
+  geoShow(); geoCascade(...s); venueNext(); return true;
+}
+function geoKeep(o) { GEO = o.data || []; geoVer = o.v || ''; try { localStorage.setItem('wr_geo', JSON.stringify({ v: geoVer, data: GEO })); } catch {} }
+function geoCount(d) { let a = 0, t = 0; d.forEach(p => { a += p[2].length; p[2].forEach(x => { t += x[2].length; }); }); const n = x => x.toLocaleString('th-TH'); return n(d.length) + ' จังหวัด ' + n(a) + ' อำเภอ/เขต ' + n(t) + ' ตำบล/แขวง'; }
+function geoShow() {
+  const none = !GEO || !GEO.length; $('vn-geo').hidden = none; $('vn-nogeo').hidden = !none;
+  $('geo-now').textContent = none ? 'ยังไม่ได้นำเข้า' : 'ในระบบมี ' + geoCount(GEO); $('geo-pick').textContent = none ? 'เลือกไฟล์ Excel' : 'เปลี่ยนด้วยไฟล์ใหม่';
+}
+const geoAt = (list, code) => (list || []).find(x => x[0] === code) || null;
+function geoCascade(p, a, t) {
+  const o = l => (l || []).map(x => [x[0], x[1]]).sort(thSort);
+  geoOpts($('vn-p'), 'ยังไม่เลือก', o(GEO), p); const P = geoAt(GEO, $('vn-p').value);
+  geoOpts($('vn-a'), P ? 'ยังไม่เลือก' : 'เลือกจังหวัดก่อน', o(P && P[2]), a); const A = P && geoAt(P[2], $('vn-a').value);
+  geoOpts($('vn-t'), A ? 'ยังไม่เลือก' : 'เลือกอำเภอ/เขตก่อน', o(A && A[2]), t);
+  $('vn-a').disabled = !P; $('vn-t').disabled = !A;
+}
+function venueForm(v) {
+  clearTimeout(vnTimer); venueLike('', []); $('f-venue').reset(); $('vn-id').value = v ? v.code : ''; $('vn-title').textContent = v ? 'แก้ไข ' + v.code + ' — ' + v.name : 'เพิ่มสนาม'; $('vn-cancel').hidden = !v;
+  geoCascade(v ? v.p : '', v ? v.a : '', v ? v.t : ''); $('vn-name').value = v ? v.name : ''; $('vn-prefix').value = v ? v.prefix : ''; setErr2($('venue-err'), '');
+  venueNext(); vnOk(''); if (v) { $('vn-title').scrollIntoView({ block: 'center' }); }
+}
+const vnOk = t => { $('vn-ok').textContent = t; $('vn-ok').hidden = !t; };
+let vnRun = 0, vnTimer = 0;
+async function venueNext() {
+  const n = ++vnRun, box = $('vn-next'), id = $('vn-id').value;
+  try {
+    const o = await api('venueNext', { id, name: $('vn-name').value, p: $('vn-p').value, a: $('vn-a').value, t: $('vn-t').value }); if (n !== vnRun) return;
+    if ([o.same, ...(o.near || [])].some(c => c && !venueOf(c))) { venueOpts = (await api('venues')).venues; if (n !== vnRun) return; }   // คนอื่นเพิ่งเปิดสนามนี้
+    venueLike(o.same, o.near || []);
+    box.replaceChildren(document.createTextNode(id && o.code === id ? 'รหัสสนาม ' : id ? 'รหัสจะเปลี่ยนจาก ' + id + ' เป็น ' : 'รหัสสนามที่จะได้ '), el('b', '', o.code), document.createTextNode(id && o.code !== id ? ' สมาชิกของสนามนี้เปลี่ยนตามทุกคน' : '')); box.hidden = !!o.same;
+  } catch { if (n === vnRun) box.hidden = true; }
+}
+// ชื่อเหมือน = เปิดซ้ำไม่ได้   ชื่อคล้าย = ให้เลือกสนามที่มีอยู่ หรือยืนยันว่าเป็นคนละสนาม (ask = กดบันทึกแล้ว)
+function venueLike(same, near, ask) {
+  const box = $('vn-like'), list = [same, ...near].map(c => c && venueOf(c)).filter(Boolean);
+  box.hidden = !list.length; box.classList.toggle('same', !!same); if (!list.length) return;
+  box.replaceChildren(el('p', '', same ? 'มีสนามชื่อนี้แล้ว เปิดซ้ำไม่ได้' : 'มีสนามชื่อคล้ายกัน ใช่สนามเดียวกันหรือไม่'), ...list.map(v => {
+    const b = el('button', 'pick', v.code + ' — ' + v.name); b.type = 'button'; b.dataset.code = v.code;
+    b.append(el('small', '', (venueWhere(v) || 'ยังไม่ระบุพื้นที่') + ' (แตะเพื่อใช้สนามนี้)')); b.onclick = () => venueForm(v); return b;
+  }));
+  if (ask) { const f = el('div', 'foot'), b = el('button', 'btn line', 'ไม่ใช่ บันทึก “' + $('vn-name').value.trim() + '”'); b.type = 'button'; b.id = 'vn-sure'; b.onclick = () => venueSend(b, true); f.append(b); box.append(f); box.scrollIntoView({ block: 'center' }); }
+}
+$('vn-name').addEventListener('input', () => { vnRun++; venueLike('', []); clearTimeout(vnTimer); vnTimer = setTimeout(venueNext, 350); });
+$('vn-p').onchange = () => { geoCascade($('vn-p').value, '', ''); venueNext(); };
+$('vn-a').onchange = () => { geoCascade($('vn-p').value, $('vn-a').value, ''); venueNext(); };
+$('vn-t').onchange = venueNext;
+$('vn-cancel').onclick = () => venueForm();
+$('f-venue').addEventListener('submit', ev => { ev.preventDefault(); venueSend($('f-venue').querySelector('button.btn:not(.line)'), false); });
+function venueSend(btn, sure) {
+  return run({ querySelector: () => $('venue-err') }, btn, 'กำลังบันทึก', async () => {
+    if (!GEO && !await loadGeo()) throw new Error('ยังโหลดข้อมูลจังหวัดไม่ได้ จึงยังไม่บันทึก ตรวจอินเทอร์เน็ตแล้วกดอีกครั้ง');
+    clearTimeout(vnTimer); vnRun++;
+    let o; try { o = await api('venueSave', { sure, id: $('vn-id').value, name: $('vn-name').value, prefix: $('vn-prefix').value, p: $('vn-p').value, a: $('vn-a').value, t: $('vn-t').value }); }
+    catch (e) { if (e.code === 'same') venueNext(); throw e; }
+    if (o.near) { venueOpts = o.venues; return venueLike('', o.near, true); }
+    venueNew(o); venueForm(); vnOk(o.from && o.from !== o.code ? 'เปลี่ยนรหัสสนามจาก ' + o.from + ' เป็น ' + o.code + ' ให้สมาชิกทุกคนแล้ว' : 'บันทึกสนามแล้ว รหัส ' + o.code);
     if (o.matches && o.matches.rows.length) openMatch(o.matches, 'มีสมาชิกพิมพ์ชื่อสนามคล้ายกับที่เพิ่งบันทึก ถ้าตรงแล้วกดยืนยัน ถ้ายังไม่ตรง แตะช่องแล้วเลือกใหม่ หรือพิมพ์รหัสหรือชื่อสนามเพื่อค้น');
   });
-});
+}
+/* นำเข้าจังหวัด อำเภอ ตำบล จาก Excel : อ่านและตรวจในเครื่องก่อน กดบันทึกแล้วจึงส่ง */
+async function unzip(buf) {
+  const d = new DataView(buf), u = new Uint8Array(buf); let e = u.length - 22;
+  while (e >= 0 && d.getUint32(e, true) !== 0x06054b50) e--;
+  if (e < 0) throw new Error('ไฟล์นี้ไม่ใช่ .xlsx ถ้าเป็นไฟล์ .xls รุ่นเก่า เปิดใน Excel แล้วบันทึกเป็น .xlsx หรือ CSV');
+  const files = {}; let at = d.getUint32(e + 16, true);
+  for (let i = d.getUint16(e + 10, true); i > 0; i--) {
+    const n = d.getUint16(at + 28, true); files[new TextDecoder().decode(u.subarray(at + 46, at + 46 + n))] = [d.getUint16(at + 10, true), d.getUint32(at + 20, true), d.getUint32(at + 42, true)];
+    at += 46 + n + d.getUint16(at + 30, true) + d.getUint16(at + 32, true);
+  }
+  return { names: Object.keys(files), text: async name => {
+    const f = files[name]; if (!f) return '';
+    const from = f[2] + 30 + d.getUint16(f[2] + 26, true) + d.getUint16(f[2] + 28, true), raw = u.subarray(from, from + f[1]);
+    if (f[0] === 0) return new TextDecoder().decode(raw);
+    if (typeof DecompressionStream === 'undefined') throw new Error('เบราว์เซอร์นี้เปิดไฟล์ .xlsx ไม่ได้ อัปเดตเบราว์เซอร์ หรือบันทึกเป็น CSV แล้วเลือกใหม่');
+    return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+  } };
+}
+async function xlsxSheets(buf) {
+  const z = await unzip(buf), xml = s => new DOMParser().parseFromString(s, 'application/xml'), all = (n, t) => [...n.getElementsByTagNameNS('*', t)];
+  const words = n => all(n, 't').filter(t => t.parentNode.localName !== 'rPh').map(t => t.textContent).join('');
+  const ss = await z.text('xl/sharedStrings.xml'), strs = ss ? all(xml(ss), 'si').map(words) : [], out = [];
+  const rel = {}, tabs = all(xml(await z.text('xl/workbook.xml')), 'sheet'); all(xml(await z.text('xl/_rels/workbook.xml.rels')), 'Relationship').forEach(r => { const t = r.getAttribute('Target') || ''; rel[r.getAttribute('Id')] = t[0] === '/' ? t.slice(1) : 'xl/' + t; });
+  for (const [i, tab] of tabs.entries()) out.push({ name: tab.getAttribute('name') || 'แผ่นงาน ' + (i + 1), rows: all(xml(await z.text(rel[tab.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships', 'id') || tab.getAttribute('r:id')] || '') || '<x/>'), 'row').map(r => {
+    const row = []; let next = 0;
+    all(r, 'c').forEach(c => {
+      const ref = (c.getAttribute('r') || '').replace(/\d/g, ''), at = ref ? [...ref].reduce((s, x) => s * 26 + x.charCodeAt(0) - 64, 0) - 1 : next, v = all(c, 'v')[0], t = c.getAttribute('t');
+      row[at] = (t === 's' ? strs[+(v && v.textContent)] || '' : t === 'inlineStr' ? words(c) : v ? v.textContent : '').trim(); next = at + 1;
+    });
+    return Array.from(row, x => x || '');
+  }) });
+  return out;
+}
+function csvRows(buf) {
+  let s; try { s = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { s = new TextDecoder('windows-874').decode(buf); }
+  const first = s.split('\n')[0], sep = [',', ';', '\t'].sort((a, b) => first.split(b).length - first.split(a).length)[0];
+  const rows = [[]]; let cur = '', q = false;
+  for (let i = 0; i < s.length; i++) {
+    const c = s[i];
+    if (q) { if (c === '"') { if (s[i + 1] === '"') { cur += c; i++; } else q = false; } else cur += c; }
+    else if (c === '"') q = true;
+    else if (c === sep) { rows[rows.length - 1].push(cur.trim()); cur = ''; }
+    else if (c === '\n') { rows[rows.length - 1].push(cur.trim()); cur = ''; rows.push([]); }
+    else if (c !== '\r') cur += c;
+  }
+  rows[rows.length - 1].push(cur.trim()); return rows;
+}
+const GEO_FIELDS = ['รหัสจังหวัด', 'ชื่อจังหวัด', 'รหัสอำเภอ/เขต', 'ชื่ออำเภอ/เขต', 'รหัสตำบล/แขวง', 'ชื่อตำบล/แขวง'];
+// เดาคู่คอลัมน์จากหัวตารางและข้อมูลข้างใต้ (คอลัมน์ที่เป็นตัวเลข = รหัส) ผู้ใช้แก้คู่ได้
+function geoCols(rows) {
+  const LV = [/จังหวัด|province|changwat/i, /อำเภอ|เขต|district|amphoe|amphur/i, /ตำบล|แขวง|sub.?district|tambon|tumbon/i], isCode = /รหัส|code|id$/i;
+  let best = null;
+  for (let i = 0; i < Math.min(15, rows.length); i++) {
+    const col = [-1, -1, -1, -1, -1, -1];
+    rows[i].forEach((h, c) => {
+      const lv = LV[2].test(h) ? 2 : LV[1].test(h) ? 1 : LV[0].test(h) ? 0 : -1; if (lv < 0 || h.length > 40) return;
+      const some = rows.slice(i + 1, i + 40).map(r => r[c]).filter(Boolean), k = lv * 2 + ((some.length ? some.every(x => /^[\d๐-๙.\s]+$/.test(x)) : isCode.test(h)) ? 0 : 1); if (col[k] < 0) col[k] = c;
+    });
+    const n = col.filter(c => c >= 0).length; if (n > 1 && (!best || n > best.n)) best = { n, head: i + 1, col };
+  }
+  return best || { n: 0, head: rows.length && !/\d/.test(rows[0][0] || '') ? 1 : 0, col: [0, 1, 2, 3, 4, 5].map(c => rows.slice(0, 20).some(r => r[c]) ? c : -1) };
+}
+// รหัสเต็ม (71 / 7101 / 710101 หรือเติม 00 ท้าย) และรหัสสั้น (71 / 1 / 1) ให้เหลือส่วนละ 2 หลัก
+function geoCode(v, up) {
+  const s = String(v).replace(/\.0+$/, '').replace(/[๐-๙]/g, c => c.charCodeAt(0) - 0x0E50).replace(/\s/g, ''); if (!/^\d+$/.test(s)) return '';
+  if (s.length <= 2) return s.padStart(2, '0');
+  const at = up.length; return s.startsWith(up) && s.length >= at + 2 && /^0*$/.test(s.slice(at + 2)) ? s.slice(at, at + 2) : '';
+}
+function geoParse(rows, map) {
+  const { head: from, col } = map, digits = s => String(s).replace(/\.0+$/, '').replace(/[๐-๙]/g, c => c.charCodeAt(0) - 0x0E50).replace(/\D/g, ''), out = [], seen = new Map(), names = {}, bad = []; let last = ['', '', '', ''], same = 0, old = 0;
+  rows.slice(from).forEach((r, i) => {
+    const c = col.map(k => String(r[k] || '').replace(/\s+/g, ' ').trim()), line = from + i + 1; if (!c.some(Boolean)) return;
+    // ไฟล์ไม่มีคอลัมน์รหัสชั้นบน แต่รหัสชั้นล่างเป็นรหัสเต็ม : ดึงจากรหัสเต็ม
+    if (col[2] < 0 && digits(c[4]).length >= 6) c[2] = digits(c[4]).slice(0, 4);
+    if (col[0] < 0) c[0] = (digits(c[2]).length >= 4 ? digits(c[2]) : digits(c[4]).length >= 6 ? digits(c[4]) : '').slice(0, 2);
+    if (!c[0] && !c[1]) { c[0] = last[0]; c[1] = last[1]; if (!c[2] && !c[3]) { c[2] = last[2]; c[3] = last[3]; } }   // ช่องที่ผสานไว้
+    last = c.slice(0, 4);
+    if (/\*$/.test(c[3]) || /\*$/.test(c[5])) { old++; return; }   // พื้นที่ที่ยกเลิกแล้ว
+    const p = geoCode(c[0], ''), a = c[2] ? geoCode(c[2], p) : '', t = c[4] ? geoCode(c[4], p + a) : '';
+    const why = !p ? 'รหัสจังหวัด “' + c[0] + '”' : !c[1] ? 'ไม่มีชื่อจังหวัด' : c[2] && !a ? 'รหัสอำเภอ/เขต “' + c[2] + '”' : !c[2] !== !c[3] ? 'อำเภอ/เขตไม่ครบทั้งรหัสและชื่อ' : c[4] && !t ? 'รหัสตำบล/แขวง “' + c[4] + '”' : !c[4] !== !c[5] ? 'ตำบล/แขวงไม่ครบทั้งรหัสและชื่อ' : c[4] && !c[2] ? 'มีตำบล/แขวงแต่ไม่มีอำเภอ/เขต' : '';
+    if (why) { bad.push([line, why]); return; }
+    const row = [p, c[1], a, c[3], t, c[5]], key = p + '-' + a + '-' + t;
+    for (const [k, n] of [[p, c[1]], [p + '-' + a, c[3]]]) { if (names[k] && names[k] !== n) { bad.push([line, 'รหัส ' + k.replace('-', '') + ' มีสองชื่อ “' + names[k] + '” กับ “' + n + '”']); return; } }
+    if (seen.has(key)) { if (seen.get(key) === c[5]) same++; else bad.push([line, 'รหัส ' + p + a + t + ' ซ้ำกับ “' + seen.get(key) + '”']); return; }
+    names[p] = c[1]; if (a) names[p + '-' + a] = c[3]; seen.set(key, c[5]); out.push(row);
+  });
+  return { rows: out, bad, same, old };
+}
+function geoTree(rows) {
+  const out = []; rows.forEach(r => {
+    let P = geoAt(out, r[0]); if (!P) out.push(P = [r[0], r[1], []]); if (!r[2]) return;
+    let A = geoAt(P[2], r[2]); if (!A) P[2].push(A = [r[2], r[3], []]); if (r[4]) A[2].push([r[4], r[5]]);
+  }); return out;
+}
+$('geo-pick').onclick = () => $('geo-file').click();
+$('geo-file').onchange = () => {
+  const f = $('geo-file').files[0]; if (!f) return;
+  setErr2($('geo-err'), ''); $('geo-check').hidden = true; vnOk('');
+  run({ querySelector: () => $('geo-err') }, $('geo-pick'), 'กำลังอ่านไฟล์', async () => {
+    const buf = await f.arrayBuffer(), all = /\.(csv|txt)$/i.test(f.name) ? [{ name: 'CSV', rows: csvRows(buf) }] : await xlsxSheets(buf), sheets = all.filter(s => s.rows.some(r => r.filter(Boolean).length > 1));
+    if (!sheets.length) throw new Error('ไม่พบตารางข้อมูลในไฟล์นี้');
+    sheets.forEach(s => { s.map = geoCols(s.rows); s.got = geoParse(s.rows, s.map).rows.length; });
+    geoMatch(f.name, sheets, sheets.reduce((a, b) => b.got > a.got || (b.got === a.got && b.map.n > a.map.n) ? b : a));
+  }).finally(() => { $('geo-file').value = ''; });
+};
+const colName = c => (c > 25 ? String.fromCharCode(64 + Math.floor(c / 26)) : '') + String.fromCharCode(65 + c % 26);
+const geoSig = s => s.rows.slice(0, 15).find(r => r.filter(Boolean).length > 1).join('|').slice(0, 300);
+// สนามที่เปิดไว้แล้ว เทียบกับข้อมูลชุดใหม่
+function geoClash(tree) {
+  return venueOpts.filter(v => v.p).map(v => {
+    const P = geoAt(tree, v.p), A = P && v.a ? geoAt(P[2], v.a) : null, T = A && v.t ? geoAt(A[2], v.t) : null, id = v.code + ' ' + v.name;
+    if (!P || (v.a && !A) || (v.t && !T)) return id + ' ใช้พื้นที่รหัส ' + v.p + v.a + v.t + ' (' + venueWhere(v) + ') ซึ่งไม่มีในไฟล์';
+    const now = [T && T[1], A && A[1], P[1]].filter(Boolean).join(', '); return now !== venueWhere(v) ? id + ' ในระบบเป็น “' + venueWhere(v) + '” ในไฟล์เป็น “' + now + '”' : '';
+  }).filter(Boolean);
+}
+/* จับคู่คอลัมน์ในไฟล์กับช่องในระบบ : เดาให้ก่อน แก้ได้ เห็นผลทันที แล้วจึงบันทึก */
+function geoMatch(fname, sheets, cur) {
+  const box = $('geo-check'), map = el('div', 'geo-map'), res = el('div'), foot = el('div', 'role-row'), ok = el('button', 'btn', 'บันทึกเข้าระบบ'), no = el('button', 'text-btn', 'ยกเลิก'); let got = null;
+  ok.type = no.type = 'button'; ok.id = 'geo-save'; no.onclick = () => { box.hidden = true; };
+  const pick = (label, opts, value, on) => { const l = el('label', '', label), s = el('select'); s.append(...opts.map(([v, t]) => { const o = el('option', '', t); o.value = v; return o; })); s.value = value; s.onchange = () => on(+s.value); l.append(s); return l; };
+  const draw = () => {
+    const { rows, map: m } = cur, wide = Math.min(60, rows.slice(0, 60).reduce((n, r) => Math.max(n, r.length), 0));
+    const cols = [[-1, 'ไม่มีในไฟล์'], ...Array.from({ length: wide }, (_, c) => { const h = m.head ? rows[m.head - 1][c] : '', ex = (rows.slice(m.head).find(r => r[c]) || [])[c]; return [c, colName(c) + ': ' + (h || 'ไม่มีหัว') + (ex ? ' (เช่น ' + ex + ')' : '')]; })];
+    map.replaceChildren(
+      ...(sheets.length > 1 ? [pick('แผ่นงาน', sheets.map((s, i) => [i, s.name]), sheets.indexOf(cur), i => { cur = sheets[i]; draw(); })] : []),
+      pick('แถวหัวตาราง', [[0, 'ไม่มีหัวตาราง'], ...rows.slice(0, 15).map((r, i) => [i + 1, 'แถว ' + (i + 1) + ': ' + (r.filter(Boolean).slice(0, 3).join(', ') || 'ว่าง')])], m.head, v => { m.head = v; draw(); }),
+      ...(sheets.length > 1 ? [] : [el('span')]),
+      ...GEO_FIELDS.map((t, k) => { const l = pick(t, cols, m.col[k], v => { m.col[k] = v; draw(); }); l.firstElementChild.dataset.k = k; return l; }));
+    const c = m.col, twice = c.findIndex((x, i) => x >= 0 && c.indexOf(x) !== i), need = [];
+    if (c[1] < 0) need.push(GEO_FIELDS[1]); if (c[0] < 0 && c[2] < 0 && c[4] < 0) need.push(GEO_FIELDS[0]);
+    [2, 4].forEach(k => { if (c[k] >= 0 && c[k + 1] < 0) need.push(GEO_FIELDS[k + 1]); if (c[k + 1] >= 0 && c[k] < 0 && !(k === 2 && c[4] >= 0)) need.push(GEO_FIELDS[k]); });
+    map.querySelectorAll('select[data-k]').forEach(s => s.classList.toggle('miss', need.includes(GEO_FIELDS[s.dataset.k]) || (twice >= 0 && c[s.dataset.k] === c[twice])));
+    const why = twice >= 0 ? 'คอลัมน์ ' + colName(c[twice]) + ' ถูกเลือกซ้ำสองช่อง' : need.length ? 'ยังไม่ได้จับคู่ ' + need.join(' และ ') : '';
+    got = why ? null : geoParse(rows, m); ok.disabled = !got || !got.rows.length;
+    if (!got || !got.rows.length) { res.replaceChildren(el('p', 'bad', why || 'จับคู่แบบนี้แล้วอ่านข้อมูลไม่ได้เลย' + (got.bad[0] ? ' เช่น แถว ' + got.bad[0][0] + ' ' + got.bad[0][1] : '') + ' ลองเปลี่ยนคอลัมน์หรือแถวหัวตาราง')); return; }
+    const tree = geoTree(got.rows), ul = el('ul'), ex = got.rows.find(r => r[4]) || got.rows[0], see = el('div', 'geo-see'), tb = el('table'), clash = geoClash(tree);
+    const line = (t, cells) => { const tr = el('tr'); tr.append(...cells.map(x => el(t, '', x || '-'))); return tr; };
+    tb.append(line('th', GEO_FIELDS), ...got.rows.slice(0, 4).map(r => line('td', r))); see.append(tb);
+    ul.append(el('li', '', 'พบ ' + geoCount(tree)), el('li', '', 'ตัวอย่าง: ' + ex.filter((x, i) => i % 2 && x).join(' / ') + ' สนามแรกจะได้รหัส ' + ex[0] + ex[2] + ex[4] + '1'));
+    if (got.same) ul.append(el('li', '', 'แถวซ้ำกัน ' + got.same + ' แถว รวมเป็นแถวเดียว'));
+    if (got.old) ul.append(el('li', '', 'พื้นที่ที่ยกเลิกแล้ว (มี * ท้ายชื่อ) ' + got.old + ' แถว ไม่นำเข้า'));
+    const bad = (list, head) => { if (list.length) ul.append(el('li', 'bad', head + list.slice(0, 5).join(', ') + (list.length > 5 ? ' และอื่น ๆ' : ''))); };
+    bad(got.bad.map(b => 'แถว ' + b[0] + ' ' + b[1]), 'อ่านไม่ได้ ' + got.bad.length + ' แถว จะไม่ถูกนำเข้า: ');
+    bad(clash, 'สนามที่เปิดไว้แล้วไม่ตรงกับไฟล์ ' + clash.length + ' สนาม (รหัสสนามไม่เปลี่ยน แก้พื้นที่ได้ที่ปุ่มแก้ไขของสนาม): ');
+    res.replaceChildren(see, ul);
+  };
+  try { const s = JSON.parse(localStorage.getItem('wr_geomap') || '{}'); sheets.forEach(x => { const m = s[geoSig(x)]; if (m) x.map = m; }); } catch {}   // ไฟล์หน้าตาเดิม ใช้คู่ที่เคยบันทึก
+  ok.onclick = () => run({ querySelector: () => $('geo-err') }, ok, 'กำลังบันทึก', async () => {
+    geoKeep(await api('geoImport', { rows: got.rows })); try { localStorage.setItem('wr_geomap', JSON.stringify({ [geoSig(cur)]: cur.map })); } catch {}
+    box.hidden = true; geoShow(); venueForm(); vnOk('นำเข้าแล้ว ' + geoCount(GEO));
+  });
+  foot.append(ok, no); box.replaceChildren(el('b', '', fname), el('p', 'hint', 'จับคู่คอลัมน์ในไฟล์กับช่องในระบบ ระบบเดาให้แล้ว ตรวจให้ตรงก่อนบันทึก'), map, res, foot); draw(); box.hidden = false;
+}
 $('f-adminpass').addEventListener('submit', ev => {
   ev.preventDefault();
   run($('panel-admin'), $('f-adminpass').querySelector('button.btn'), 'กำลังบันทึก', async () => {
@@ -2739,9 +2992,50 @@ function applyConfig() {
 
 // รายชื่อสนามมาถึงหลังเปิดฟอร์ม : เปลี่ยนรหัสในช่องเป็นชื่อเต็ม
 function fillVenueSelects() {
-  document.querySelectorAll('[data-vbox] input[type=hidden]').forEach(x => { if (x.value) x.parentNode.querySelector('input.f').value = venueLabel(x.value); });
+  document.querySelectorAll('[data-vbox] input[type=hidden]').forEach(x => { if (!x.value) return; const v = venueOf(x.value); if (v) x.value = v.code; x.parentNode.querySelector('input.f').value = venueLabel(x.value); });
+  document.querySelectorAll('[data-vbox]:not([data-strict])').forEach(geoBar);
 }
-const venueLabel = code => { const v = venueOpts.find(x => x.code === code); return v ? v.code + ' — ' + v.name : code; };
+/* จังหวัด อำเภอ ตำบล เหนือช่องสนาม : ใช้กรองชื่อสนามเท่านั้น ไม่บันทึกเป็นข้อมูลสมาชิก
+   เลือกช่องไหนก่อนก็ได้ มีเฉพาะพื้นที่ที่มีสนามแล้ว */
+const GEO_KEYS = [v => v.p, v => v.p && v.a ? v.p + '-' + v.a : '', v => v.t ? v.p + '-' + v.a + '-' + v.t : ''];
+const geoHit = (v, f) => GEO_KEYS.every((k, i) => !f[i] || k(v) === f[i]);
+const thSort = (a, b) => a[1].localeCompare(b[1], 'th');
+function geoOpts(sel, first, list, value) {
+  sel.replaceChildren(...[['', first], ...list].map(([v, t]) => { const o = el('option', '', t); o.value = v; return o; }));
+  sel.value = list.some(x => x[0] === value) ? value : '';
+}
+function geoBar(box) {
+  let bar = box.previousElementSibling; bar = bar && bar.matches('.vb-geo') ? bar : null;
+  if (!venueOpts.some(v => v.p)) { if (bar) bar.remove(); return; }
+  if (!bar) {
+    bar = el('div', 'vb-geo'); bar.dataset.geobar = '';
+    ['จังหวัด', 'อำเภอ/เขต', 'ตำบล/แขวง'].forEach((t, i) => { const l = el('label', '', t), s = el('select', 'f'); s.dataset.lv = i; l.append(s); bar.append(l); });
+    box.before(bar);
+  }
+  geoFill(bar);
+}
+const geoPick = bar => [...bar.querySelectorAll('select')].map(s => s.value);
+function geoFill(bar) {
+  const sels = [...bar.querySelectorAll('select')], f = geoPick(bar);
+  sels.forEach((s, i) => {
+    const up = f.map((x, n) => n < i ? x : ''), seen = {}, names = {};
+    venueOpts.forEach(v => { const k = GEO_KEYS[i](v); if (k && geoHit(v, up)) { seen[k] = v; } });
+    const nm = v => [v.pn, v.an, v.tn][i];
+    Object.values(seen).forEach(v => { names[nm(v)] = (names[nm(v)] || 0) + 1; });
+    // ชื่อซ้ำกันต่างพื้นที่ : บอกอำเภอหรือจังหวัดกำกับ
+    geoOpts(s, 'ทั้งหมด', Object.entries(seen).map(([k, v]) => [k, nm(v) + (names[nm(v)] > 1 ? ' (' + (i === 2 ? v.an + ', ' : '') + v.pn + ')' : '')]).sort(thSort), f[i]);
+  });
+}
+document.addEventListener('change', e => {
+  const bar = e.target.closest && e.target.closest('[data-geobar]'); if (!bar) return;
+  const sels = [...bar.querySelectorAll('select')], at = +e.target.dataset.lv, val = e.target.value;
+  if (val) { const p = val.split('-'); for (let i = 0; i < at; i++) sels[i].value = p.slice(0, i + 1).join('-'); }   // เลือกตำบลก่อน อำเภอกับจังหวัดตามมาเอง
+  for (let i = at + 1; i < 3; i++) if (!val || !sels[i].value.startsWith(val + '-')) sels[i].value = '';
+  geoFill(bar); vbShow(bar.nextElementSibling, true);
+});
+const geoText = v => { const w = venueWhere(v); return w ? el('small', '', w) : null; };
+const venueLabel = code => { const v = venueOf(code); return v ? v.code + ' — ' + v.name : code; };
+const venueWhere = v => [v.tn, v.an, v.pn].filter(Boolean).join(', ');
 const vkey = s => String(s).toLowerCase().replace(/[\s—–-]+/g, '');
 function venueFind(text) { const k = vkey(text); return k ? venueOpts.find(v => vkey(v.code) === k || vkey(v.name) === k || vkey(v.code + v.name) === k) : null; }
 function setVenue(input, code, text) {
@@ -2751,8 +3045,10 @@ function setVenue(input, code, text) {
 /* ช่องสนามทุกช่อง : แตะแล้วเลือกคำทั้งหมดและเปิดรายการ พิมพ์รหัสหรือชื่อเพื่อกรอง */
 function vbShow(box, all) {
   const input = box.querySelector('input.f'), list = box.querySelector('.vb-list'), strict = 'strict' in box.dataset, k = all ? '' : vkey(input.value);
-  const hits = venueOpts.filter(v => !k || vkey(v.code + v.name).includes(k));
-  list.replaceChildren(...hits.map(v => { const b = el('button', '', v.code + ' — ' + v.name); b.type = 'button'; b.tabIndex = -1; b.dataset.code = v.code; b.setAttribute('role', 'option'); return b; }));
+  const bar = box.previousElementSibling, f = bar && bar.matches('[data-geobar]') ? geoPick(bar) : ['', '', ''], filtered = f.some(Boolean);
+  const named = venueOpts.filter(v => !k || vkey(v.code + v.name).includes(k)), near = named.filter(v => geoHit(v, f)), out = filtered && !near.length && named.length > 0, hits = out ? named : near;
+  list.replaceChildren(...hits.map(v => { const b = el('button', '', v.code + ' — ' + v.name); b.type = 'button'; b.tabIndex = -1; b.dataset.code = v.code; b.setAttribute('role', 'option'); const w = geoText(v); if (w) b.append(w); return b; }));
+  if (out) list.prepend(el('p', '', 'ไม่มีชื่อนี้ในพื้นที่ที่เลือก พบในพื้นที่อื่น'));
   if (!hits.length) list.append(el('p', '', !venueOpts.length ? 'ยังไม่มีสนามในระบบ' + (strict ? '' : ' พิมพ์ชื่อสนามได้เลย') : strict ? 'ไม่พบสนามนี้ พิมพ์รหัสหรือชื่ออื่น' : 'ไม่มีในรายการ ระบบจะเก็บชื่อที่พิมพ์ไว้'));
   document.querySelectorAll('.vb-list').forEach(l => { if (l !== list) l.hidden = true; });
   list.hidden = false; input.setAttribute('aria-expanded', 'true');
@@ -2761,7 +3057,7 @@ function vbHide(box) { box.querySelector('.vb-list').hidden = true; box.querySel
 const vbOf = e => e.target.closest && e.target.closest('[data-vbox]');
 document.addEventListener('focusin', e => { const b = vbOf(e); if (b && e.target.matches('input.f')) vbShow(b, true); });
 document.addEventListener('click', e => {
-  const b = vbOf(e); if (!b) { document.querySelectorAll('[data-vbox]').forEach(x => { if (!x.querySelector('.vb-list').hidden) vbHide(x); }); return; }
+  const b = vbOf(e); if (!b) { if (e.target.closest && e.target.closest('[data-geobar]')) return; document.querySelectorAll('[data-vbox]').forEach(x => { if (!x.querySelector('.vb-list').hidden) vbHide(x); }); return; }
   const o = e.target.closest('.vb-list button'), input = b.querySelector('input.f');
   if (o) { setVenue(input, o.dataset.code); vbHide(b); b.dispatchEvent(new CustomEvent('venue', { bubbles: true })); return; }
   if (e.target.closest('.vb-go')) { if (b.querySelector('.vb-list').hidden || document.activeElement !== input) { input.focus(); vbShow(b, true); } else vbHide(b); return; }
@@ -2787,7 +3083,7 @@ document.addEventListener('keydown', e => {
   } else if (e.key === 'Enter' && !list.hidden && at >= 0) { e.preventDefault(); opts[at].click(); }
   else if (e.key === 'Escape' && !list.hidden) { e.preventDefault(); vbHide(b); }
 });
-document.addEventListener('reset', e => e.target.querySelectorAll('[data-vbox] input[type=hidden]').forEach(x => { x.value = ''; }));
+document.addEventListener('reset', e => { e.target.querySelectorAll('[data-vbox] input[type=hidden]').forEach(x => { x.value = ''; }); e.target.querySelectorAll('[data-geobar]').forEach(b => setTimeout(() => geoFill(b))); });
 // แตะช่องแก้ไข : เลือกข้อความเดิมทั้งหมด พร้อมพิมพ์ทับ
 let selFresh = null;   // ช่องที่เพิ่งแตะและยังไม่ได้พิมพ์
 const selAll = t => { t.select(); try { t.setSelectionRange(0, t.value.length); } catch { /* ช่องอีเมลไม่รองรับ ใช้ select() พอ */ } };
