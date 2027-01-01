@@ -287,7 +287,11 @@ body[data-style="b"]{
     #F7F5FF;
   background-attachment:fixed;
 }
-main{ padding-bottom:86px }   /* เผื่อแถบล่าง */
+main{ padding-bottom:1rem }
+footer{ padding-bottom:calc(.8rem + var(--navh,0px)) !important }   /* เผื่อแถบล่าง : --navh คือความสูงจริงของแถบ (วัดใน navSpace) ข้อความท้ายหน้าและเวอร์ชันจึงไม่ถูกบัง */
+.nav-item{ min-width:0 } .nav-lb{ text-align:center; line-height:1.2 }
+@media (max-width:759px){ .appnav{ align-items:stretch !important; gap:0 !important } .nav-item{ justify-content:flex-start; padding-left:0; padding-right:0 } .nav-item[data-nav=qr]{ flex:1.35 } .nav-item:not([data-nav=qr]) .nav-lb{ white-space:nowrap } }
+@media (max-width:370px){ .appnav .nav-lb{ font-size:.62rem !important } }
 
 /* ---- หัวหน้าแรก ---- */
 #v-home{ display:block }
@@ -447,7 +451,7 @@ body[data-style="b"] .nav-lb{ font-size:.68rem }
 .m-login summary{cursor:pointer;font-weight:700;font-size:.85rem;color:var(--track)}
 /* หน้าเพลงสูงพอดีจอ : ส่วนบนอยู่นิ่ง เลื่อนเฉพาะรายชื่อเพลง */
 body[data-view="music"]{height:100vh;height:100dvh;overflow:hidden}
-body[data-view="music"] main{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:calc(68px + env(safe-area-inset-bottom)) !important}
+body[data-view="music"] main{flex:1;min-height:0;display:flex;flex-direction:column;padding-bottom:max(calc(68px + env(safe-area-inset-bottom)), var(--navh,0px)) !important}
 body[data-view="music"] footer{display:none}
 body[data-view="music"] #v-music{flex:1;min-height:0;display:flex;flex-direction:column}
 .m-top{flex:0 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;margin:0 -.4rem;padding:0 .4rem}
@@ -799,7 +803,6 @@ dialog{border-radius:18px}
       <div class="home-title">DATA WERUN KAN</div>
       <div class="home-acts" id="home-acts">
         <button type="button" class="install-chip" id="home-install" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10M8 11l4 4 4-4M5 20h14"/></svg><span>ติดตั้งแอป</span></button>
-        <button type="button" class="install-chip alt" id="home-qr" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/></svg>เปิดบาร์โค้ดให้เพื่อนติดตั้งแอป</button>
       </div>
     </div>
     <div class="home-grid">
@@ -1283,6 +1286,7 @@ dialog{border-radius:18px}
     <button type="button" class="nav-item" data-nav="alerts"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><span class="nav-lb">แจ้งเตือน</span></button>
     <button type="button" class="nav-item" data-nav="profile"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/></svg></span><span class="nav-lb">โปรไฟล์</span></button>
     <button type="button" class="nav-item" data-nav="share"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg></span><span class="nav-lb">แชร์</span></button>
+    <button type="button" class="nav-item" data-nav="qr"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/></svg></span><span class="nav-lb">ติดตั้งแอปให้เพื่อน</span></button>
   </nav>
 </main>
 
@@ -1548,7 +1552,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '8.4';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '8.5';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -2235,8 +2239,8 @@ const inApp = () => navigator.standalone === true || APP_MODES.some(m => matchMe
 let installEvent = null, autoGet = false, foundApp = false;   // foundApp = เบราว์เซอร์ยืนยันว่าเครื่องนี้ติดตั้งแล้ว
 
 const hasApp = () => !installEvent && (foundApp || wasInstalled.get());
-// ปุ่มติดตั้งและบาร์โค้ด : มีในเบราว์เซอร์เสมอ ไม่มีเมื่อเปิดจากแอป
-function showInstallButton() { $('install').hidden = $('home-install').hidden = $('home-qr').hidden = $('home-acts').hidden = inApp(); }
+// ปุ่มติดตั้ง : มีในเบราว์เซอร์เสมอ ไม่มีเมื่อเปิดจากแอป (บาร์โค้ดให้เพื่อนอยู่ในแถบเมนู มีทั้งสองแบบ)
+function showInstallButton() { $('install').hidden = $('home-install').hidden = $('home-acts').hidden = inApp(); }
 // บนคอมพิวเตอร์ พอติดตั้งเสร็จ หน้านี้ย้ายเข้าไปอยู่ในหน้าต่างแอปทันทีโดยไม่โหลดใหม่
 APP_MODES.forEach(m => { const q = matchMedia('(display-mode: ' + m + ')'); if (q.addEventListener) q.addEventListener('change', showInstallButton); });
 // มาจากบาร์โค้ด = ตั้งใจติดตั้ง
@@ -2319,7 +2323,7 @@ let barTimer = 0, tapGo = null;
 function bar(text, ms) { clearTimeout(barTimer); $('get-bar').textContent = text; $('get-bar').hidden = !text; if (text) barTimer = setTimeout(() => bar(''), ms || 5000); }
 document.addEventListener('click', e => {
   if (!tapGo || pageBusy()) return;
-  if (e.target.closest && e.target.closest('#install, #home-install, #home-qr, [data-nav=share]')) return;   // ปุ่มเหล่านี้ทำงานของตัวเอง
+  if (e.target.closest && e.target.closest('#install, #home-install, [data-nav=share], [data-nav=qr]')) return;   // ปุ่มเหล่านี้ทำงานของตัวเอง
   const fn = tapGo; tapGo = null; fn();
 }, true);
 async function promptNow(guide) {
@@ -2388,11 +2392,11 @@ function qrLib() {
     s.onload = ok; s.onerror = () => { s.remove(); no(new Error('โหลดบาร์โค้ดไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่ หรือกดแชร์ลิงก์แทน')); }; document.head.append(s);
   });
 }
-$('home-qr').onclick = async () => {
+async function openQr() {
   const u = new URL('./', location.href); u.search = '?install=1';
   setErr2($('qr-err'), ''); $('qr-box').replaceChildren(); $('qr-url').textContent = new URL('./', location.href).href; $('dlg-qr').showModal();
   try { await qrLib(); const q = qrcode(0, 'M'); q.addData(u.href); q.make(); $('qr-box').innerHTML = q.createSvgTag({ scalable: true, margin: 4 }); } catch (e) { setErr2($('qr-err'), e.message); }
-};
+}
 $('qr-share').onclick = () => shareApp();
 $('install').onclick = async () => {
   const b = $('install'); if (b.disabled) return;
@@ -3864,10 +3868,17 @@ function openMode(mode) {
 document.querySelectorAll('.mode[data-mode]').forEach(b => b.onclick = () => openMode(b.dataset.mode));
 document.querySelectorAll('.back-home').forEach(b => b.onclick = goHome);
 $('to-home').onclick = goHome;
+function navSpace() {
+  const r = $('appnav').getBoundingClientRect(), low = r.height && r.top > innerHeight / 2;
+  document.body.style.setProperty('--navh', (low ? Math.ceil(innerHeight - r.top) : 0) + 'px');
+}
+if (window.ResizeObserver) new ResizeObserver(navSpace).observe($('appnav'));
+addEventListener('resize', navSpace); navSpace();
 $('appnav').querySelectorAll('[data-nav]').forEach(b => b.onclick = () => {
   const k = b.dataset.nav, svg = b.querySelector('.nav-ic').innerHTML;
   if (k === 'home') return goHome();
   if (k === 'share') return shareApp();
+  if (k === 'qr') return openQr();
   if (k === 'profile') { navKey = 'profile'; return enterMember(); }
   if (k === 'activity') { navKey = 'activity'; return openSoon('กิจกรรม', 'peach', svg); }
   if (k === 'alerts') { navKey = 'alerts'; return openSoon('แจ้งเตือน', 'purple', svg); }
