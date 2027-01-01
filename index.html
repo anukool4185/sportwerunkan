@@ -360,6 +360,9 @@ body[data-style="b"] .nav-lb{ font-size:.68rem }
 .home-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin-top:.9rem} .home-acts .install-chip{margin:0;min-height:44px;padding:.5rem 1.15rem;font-size:.95rem} .install-chip[hidden]{display:none} .install-chip.alt{background:#fff;color:var(--track);box-shadow:0 2px 10px rgba(11,27,92,.14)}
 .install-chip svg{width:19px;height:19px;flex:none}
 #dlg-get,#dlg-qr{text-align:center} #dlg-get .logo{width:120px} #dlg-get h2{margin-bottom:.4rem} #dlg-get ol{text-align:left;font-size:1.08rem;line-height:1.6;margin:.8rem 0 0;padding-left:1.5rem} #dlg-get ol li{margin:.35rem 0} #dlg-get .stack{display:grid;gap:.6rem;margin-top:1.2rem} #dlg-get .stack .btn{width:100%} #dlg-get .text-btn{justify-self:center;min-height:44px}
+#dlg-tap{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:1.5rem;border:0;border-radius:0;background:linear-gradient(160deg,#FFE6DC,#F0E3FD 45%,#DCEBFF);color:var(--ink);text-align:center;cursor:pointer}
+#dlg-tap[open]{display:grid;place-content:center;justify-items:center;gap:1.4rem} #dlg-tap img{width:min(250px,60vw);height:auto} #dlg-tap .go{display:inline-flex;align-items:center;gap:.5rem;padding:.9rem 1.7rem;border-radius:999px;background:var(--gold,#FFD21F);font-weight:700;font-size:1.15rem} #dlg-tap:focus,#dlg-tap :focus-visible{outline:none}
+#get-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:45;width:max-content;max-width:calc(100% - 2rem);padding:.6rem 1.1rem;border-radius:999px;background:var(--ink);color:#fff;font-size:.95rem;font-weight:600;text-align:center;box-shadow:0 6px 20px rgba(11,27,92,.28);pointer-events:none}
 #qr-box{width:min(270px,70vw);margin:1rem auto .6rem;background:#fff} #qr-box svg{display:block;width:100%;height:auto} #qr-url{overflow-wrap:anywhere;font-size:.9rem}
 .install-chip:hover{filter:brightness(1.08)}
 
@@ -1342,6 +1345,8 @@ dialog{border-radius:18px}
   <div class="acts"><button class="btn line" data-close id="in-later">ไว้ทีหลัง</button></div>
 </dialog>
 
+<dialog id="dlg-tap" aria-labelledby="tp-go"><img src="logo.webp" alt="DATA WERUN KAN"><span class="go" id="tp-go" role="button" tabindex="0" autofocus></span></dialog>
+<div id="get-bar" role="status" hidden></div>
 <dialog id="dlg-get" aria-labelledby="gt-h">
   <img class="logo" src="logo.webp" alt="DATA WERUN KAN">
   <h2 id="gt-h">ติดตั้งแอป DATA WERUN KAN</h2>
@@ -1542,7 +1547,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '7.5';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '7.6';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -2242,7 +2247,7 @@ addEventListener('appinstalled', async () => {
   if (toldInstalled) return;   // บางเครื่องส่งสัญญาณซ้ำ แจ้งครั้งเดียวพอ
   toldInstalled = true;
   $('notice').onclose = $('ask').onclose = null;
-  ['notice', 'ask', 'dlg-install', 'dlg-get', 'dlg-qr'].forEach(i => { if ($(i).open) $(i).close(); });
+  ['notice', 'ask', 'dlg-install', 'dlg-get', 'dlg-qr', 'dlg-tap'].forEach(i => { if ($(i).open) $(i).close(); });
   // ไม่ขึ้นหน้าต่างแจ้ง : เปิดแอปให้เลย (บนคอมพิวเตอร์ เบราว์เซอร์เปิดหน้าต่างแอปให้เองอยู่แล้ว)
   if (isAndroid) { await pause(2500); openNow(); }   // รอ Android วางแอปให้เสร็จ
 });
@@ -2302,30 +2307,35 @@ function outsideUrl() {
   return 'x-safari-' + u.href;
 }
 
-/* เปิดลิงก์แล้วยังไม่ติดตั้ง : เปิดกล่องติดตั้งของเบราว์เซอร์ให้เลย ไม่มีหน้าของเราคั่น   ติดตั้งแล้ว : ไปที่แอปเลย
-   เบราว์เซอร์ยอมให้ทำทั้งสองอย่างต่อเมื่อมีการแตะหน้าจอ ถ้ายังไม่เคยแตะ ใช้การแตะครั้งแรกตรงไหนของหน้าก็ได้ */
-let onTap = null;
-const tapped = () => !!(navigator.userActivation && navigator.userActivation.isActive);
-document.addEventListener('click', e => {
-  if (!onTap || document.querySelector('dialog[open]') || !$('v-register').hidden || !$('v-edit').hidden) return;
-  if (e.target.closest && e.target.closest('#install, #home-install, #home-qr, [data-nav=share]')) return;   // ปุ่มเหล่านี้ทำงานของตัวเอง
-  const go = onTap; onTap = null; go();
-}, true);
+/* ตรวจทุกครั้งที่เปิดลิงก์   ยังไม่ติดตั้ง : เปิดกล่องติดตั้งของเบราว์เซอร์   ติดตั้งแล้ว : ไปที่แอปเลย
+   เบราว์เซอร์ยอมให้ทำทั้งสองอย่างต่อเมื่อเจ้าของเครื่องแตะหน้าจอ ถ้ายังไม่ได้แตะ ขึ้นหน้าเต็มจอที่แตะตรงไหนก็ได้ครั้งเดียว */
+const pageBusy = () => !!document.querySelector('dialog[open]') || document.hidden || !$('v-register').hidden || !$('v-edit').hidden;
+let barTimer = 0, tapGo = null;
+function bar(text, ms) { clearTimeout(barTimer); $('get-bar').textContent = text; $('get-bar').hidden = !text; if (text) barTimer = setTimeout(() => bar(''), ms || 5000); }
+function tapPage(go, fn) {
+  if ($('dlg-tap').open) return;
+  tapGo = fn; $('tp-go').textContent = go; $('dlg-tap').showModal();
+}
+$('dlg-tap').onclick = () => { const fn = tapGo; tapGo = null; $('dlg-tap').close(); if (fn) fn(); };
+$('tp-go').onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('dlg-tap').click(); } };
 async function promptNow() {
-  const e = installEvent; if (!e || inApp()) return;
+  if (!installEvent || inApp()) return;
   autoGet = false;
-  if (!tapped() || document.querySelector('dialog[open]')) { onTap = askNow; return; }
-  askNow();
+  while (pageBusy() || (newVersion && newVersion !== laterVersion)) { await pause(700); if (!installEvent || inApp()) return; }   // ถามอัปเดตหรือกรอกข้อมูลอยู่ รอให้เสร็จก่อน
+  // สั่งเปิดกล่องติดตั้งทันทีเสมอ เบราว์เซอร์ที่ยอมจะขึ้นเลย ที่ไม่ยอม (Chrome ต้องมีการแตะก่อน) จึงขึ้นหน้าแตะครั้งเดียว
+  await askNow();
+  if (installEvent && !inApp() && !pageBusy()) tapPage('แตะหน้าจอเพื่อติดตั้งแอป', askNow);
 }
 async function askNow() {
   const e = installEvent; if (!e) return;
   installEvent = null; try { await e.prompt(); } catch { installEvent = e; }
 }
-function openNow() {
+async function openNow() {
   if (inApp()) return;
-  onTap = () => openApp(true); openApp(true);   // ลองเปิดเลย ถ้าเบราว์เซอร์กันไว้ ใช้การแตะครั้งแรก
-  addEventListener('pagehide', () => { onTap = null; }, { once: true });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) onTap = null; }, { once: true });
+  let left = false; const gone = () => { if (document.hidden) left = true; };
+  document.addEventListener('visibilitychange', gone); openApp(true);
+  await pause(1500); document.removeEventListener('visibilitychange', gone);
+  if (!left && !pageBusy()) tapPage('แตะหน้าจอเพื่อเข้าแอป', () => openApp(true));   // เบราว์เซอร์ไม่ให้เปิดเอง
 }
 /* หน้าของเรา ใช้เฉพาะที่เบราว์เซอร์ไม่มีกล่องติดตั้งให้ : iPhone (Apple ให้เจ้าของเครื่องเพิ่มเอง) แอปแชต และตอนกดปุ่มติดตั้งแต่ Chrome ยังไม่พร้อม */
 let getGo = null, getSaved = false;
@@ -4494,7 +4504,9 @@ $('gu-file').onchange = async () => {
   if (isLine && !q.has('openExternalBrowser')) {
     const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1'); location.replace(u.href); return;
   }
-  checkUpdate();
+  const looked = checkUpdate();
+  // เพิ่งได้เวอร์ชันใหม่มา (หน้าเว็บได้รุ่นล่าสุดเสมอ จึงบอกให้รู้ แอปที่ติดตั้งจะถามก่อนอัปเดต)
+  try { const was = localStorage.getItem('runner-ver'); localStorage.setItem('runner-ver', APP_VERSION); if (was && was !== APP_VERSION) bar('อัปเดตเป็นเวอร์ชัน ' + APP_VERSION + ' แล้ว', 6000); } catch {}
   // ปลุกระบบและเตรียมรายชื่อไว้ก่อน การค้นครั้งแรกจะได้ไม่ช้า
   if (!store.get()) bib ? findBib() : loadCounts();
   initBio();
@@ -4504,7 +4516,7 @@ $('gu-file').onchange = async () => {
   applyStyle();
   // สแกน/ลิงก์ BIB หรือดีปลิงก์ ?member=1 เข้าโหมดสมาชิกเลย ที่เหลือมาหน้าแรกก่อน
   if (bib || q.has('member')) enterMember(); else goHome();
-  if (q.has('install') || !(bib || q.has('member'))) autoInstall(q.has('install'));
+  if (q.has('install') || !(bib || q.has('member'))) { await Promise.race([looked, pause(2500)]); autoInstall(q.has('install')); }
 })();
 </script>
 </body>
