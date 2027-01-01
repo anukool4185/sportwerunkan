@@ -1285,7 +1285,6 @@ dialog{border-radius:18px}
     <button type="button" class="nav-item" data-nav="activity"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5 6 4-13 2.5 7H21"/></svg></span><span class="nav-lb">กิจกรรม</span></button>
     <button type="button" class="nav-item" data-nav="alerts"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><span class="nav-lb">แจ้งเตือน</span></button>
     <button type="button" class="nav-item" data-nav="profile"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/></svg></span><span class="nav-lb">โปรไฟล์</span></button>
-    <button type="button" class="nav-item" data-nav="share"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="2.6"/><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="19" r="2.6"/><path d="M8.3 10.8l7.4-4.3M8.3 13.2l7.4 4.3"/></svg></span><span class="nav-lb">แชร์</span></button>
     <button type="button" class="nav-item" data-nav="qr"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/></svg></span><span class="nav-lb">ติดตั้งแอปให้เพื่อน</span></button>
   </nav>
 </main>
@@ -1552,7 +1551,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '8.5';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '8.6';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -2323,7 +2322,7 @@ let barTimer = 0, tapGo = null;
 function bar(text, ms) { clearTimeout(barTimer); $('get-bar').textContent = text; $('get-bar').hidden = !text; if (text) barTimer = setTimeout(() => bar(''), ms || 5000); }
 document.addEventListener('click', e => {
   if (!tapGo || pageBusy()) return;
-  if (e.target.closest && e.target.closest('#install, #home-install, [data-nav=share], [data-nav=qr]')) return;   // ปุ่มเหล่านี้ทำงานของตัวเอง
+  if (e.target.closest && e.target.closest('#install, #home-install, [data-nav=qr]')) return;   // ปุ่มเหล่านี้ทำงานของตัวเอง
   const fn = tapGo; tapGo = null; fn();
 }, true);
 async function promptNow(guide) {
@@ -3877,7 +3876,6 @@ addEventListener('resize', navSpace); navSpace();
 $('appnav').querySelectorAll('[data-nav]').forEach(b => b.onclick = () => {
   const k = b.dataset.nav, svg = b.querySelector('.nav-ic').innerHTML;
   if (k === 'home') return goHome();
-  if (k === 'share') return shareApp();
   if (k === 'qr') return openQr();
   if (k === 'profile') { navKey = 'profile'; return enterMember(); }
   if (k === 'activity') { navKey = 'activity'; return openSoon('กิจกรรม', 'peach', svg); }
