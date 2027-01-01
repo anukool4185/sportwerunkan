@@ -50,7 +50,7 @@ header .tools{display:flex;gap:.5rem;flex-wrap:wrap;justify-content:flex-end}
 dialog ol{margin:.8rem 0 0;padding-left:1.4rem}
 dialog li{margin-bottom:.6rem}
 #dlg-install ol{font-size:1.12rem;line-height:1.5}
-#dlg-install .logo,#dlg-installed .logo{width:110px}
+#dlg-install .logo{width:110px}
 .share{width:1.7em;height:1.7em;vertical-align:-.45em;color:#0A6CFF}
 header .btn{min-height:44px;padding:.35rem 1.1rem;border-radius:11px}
 header .btn.line{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.55);color:#fff;box-shadow:none}
@@ -1359,14 +1359,6 @@ dialog{border-radius:18px}
   <div class="acts"><button type="button" class="btn line" data-close>ปิด</button><button type="button" class="btn" id="qr-share">แชร์ลิงก์</button></div>
 </dialog>
 
-<dialog id="dlg-installed" aria-labelledby="id-h">
-  <img class="logo" src="logo.webp" alt="DATA WERUN KAN">
-  <h2 id="id-h">ติดตั้งแอปแล้ว</h2>
-  <p>แตะปุ่มด้านล่างเพื่อไปที่แอป ถ้าแอปไม่เปิดเอง ให้แตะไอคอน WERUN KAN</p>
-  <p class="hint" style="margin-top:.7rem">ระบบนี้ไม่ได้เชื่อมโยงกับ We Run Thailand จัดทำขึ้นเพียงเพื่อให้สมาชิกสืบค้นข้อมูลของตนเองที่อาจลืมไปแล้ว</p>
-  <div class="acts"><button class="btn" id="id-go">ทราบแล้ว ไปที่แอป</button></div>
-</dialog>
-
 <dialog id="dlg-update" aria-labelledby="up-h">
   <h2 id="up-h">มีเวอร์ชันใหม่</h2>
   <p id="up-text"></p>
@@ -1550,7 +1542,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '7.4';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '7.5';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -2242,7 +2234,7 @@ function showInstallButton() {
 }
 addEventListener('beforeinstallprompt', e => {
   e.preventDefault(); installEvent = e; foundApp = false; wasInstalled.set(false); showInstallButton();
-  if ($('dlg-get').open) paintGet(); else if (autoGet) openGet(false, true);
+  if ($('dlg-get').open) paintGet(); else if (autoGet) promptNow();
 });
 let toldInstalled = false;
 addEventListener('appinstalled', async () => {
@@ -2251,10 +2243,8 @@ addEventListener('appinstalled', async () => {
   toldInstalled = true;
   $('notice').onclose = $('ask').onclose = null;
   ['notice', 'ask', 'dlg-install', 'dlg-get', 'dlg-qr'].forEach(i => { if ($(i).open) $(i).close(); });
-  const b = $('id-go');
-  b.disabled = isAndroid; b.textContent = isAndroid ? 'กำลังเตรียมแอป' : 'ทราบแล้ว ไปที่แอป';
-  $('dlg-installed').showModal();
-  if (isAndroid) { await pause(2500); b.disabled = false; b.textContent = 'ทราบแล้ว ไปที่แอป'; }   // รอ Android วางแอปให้เสร็จ
+  // ไม่ขึ้นหน้าต่างแจ้ง : เปิดแอปให้เลย (บนคอมพิวเตอร์ เบราว์เซอร์เปิดหน้าต่างแอปให้เองอยู่แล้ว)
+  if (isAndroid) { await pause(2500); openNow(); }   // รอ Android วางแอปให้เสร็จ
 });
 
 const pause = ms => new Promise(ok => setTimeout(ok, ms));
@@ -2267,14 +2257,14 @@ function say(title, text) {
 }
 
 // ติดตั้งแล้ว = ไปที่แอป
-function openApp() {
+function openApp(quiet) {
   const home = new URL('./', location.href);
   if (isAndroid) {
-    location.href = 'intent://' + home.host + home.pathname + '#Intent;scheme=https;S.browser_fallback_url=' + encodeURIComponent(home.href + (wasInstalled.get() ? '' : '?install=1')) + ';end';
+    location.href = 'intent://' + home.host + home.pathname + '#Intent;scheme=https;S.browser_fallback_url=' + encodeURIComponent(home.href + '?web=1') + ';end';
     return;
   }
   location.href = 'web+werunkan:open';
-  setTimeout(() => { if (document.hasFocus() && !document.querySelector('dialog[open]:not(#dlg-login)')) say('ติดตั้งแอปไว้แล้ว', 'เปิดจากไอคอน WERUN KAN ในเครื่องได้เลย'); }, 2500);
+  if (!quiet) setTimeout(() => { if (document.hasFocus() && !document.querySelector('dialog[open]:not(#dlg-login)')) say('ติดตั้งแอปไว้แล้ว', 'เปิดจากไอคอน WERUN KAN ในเครื่องได้เลย'); }, 2500);
 }
 
 // ไฟล์ที่เบราว์เซอร์ต้องใช้ในการติดตั้ง ขาดไฟล์ใดจะติดตั้งไม่ได้
@@ -2312,8 +2302,32 @@ function outsideUrl() {
   return 'x-safari-' + u.href;
 }
 
-/* หน้าติดตั้ง : ขึ้นเองเมื่อเปิดลิงก์แล้วยังไม่ได้ติดตั้ง ปิดได้ด้วย "ไม่ติดตั้ง"
-   Android และคอมพิวเตอร์ : ปุ่มเปิดหน้าต่างติดตั้งของเบราว์เซอร์   iPhone : Apple ไม่ให้เว็บเพิ่มแอปเอง ต้องทำตามขั้นตอน */
+/* เปิดลิงก์แล้วยังไม่ติดตั้ง : เปิดกล่องติดตั้งของเบราว์เซอร์ให้เลย ไม่มีหน้าของเราคั่น   ติดตั้งแล้ว : ไปที่แอปเลย
+   เบราว์เซอร์ยอมให้ทำทั้งสองอย่างต่อเมื่อมีการแตะหน้าจอ ถ้ายังไม่เคยแตะ ใช้การแตะครั้งแรกตรงไหนของหน้าก็ได้ */
+let onTap = null;
+const tapped = () => !!(navigator.userActivation && navigator.userActivation.isActive);
+document.addEventListener('click', e => {
+  if (!onTap || document.querySelector('dialog[open]') || !$('v-register').hidden || !$('v-edit').hidden) return;
+  if (e.target.closest && e.target.closest('#install, #home-install, #home-qr, [data-nav=share]')) return;   // ปุ่มเหล่านี้ทำงานของตัวเอง
+  const go = onTap; onTap = null; go();
+}, true);
+async function promptNow() {
+  const e = installEvent; if (!e || inApp()) return;
+  autoGet = false;
+  if (!tapped() || document.querySelector('dialog[open]')) { onTap = askNow; return; }
+  askNow();
+}
+async function askNow() {
+  const e = installEvent; if (!e) return;
+  installEvent = null; try { await e.prompt(); } catch { installEvent = e; }
+}
+function openNow() {
+  if (inApp()) return;
+  onTap = () => openApp(true); openApp(true);   // ลองเปิดเลย ถ้าเบราว์เซอร์กันไว้ ใช้การแตะครั้งแรก
+  addEventListener('pagehide', () => { onTap = null; }, { once: true });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) onTap = null; }, { once: true });
+}
+/* หน้าของเรา ใช้เฉพาะที่เบราว์เซอร์ไม่มีกล่องติดตั้งให้ : iPhone (Apple ให้เจ้าของเครื่องเพิ่มเอง) แอปแชต และตอนกดปุ่มติดตั้งแต่ Chrome ยังไม่พร้อม */
 let getGo = null, getSaved = false;
 function openGet(saved, auto) {
   if (inApp() || $('dlg-get').open || (auto && document.querySelector('dialog[open]:not(#dlg-login)'))) return;
@@ -2330,8 +2344,6 @@ function paintGet() {
     const pad = !/iPhone|iPod/.test(ua), other = /CriOS|EdgiOS|FxiOS/.test(ua);
     go = ''; have = 'ติดตั้งไว้แล้ว ไม่ต้องแสดงอีก'; text = 'ทำ 3 ขั้นนี้ แอปจะไปอยู่ที่หน้าโฮม';
     steps = ['แตะปุ่มแชร์ @ ' + (pad || other ? 'มุมขวาบน' : 'ที่แถบของ Safari ถ้าไม่เห็น ให้แตะปุ่มจุดสามจุดก่อน'), 'เลือก “เพิ่มไปยังหน้าจอโฮม” ถ้าไม่เห็น ให้เลื่อนลงหรือแตะ “ดูเพิ่มเติม”', 'แตะ “เพิ่ม” มุมขวาบน'];
-  } else if (hasApp()) {
-    title = 'ติดตั้งแอปไว้แล้ว'; text = 'แตะเพื่อเปิดแอป DATA WERUN KAN'; go = 'เปิดแอป'; no = 'ใช้หน้าเว็บต่อ'; getGo = () => { $('dlg-get').close(); openApp(); };
   } else {
     // Chrome ให้ติดตั้งได้เมื่อแตะหน้าเว็บแล้วและเปิดดูราวครึ่งนาที : ระหว่างรอ บอกทางที่ติดตั้งได้ทันที
     go = 'กำลังเตรียม รอสักครู่'; have = 'ติดตั้งไว้แล้ว เปิดแอป'; text = 'เปิดหน้านี้ค้างไว้ราวครึ่งนาที ปุ่มจะพร้อมให้กด หรือติดตั้งเดี๋ยวนี้จากเมนูของเบราว์เซอร์';
@@ -2345,16 +2357,21 @@ function paintGet() {
 $('gt-go').onclick = () => getGo && getGo();
 $('gt-no').onclick = () => $('dlg-get').close();
 $('gt-have').onclick = () => { $('dlg-get').close(); if (isIOS) { try { localStorage.setItem('runner-get-off', '1'); } catch {} } else openApp(); };
-// เปิดจากลิงก์ : ขึ้นครั้งเดียวต่อการเปิดหนึ่งแท็บ กดรีเฟรชไม่ขึ้นซ้ำ   asked = มาจากบาร์โค้ดหรือลิงก์ติดตั้งโดยตรง
+// เปิดจากลิงก์ทุกครั้งที่ยังไม่ได้ติดตั้ง (กดรีเฟรชไม่ถามซ้ำ)   asked = มาจากบาร์โค้ดหรือลิงก์ติดตั้งโดยตรง
 async function autoInstall(asked) {
   if (inApp()) return;
   try { if (navigator.getInstalledRelatedApps) foundApp = (await navigator.getInstalledRelatedApps()).length > 0; } catch {}
   showInstallButton();
-  let off = false; try { off = localStorage.getItem('runner-get-off') === '1' || sessionStorage.getItem('get-seen') === '1'; sessionStorage.setItem('get-seen', '1'); } catch {}
-  if (off && !asked) return;
-  if (isIOS || isAndroid || installEvent || hasApp()) return setTimeout(() => openGet(false, true), 300);
-  autoGet = true;   // คอมพิวเตอร์ : รอจนเบราว์เซอร์บอกว่าติดตั้งได้
-  if (asked && 'onbeforeinstallprompt' in window) setTimeout(() => { if (autoGet) openGet(false, true); }, 3000); else setTimeout(() => { autoGet = false; }, 60000);
+  const nav = performance.getEntriesByType('navigation')[0];
+  if ((nav && nav.type !== 'navigate') || new URLSearchParams(location.search).has('web')) return;   // web=1 : เพิ่งลองเปิดแอปแล้วเปิดไม่ได้
+  if (isIOS || inChatApp || (isAndroid && needsChrome)) {
+    let off = false; try { off = localStorage.getItem('runner-get-off') === '1'; } catch {}
+    if (!off || asked) setTimeout(() => openGet(false, true), 300);
+    return;
+  }
+  if (installEvent) return promptNow();
+  if (hasApp()) return openNow();
+  autoGet = true;   // เบราว์เซอร์ยังไม่พร้อม : พร้อมเมื่อไรเปิดกล่องติดตั้งให้
 }
 /* บาร์โค้ดให้เพื่อนติดตั้งแอป */
 function qrLib() {
@@ -2373,7 +2390,6 @@ $('install').onclick = async () => {
   const b = $('install'); if (b.disabled) return;
   b.disabled = true; try { await installOrOpen(false); } finally { b.disabled = false; }
 };
-$('id-go').onclick = () => { $('dlg-installed').close(); if (isAndroid) openApp(); };   // บนคอมพิวเตอร์ เบราว์เซอร์เปิดหน้าต่างแอปให้เอง
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => {});
 showInstallButton();
 
@@ -3263,7 +3279,7 @@ function setVenue(input, code, text) {
   input.value = code ? venueLabel(code) : text || '';
 }
 /* ช่องสนามทุกช่อง : แตะแล้วเลือกคำทั้งหมดและเปิดรายการ พิมพ์รหัสหรือชื่อเพื่อกรอง */
-function vbShow(box, all) {
+function vbShow(box, all) { box._shown = performance.now();
   const input = box.querySelector('input.f'), list = box.querySelector('.vb-list'), strict = 'strict' in box.dataset, k = all ? '' : vkey(input.value);
   const bar = box.previousElementSibling, geo = bar && bar._geo, filtered = !!geo && geo.active();
   const named = venueOpts.filter(v => !k || vkey(v.code + v.name).includes(k) || vkey(venueWhere(v) + '|' + venueWhereEn(v)).includes(k)).sort((a, b) => !k ? 0 : vkey(b.code + b.name).includes(k) - vkey(a.code + a.name).includes(k)), near = named.filter(v => !filtered || geo.hit(v)), out = filtered && !near.length && named.length > 0, hits = out ? named : near;
@@ -3293,7 +3309,7 @@ let pressing = false;
 document.addEventListener('pointerdown', () => { pressing = true; }, true);
 ['pointerup', 'pointercancel'].forEach(k => document.addEventListener(k, () => { pressing = false; }, true));
 const afterPress = fn => setTimeout(function go() { pressing ? setTimeout(go, 120) : fn(); }, 150);
-document.addEventListener('focusout', e => { const b = vbOf(e); if (b) afterPress(() => { if (!b.contains(document.activeElement)) vbHide(b); }); });
+document.addEventListener('focusout', e => { const b = vbOf(e), t = performance.now(); if (b) afterPress(() => { if (!b.contains(document.activeElement) && !(b._shown > t)) vbHide(b); }); });   // เปิดใหม่จากการเลือกพื้นที่ระหว่างรอ ไม่ปิดทับ
 document.addEventListener('keydown', e => {
   const b = vbOf(e); if (!b || !e.target.matches('input.f')) return;
   const list = b.querySelector('.vb-list'), opts = [...list.querySelectorAll('button')], at = opts.findIndex(x => x.classList.contains('at'));
