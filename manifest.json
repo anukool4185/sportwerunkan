@@ -34,5 +34,12 @@
       "protocol": "web+werunkan",
       "url": "./?app=1&open=%s"
     }
+  ],
+  "prefer_related_applications": false,
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "https://anukool4185.github.io/sportwerunkan/manifest.json"
+    }
   ]
 }
