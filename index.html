@@ -359,7 +359,10 @@ body[data-style="b"] .nav-lb{ font-size:.68rem }
 .install-chip{display:inline-flex;align-items:center;gap:.4rem;margin:.55rem auto 0;padding:.42rem .95rem;border:0;border-radius:999px;background:var(--track);color:#fff;font-weight:700;font-size:.85rem;cursor:pointer;box-shadow:0 4px 14px rgba(11,27,92,.22)}
 .home-acts{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin-top:.9rem} .home-acts .install-chip{margin:0;min-height:44px;padding:.5rem 1.15rem;font-size:.95rem} .install-chip[hidden]{display:none} .install-chip.alt{background:#fff;color:var(--track);box-shadow:0 2px 10px rgba(11,27,92,.14)}
 .install-chip svg{width:19px;height:19px;flex:none}
-#dlg-get,#dlg-qr{text-align:center} #dlg-get .logo{width:120px} #dlg-get h2{margin-bottom:.4rem} #dlg-get ol{text-align:left;font-size:1.08rem;line-height:1.6;margin:.8rem 0 0;padding-left:1.5rem} #dlg-get ol li{margin:.35rem 0} #dlg-get .stack{display:grid;gap:.6rem;margin-top:1.2rem} #dlg-get .stack .btn{width:100%} #dlg-get .text-btn{justify-self:center;min-height:44px}
+#dlg-get,#dlg-qr{text-align:center} #dlg-get .logo{width:120px} #dlg-get h2{margin-bottom:.4rem} #dlg-get ol{text-align:left;font-size:1.08rem;line-height:1.6;margin:.8rem 0 0;padding-left:1.5rem} #dlg-get ol li{margin:.35rem 0} #dlg-get .stack{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-top:1.2rem} #dlg-get .stack .btn{width:100%;padding-left:.4rem;padding-right:.4rem} #dlg-get .text-btn{grid-column:1/-1;justify-self:center;min-height:44px}
+#gt-arrow{display:none;width:44px;height:44px;color:var(--track);margin:.6rem auto 0;animation:gtpoint 1.1s ease-in-out infinite alternate} #dlg-get.guide .logo{display:none}
+#dlg-get.down{margin:auto auto .6rem} #dlg-get.down #gt-arrow{display:block} #dlg-get.up{margin:.6rem .6rem auto auto} #dlg-get.up #gt-arrow{display:block;margin:0 .6rem .2rem auto;rotate:180deg}
+@keyframes gtpoint{to{transform:translateY(8px)}} @media (prefers-reduced-motion:reduce){#gt-arrow{animation:none}}
 #get-bar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom));z-index:45;width:max-content;max-width:calc(100% - 2rem);padding:.6rem 1.1rem;border-radius:999px;background:var(--ink);color:#fff;font-size:.95rem;font-weight:600;text-align:center;box-shadow:0 6px 20px rgba(11,27,92,.28);pointer-events:none}
 #qr-box{width:min(270px,70vw);margin:1rem auto .6rem;background:#fff} #qr-box svg{display:block;width:100%;height:auto} #qr-url{overflow-wrap:anywhere;font-size:.9rem}
 .install-chip:hover{filter:brightness(1.08)}
@@ -1349,7 +1352,8 @@ dialog{border-radius:18px}
   <h2 id="gt-h">ติดตั้งแอป DATA WERUN KAN</h2>
   <p id="gt-text"></p>
   <ol id="gt-steps" hidden></ol>
-  <div class="stack"><button type="button" class="btn" id="gt-go">ติดตั้งแอป</button><button type="button" class="btn line" id="gt-no">ไม่ติดตั้ง</button><button type="button" class="text-btn" id="gt-have" hidden>ติดตั้งไว้แล้ว</button></div>
+  <div class="stack"><button type="button" class="btn line" id="gt-no">ไว้คราวหน้า</button><button type="button" class="btn" id="gt-go" autofocus>ติดตั้งตอนนี้</button><button type="button" class="text-btn" id="gt-have" hidden></button></div>
+  <svg id="gt-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v15M5.5 12.5 12 19l6.5-6.5"/></svg>
 </dialog>
 
 <dialog id="dlg-qr" aria-labelledby="qr-h">
@@ -1544,7 +1548,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '7.7';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '7.8';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -2237,6 +2241,7 @@ function showInstallButton() {
 addEventListener('beforeinstallprompt', e => {
   if (!isAndroid) e.preventDefault();   // Android : ปล่อยให้ Chrome ขึ้นแถบติดตั้งของตัวเองโดยไม่ต้องแตะก่อน
   installEvent = e; foundApp = false; wasInstalled.set(false); showInstallButton();
+  if (waitSheet && $('dlg-get').open) { waitSheet = false; $('dlg-get').close(); autoGet = true; }   // พร้อมแล้ว ใช้กล่องของเบราว์เซอร์แทน
   if ($('dlg-get').open) paintGet(); else if (autoGet) promptNow();
 });
 let toldInstalled = false;
@@ -2335,13 +2340,13 @@ async function openNow() {
   if (!left) tapGo = () => openApp(true);   // เบราว์เซอร์ไม่ให้เปิดเอง
 }
 /* หน้าของเรา ใช้เฉพาะที่เบราว์เซอร์ไม่มีกล่องติดตั้งให้ : iPhone (Apple ให้เจ้าของเครื่องเพิ่มเอง) แอปแชต และตอนกดปุ่มติดตั้งแต่ Chrome ยังไม่พร้อม */
-let getGo = null, getSaved = false;
-function openGet(saved, auto) {
+let waitSheet = false, getGo = null, getSaved = false, getGuide = false;
+function openGet(saved, auto, guide) {
   if (inApp() || $('dlg-get').open || (auto && document.querySelector('dialog[open]:not(#dlg-login)'))) return;
-  autoGet = false; getSaved = !!saved; paintGet(); $('dlg-get').showModal();
+  autoGet = false; getSaved = !!saved; getGuide = !!guide; paintGet(); $('dlg-get').showModal();
 }
 function paintGet() {
-  let title = (getSaved ? 'บันทึกข้อมูลแล้ว ' : '') + 'ติดตั้งแอป DATA WERUN KAN', text = '', go = 'ติดตั้งแอป', steps = [], no = 'ไม่ติดตั้ง', have = '';
+  let title = (getSaved ? 'บันทึกข้อมูลแล้ว ' : '') + 'ติดตั้งแอป DATA WERUN KAN', text = '', go = 'ติดตั้งตอนนี้', steps = [], no = 'ไว้คราวหน้า', have = '', point = '';
   if (installEvent) {
     text = 'เปิดใช้จากไอคอนบนหน้าจอได้ทันที ไม่ต้องพิมพ์ลิงก์อีก';
     getGo = async () => { const e = installEvent; installEvent = null; $('dlg-get').close(); if (e) try { await e.prompt(); } catch { installEvent = e; } };
@@ -2349,21 +2354,26 @@ function paintGet() {
     text = 'ติดตั้งจากหน้านี้ไม่ได้ แตะปุ่มเพื่อเปิดใน ' + (isIOS ? 'Safari' : 'Chrome') + ' แล้วติดตั้งต่อ'; getGo = () => { location.href = outsideUrl(); };
   } else if (isIOS) {
     const pad = !/iPhone|iPod/.test(ua), other = /CriOS|EdgiOS|FxiOS/.test(ua);
-    go = ''; have = 'ติดตั้งไว้แล้ว ไม่ต้องแสดงอีก'; text = 'ทำ 3 ขั้นนี้ แอปจะไปอยู่ที่หน้าโฮม';
-    steps = ['แตะปุ่มแชร์ @ ' + (pad || other ? 'มุมขวาบน' : 'ที่แถบของ Safari ถ้าไม่เห็น ให้แตะปุ่มจุดสามจุดก่อน'), 'เลือก “เพิ่มไปยังหน้าจอโฮม” ถ้าไม่เห็น ให้เลื่อนลงหรือแตะ “ดูเพิ่มเติม”', 'แตะ “เพิ่ม” มุมขวาบน'];
+    if (!getGuide) { text = 'เปิดใช้จากไอคอนบนหน้าโฮมได้ทันที ไม่ต้องพิมพ์ลิงก์อีก'; getGo = () => { getGuide = true; paintGet(); }; }
+    else {
+      // Apple ไม่มีคำสั่งให้เว็บเพิ่มแอปเอง : ชี้ไปที่ปุ่มแชร์ให้เจ้าของเครื่องกดต่อ   กด "ติดตั้งเสร็จแล้ว" จึงเลิกเตือน เพราะ Safari บอกไม่ได้ว่าติดตั้งแล้วหรือยัง
+      point = pad || other ? 'up' : 'down'; text = 'ทำ 3 ขั้นนี้ แอปจะไปอยู่ที่หน้าโฮม'; go = 'ติดตั้งเสร็จแล้ว'; getGo = () => { $('dlg-get').close(); try { localStorage.setItem('runner-get-off', '1'); } catch {} };
+      steps = ['แตะปุ่มแชร์ @ ' + (pad || other ? 'มุมขวาบน' : 'ที่แถบของ Safari ถ้าไม่เห็น ให้แตะปุ่มจุดสามจุดก่อน'), 'เลือก “เพิ่มไปยังหน้าจอโฮม” ถ้าไม่เห็น ให้เลื่อนลงหรือแตะ “ดูเพิ่มเติม”', 'แตะ “เพิ่ม” มุมขวาบน'];
+    }
   } else {
     // Chrome ให้ติดตั้งได้เมื่อแตะหน้าเว็บแล้วและเปิดดูราวครึ่งนาที : ระหว่างรอ บอกทางที่ติดตั้งได้ทันที
-    go = 'กำลังเตรียม รอสักครู่'; have = 'ติดตั้งไว้แล้ว เปิดแอป'; text = 'เปิดหน้านี้ค้างไว้ราวครึ่งนาที ปุ่มจะพร้อมให้กด หรือติดตั้งเดี๋ยวนี้จากเมนูของเบราว์เซอร์';
+    go = 'กำลังเตรียม'; have = 'ติดตั้งไว้แล้ว เปิดแอป'; text = 'เปิดหน้านี้ค้างไว้ราวครึ่งนาที ปุ่มจะพร้อมให้กด หรือติดตั้งเดี๋ยวนี้จากเมนูของเบราว์เซอร์';
     steps = isAndroid ? ['แตะจุดสามจุด ⋮ มุมขวาบน', 'แตะ “ติดตั้งแอป” หรือ “เพิ่มลงในหน้าจอหลัก”', 'แตะ “ติดตั้ง”'] : ['แตะไอคอนติดตั้งท้ายช่องที่อยู่เว็บ หรือเปิดเมนู ⋮', 'เลือก “ติดตั้ง DATA WERUN KAN”']; getGo = () => {};
   }
   const wait = go.startsWith('กำลัง');
   $('gt-h').textContent = title; $('gt-text').textContent = text; $('gt-go').hidden = !go; $('gt-go').textContent = go; $('gt-go').setAttribute('aria-disabled', String(wait)); $('gt-go').style.opacity = wait ? '.6' : '';
+  $('dlg-get').classList.toggle('guide', !!point); ['up', 'down'].forEach(x => $('dlg-get').classList.toggle(x, point === x));
   $('gt-no').textContent = no; $('gt-have').hidden = !have; $('gt-have').textContent = have;
   $('gt-steps').hidden = !steps.length; $('gt-steps').replaceChildren(...steps.map(s => { const li = el('li'), p = s.split('@'); li.append(p[0]); if (p.length > 1) li.append($('share-ico').content.cloneNode(true), p[1]); return li; }));
 }
 $('gt-go').onclick = () => getGo && getGo();
-$('gt-no').onclick = () => $('dlg-get').close();
-$('gt-have').onclick = () => { $('dlg-get').close(); if (isIOS) { try { localStorage.setItem('runner-get-off', '1'); } catch {} } else openApp(); };
+$('gt-no').onclick = () => { waitSheet = false; $('dlg-get').close(); };
+$('gt-have').onclick = () => { $('dlg-get').close(); openApp(); };
 // เปิดจากลิงก์ทุกครั้งที่ยังไม่ได้ติดตั้ง (กดรีเฟรชไม่ถามซ้ำ)   asked = มาจากบาร์โค้ดหรือลิงก์ติดตั้งโดยตรง
 async function autoInstall(asked) {
   if (inApp()) return;
@@ -2373,12 +2383,13 @@ async function autoInstall(asked) {
   if ((nav && nav.type !== 'navigate') || new URLSearchParams(location.search).has('web')) return;   // web=1 : เพิ่งลองเปิดแอปแล้วเปิดไม่ได้
   if (isIOS || inChatApp || (isAndroid && needsChrome)) {
     let off = false; try { off = localStorage.getItem('runner-get-off') === '1'; } catch {}
-    if (!off || asked) setTimeout(() => openGet(false, true), 300);
+    if (!off || asked) setTimeout(() => openGet(false, true, asked), 300);   // สแกนบาร์โค้ดมา = ตั้งใจติดตั้ง ขึ้นขั้นตอนให้เลย
     return;
   }
   if (installEvent) return promptNow();
   if (hasApp()) return openNow();
   autoGet = true;   // เบราว์เซอร์ยังไม่พร้อม : พร้อมเมื่อไรเปิดกล่องติดตั้งให้
+  if (asked && isAndroid) { await pause(2500); if (autoGet && !installEvent) { openGet(false, true); autoGet = true; waitSheet = $('dlg-get').open; } }   // สแกนมาครั้งแรก Chrome ยังไม่พร้อม : บอกทางติดตั้งที่กดได้ทันที
 }
 /* บาร์โค้ดให้เพื่อนติดตั้งแอป */
 function qrLib() {
