@@ -41,5 +41,21 @@
       "platform": "webapp",
       "url": "https://anukool4185.github.io/sportwerunkan/manifest.json"
     }
+  ],
+  "screenshots": [
+    {
+      "src": "screen-phone.jpg",
+      "sizes": "780x1560",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "หน้าแรก"
+    },
+    {
+      "src": "screen-wide.jpg",
+      "sizes": "1280x800",
+      "type": "image/jpeg",
+      "form_factor": "wide",
+      "label": "หน้าแรกบนคอมพิวเตอร์"
+    }
   ]
 }
