@@ -1548,7 +1548,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '7.8';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '7.9';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -2238,10 +2238,12 @@ function showInstallButton() {
   $('install').hidden = $('home-install').hidden = app; $('home-qr').hidden = app || has; $('home-acts').hidden = app;
   $('install').textContent = $('home-install').querySelector('span').textContent = has ? 'เปิดแอป' : 'ติดตั้งแอป';
 }
+// มาจากบาร์โค้ด : ใช้กล่องของเราที่ขึ้นแน่นอน ไม่รอแถบของ Chrome ซึ่งอาจไม่ขึ้น
+const scanned = new URLSearchParams(location.search).has('install');
 addEventListener('beforeinstallprompt', e => {
-  if (!isAndroid) e.preventDefault();   // Android : ปล่อยให้ Chrome ขึ้นแถบติดตั้งของตัวเองโดยไม่ต้องแตะก่อน
+  if (!isAndroid || scanned) e.preventDefault();   // Android : ปล่อยให้ Chrome ขึ้นแถบติดตั้งของตัวเองโดยไม่ต้องแตะก่อน
   installEvent = e; foundApp = false; wasInstalled.set(false); showInstallButton();
-  if (waitSheet && $('dlg-get').open) { waitSheet = false; $('dlg-get').close(); autoGet = true; }   // พร้อมแล้ว ใช้กล่องของเบราว์เซอร์แทน
+  if (waitSheet && $('dlg-get').open && navigator.userActivation && navigator.userActivation.isActive) { waitSheet = false; $('dlg-get').close(); autoGet = true; }   // เพิ่งแตะจอ : เปิดกล่องของเบราว์เซอร์ได้เลย
   if ($('dlg-get').open) paintGet(); else if (autoGet) promptNow();
 });
 let toldInstalled = false;
@@ -2268,7 +2270,7 @@ function say(title, text) {
 function openApp(quiet) {
   const home = new URL('./', location.href);
   if (isAndroid) {
-    location.href = 'intent://' + home.host + home.pathname + '#Intent;scheme=https;S.browser_fallback_url=' + encodeURIComponent(home.href + '?web=1') + ';end';
+    location.href = 'intent://' + home.host + home.pathname + '#Intent;scheme=https;S.browser_fallback_url=' + encodeURIComponent(home.href + '?web=1' + (scanned ? '&install=1' : '')) + ';end';
     return;
   }
   location.href = 'web+werunkan:open';
@@ -2326,7 +2328,7 @@ async function promptNow() {
   autoGet = false;
   while (pageBusy() || (newVersion && newVersion !== laterVersion)) { await pause(700); if (!installEvent || inApp()) return; }   // ถามอัปเดตหรือกรอกข้อมูลอยู่ รอให้เสร็จก่อน
   await askNow();
-  if (installEvent) tapGo = askNow;
+  if (installEvent) { if (scanned) openGet(false, true); else tapGo = askNow; }
 }
 async function askNow() {
   const e = installEvent; if (!e) return;
@@ -2380,14 +2382,15 @@ async function autoInstall(asked) {
   try { if (navigator.getInstalledRelatedApps) foundApp = (await navigator.getInstalledRelatedApps()).length > 0; } catch {}
   showInstallButton();
   const nav = performance.getEntriesByType('navigation')[0];
-  if ((nav && nav.type !== 'navigate') || new URLSearchParams(location.search).has('web')) return;   // web=1 : เพิ่งลองเปิดแอปแล้วเปิดไม่ได้
+  if (nav && nav.type !== 'navigate') return;
+  const failed = new URLSearchParams(location.search).has('web');   // เพิ่งลองเปิดแอปแล้วเปิดไม่ได้ เช่น ถอนแอปไปแล้ว : ไม่ลองซ้ำ แต่ยังให้ติดตั้งได้
   if (isIOS || inChatApp || (isAndroid && needsChrome)) {
     let off = false; try { off = localStorage.getItem('runner-get-off') === '1'; } catch {}
     if (!off || asked) setTimeout(() => openGet(false, true, asked), 300);   // สแกนบาร์โค้ดมา = ตั้งใจติดตั้ง ขึ้นขั้นตอนให้เลย
     return;
   }
   if (installEvent) return promptNow();
-  if (hasApp()) return openNow();
+  if (hasApp() && !failed) { autoGet = true; return openNow(); }   // ถ้าเบราว์เซอร์แจ้งว่าติดตั้งได้ แปลว่าถอนไปแล้ว ขึ้นติดตั้งให้
   autoGet = true;   // เบราว์เซอร์ยังไม่พร้อม : พร้อมเมื่อไรเปิดกล่องติดตั้งให้
   if (asked && isAndroid) { await pause(2500); if (autoGet && !installEvent) { openGet(false, true); autoGet = true; waitSheet = $('dlg-get').open; } }   // สแกนมาครั้งแรก Chrome ยังไม่พร้อม : บอกทางติดตั้งที่กดได้ทันที
 }
