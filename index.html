@@ -12,7 +12,7 @@
 <title>DATA WERUN KAN</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;600;700&family=Saira+Extra+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bai+Jamjuree:wght@400;500;600;700&family=Saira+Extra+Condensed:wght@700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
 <style>
 :root{
   --track:#1B3FD6; --track-deep:#1430A8; --ink:#0B1B5C; --muted:#4F5B8C;
@@ -1548,7 +1548,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '8.1';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '8.4';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -2229,21 +2229,21 @@ const isAndroid = /Android/.test(ua);
 const isLine = / Line\//i.test(ua);
 const inChatApp = isLine || /FBAN|FBAV|Instagram|Messenger|BytedanceWebview|musical_ly/i.test(ua);
 const needsChrome = isAndroid && (!/Chrome\//.test(ua) || /; wv\)/.test(ua));
-const inApp = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+// เปิดจากแอปที่ติดตั้งแล้ว : Android และคอมพิวเตอร์ดูจากโหมดหน้าต่าง  iPhone ดูจาก navigator.standalone
+const APP_MODES = ['standalone', 'minimal-ui', 'window-controls-overlay'];
+const inApp = () => navigator.standalone === true || APP_MODES.some(m => matchMedia('(display-mode: ' + m + ')').matches);
 let installEvent = null, autoGet = false, foundApp = false;   // foundApp = เบราว์เซอร์ยืนยันว่าเครื่องนี้ติดตั้งแล้ว
 
 const hasApp = () => !installEvent && (foundApp || wasInstalled.get());
-function showInstallButton() {
-  const app = inApp(), has = !app && hasApp();
-  $('install').hidden = $('home-install').hidden = app; $('home-qr').hidden = app || has; $('home-acts').hidden = app;
-  $('install').textContent = $('home-install').querySelector('span').textContent = has ? 'เปิดแอป' : 'ติดตั้งแอป';
-}
-// มาจากบาร์โค้ด : ใช้กล่องของเราที่ขึ้นแน่นอน ไม่รอแถบของ Chrome ซึ่งอาจไม่ขึ้น
+// ปุ่มติดตั้งและบาร์โค้ด : มีในเบราว์เซอร์เสมอ ไม่มีเมื่อเปิดจากแอป
+function showInstallButton() { $('install').hidden = $('home-install').hidden = $('home-qr').hidden = $('home-acts').hidden = inApp(); }
+// บนคอมพิวเตอร์ พอติดตั้งเสร็จ หน้านี้ย้ายเข้าไปอยู่ในหน้าต่างแอปทันทีโดยไม่โหลดใหม่
+APP_MODES.forEach(m => { const q = matchMedia('(display-mode: ' + m + ')'); if (q.addEventListener) q.addEventListener('change', showInstallButton); });
+// มาจากบาร์โค้ด = ตั้งใจติดตั้ง
 const scanned = new URLSearchParams(location.search).has('install');
 addEventListener('beforeinstallprompt', e => {
-  if (!isAndroid || scanned) e.preventDefault();   // Android : ปล่อยให้ Chrome ขึ้นแถบติดตั้งของตัวเองโดยไม่ต้องแตะก่อน
+  e.preventDefault();   // ใช้กล่องของเราที่ขึ้นแน่นอนแทนแถบของ Chrome
   installEvent = e; foundApp = false; wasInstalled.set(false); showInstallButton();
-  if (waitSheet && $('dlg-get').open && navigator.userActivation && navigator.userActivation.isActive) { waitSheet = false; $('dlg-get').close(); autoGet = true; }   // เพิ่งแตะจอ : เปิดกล่องของเบราว์เซอร์ได้เลย
   if ($('dlg-get').open) paintGet(); else if (autoGet) promptNow();
 });
 let toldInstalled = false;
@@ -2287,8 +2287,9 @@ async function missingFiles() {
 async function installOrOpen(saved) {
   if (inApp()) return;
   if (!installEvent && (inChatApp || (isAndroid && needsChrome))) { location.href = outsideUrl(); return; }
-  if (!installEvent && isIOS) return openGet(saved, saved);
+  if (!installEvent && isIOS) return openGet(saved, saved, true);
   if (!installEvent && !('onbeforeinstallprompt' in window)) return say('เบราว์เซอร์นี้ติดตั้งแอปไม่ได้', 'เปิดหน้านี้ด้วย Chrome หรือ Edge แล้วกดติดตั้งแอปอีกครั้ง');
+  if (isAndroid && !installEvent && !hasApp()) return openGet(saved, saved);   // ขึ้นกล่องทันที ปุ่มพร้อมเองเมื่อ Chrome พร้อม
   // เบราว์เซอร์อาจยังเตรียมตัวติดตั้งไม่เสร็จ รอได้ไม่เกิน 3 วินาที
   for (let i = 0; i < 15 && !installEvent && !hasApp(); i++) await pause(200);
   if (installEvent) {
@@ -2312,9 +2313,7 @@ function outsideUrl() {
   return 'x-safari-' + u.href;
 }
 
-/* ตรวจทุกครั้งที่เปิดลิงก์   ยังไม่ติดตั้ง : เปิดกล่องติดตั้งของเบราว์เซอร์   ติดตั้งแล้ว : ไปที่แอปเลย   ไม่มีหน้าของเราคั่น
-   Android : Chrome ขึ้นแถบติดตั้งเอง แต่ถ้าเคยปิดแถบนั้น Chrome จะเว้นไปราว 3 เดือน
-   จึงสั่งเปิดกล่องติดตั้งให้ด้วยตอนแตะหน้าเว็บครั้งแรก ตรงไหนก็ได้ (เบราว์เซอร์ไม่ยอมให้สั่งก่อนมีการแตะ) */
+/* กล่องของเบราว์เซอร์เปิดเองไม่ได้ ต้องมีการแตะจริงก่อน : กดปุ่มติดตั้ง = เปิดกล่องเบราว์เซอร์เลย   สแกนมา = ขึ้นกล่องของเราหนึ่งแตะ */
 const pageBusy = () => !!document.querySelector('dialog[open]') || document.hidden || !$('v-register').hidden || !$('v-edit').hidden;
 let barTimer = 0, tapGo = null;
 function bar(text, ms) { clearTimeout(barTimer); $('get-bar').textContent = text; $('get-bar').hidden = !text; if (text) barTimer = setTimeout(() => bar(''), ms || 5000); }
@@ -2323,12 +2322,12 @@ document.addEventListener('click', e => {
   if (e.target.closest && e.target.closest('#install, #home-install, #home-qr, [data-nav=share]')) return;   // ปุ่มเหล่านี้ทำงานของตัวเอง
   const fn = tapGo; tapGo = null; fn();
 }, true);
-async function promptNow() {
-  if (!installEvent || inApp()) return;
+async function promptNow(guide) {
   autoGet = false;
-  while (pageBusy() || (newVersion && newVersion !== laterVersion)) { await pause(700); if (!installEvent || inApp()) return; }   // ถามอัปเดตหรือกรอกข้อมูลอยู่ รอให้เสร็จก่อน
-  await askNow();
-  if (installEvent) { if (scanned) openGet(false, true); else tapGo = askNow; }
+  const busy = () => scanned ? !!document.querySelector('dialog[open]:not(#dlg-login)') : pageBusy();
+  while (busy()) { await pause(500); if (inApp()) return; }   // มีหน้าต่างอื่นหรือกรอกข้อมูลอยู่ รอให้เสร็จก่อน
+  if (installEvent) { await askNow(); if (!installEvent) return; }
+  openGet(false, true, guide);
 }
 async function askNow() {
   const e = installEvent; if (!e) return;
@@ -2342,7 +2341,7 @@ async function openNow() {
   if (!left) tapGo = () => openApp(true);   // เบราว์เซอร์ไม่ให้เปิดเอง
 }
 /* หน้าของเรา ใช้เฉพาะที่เบราว์เซอร์ไม่มีกล่องติดตั้งให้ : iPhone (Apple ให้เจ้าของเครื่องเพิ่มเอง) แอปแชต และตอนกดปุ่มติดตั้งแต่ Chrome ยังไม่พร้อม */
-let waitSheet = false, getGo = null, getSaved = false, getGuide = false;
+let getGo = null, getSaved = false, getGuide = false;
 function openGet(saved, auto, guide) {
   if (inApp() || $('dlg-get').open || (auto && document.querySelector('dialog[open]:not(#dlg-login)'))) return;
   autoGet = false; getSaved = !!saved; getGuide = !!guide; paintGet(); $('dlg-get').showModal();
@@ -2358,8 +2357,8 @@ function paintGet() {
     const pad = !/iPhone|iPod/.test(ua), other = /CriOS|EdgiOS|FxiOS/.test(ua);
     if (!getGuide) { text = 'เปิดใช้จากไอคอนบนหน้าโฮมได้ทันที ไม่ต้องพิมพ์ลิงก์อีก'; getGo = () => { getGuide = true; paintGet(); }; }
     else {
-      // Apple ไม่มีคำสั่งให้เว็บเพิ่มแอปเอง : ชี้ไปที่ปุ่มแชร์ให้เจ้าของเครื่องกดต่อ   กด "ติดตั้งเสร็จแล้ว" จึงเลิกเตือน เพราะ Safari บอกไม่ได้ว่าติดตั้งแล้วหรือยัง
-      point = pad || other ? 'up' : 'down'; text = 'ทำ 3 ขั้นนี้ แอปจะไปอยู่ที่หน้าโฮม'; go = 'ติดตั้งเสร็จแล้ว'; getGo = () => { $('dlg-get').close(); try { localStorage.setItem('runner-get-off', '1'); } catch {} };
+      // Apple ไม่มีคำสั่งให้เว็บเพิ่มแอปเอง : ชี้ไปที่ปุ่มแชร์ให้เจ้าของเครื่องกดต่อ   
+      point = pad || other ? 'up' : 'down'; text = 'ทำ 3 ขั้นนี้ แอปจะไปอยู่ที่หน้าโฮม'; go = 'ติดตั้งเสร็จแล้ว'; getGo = () => $('dlg-get').close();
       steps = ['แตะปุ่มแชร์ @ ' + (pad || other ? 'มุมขวาบน' : 'ที่แถบของ Safari ถ้าไม่เห็น ให้แตะปุ่มจุดสามจุดก่อน'), 'เลือก “เพิ่มไปยังหน้าจอโฮม” ถ้าไม่เห็น ให้เลื่อนลงหรือแตะ “ดูเพิ่มเติม”', 'แตะ “เพิ่ม” มุมขวาบน'];
     }
   } else {
@@ -2374,25 +2373,13 @@ function paintGet() {
   $('gt-steps').hidden = !steps.length; $('gt-steps').replaceChildren(...steps.map(s => { const li = el('li'), p = s.split('@'); li.append(p[0]); if (p.length > 1) li.append($('share-ico').content.cloneNode(true), p[1]); return li; }));
 }
 $('gt-go').onclick = () => getGo && getGo();
-$('gt-no').onclick = () => { waitSheet = false; $('dlg-get').close(); };
-$('gt-have').onclick = () => { $('dlg-get').close(); openApp(); };
-// เปิดจากลิงก์ทุกครั้งที่ยังไม่ได้ติดตั้ง (กดรีเฟรชไม่ถามซ้ำ)   asked = มาจากบาร์โค้ดหรือลิงก์ติดตั้งโดยตรง
-async function autoInstall(asked) {
-  if (inApp()) return;
-  try { if (navigator.getInstalledRelatedApps) foundApp = (await navigator.getInstalledRelatedApps()).length > 0; } catch {}
-  showInstallButton();
-  const nav = performance.getEntriesByType('navigation')[0];
-  if (nav && nav.type !== 'navigate') return;
-  const failed = new URLSearchParams(location.search).has('web');   // เพิ่งลองเปิดแอปแล้วเปิดไม่ได้ เช่น ถอนแอปไปแล้ว : ไม่ลองซ้ำ แต่ยังให้ติดตั้งได้
-  if (isIOS || inChatApp || (isAndroid && needsChrome)) {
-    let off = false; try { off = localStorage.getItem('runner-get-off') === '1'; } catch {}
-    if (!off || asked) setTimeout(() => openGet(false, true, asked), 300);   // สแกนบาร์โค้ดมา = ตั้งใจติดตั้ง ขึ้นขั้นตอนให้เลย
-    return;
-  }
-  if (installEvent) return promptNow();
-  if (hasApp() && !failed) { autoGet = true; return openNow(); }   // ถ้าเบราว์เซอร์แจ้งว่าติดตั้งได้ แปลว่าถอนไปแล้ว ขึ้นติดตั้งให้
-  autoGet = true;   // เบราว์เซอร์ยังไม่พร้อม : พร้อมเมื่อไรเปิดกล่องติดตั้งให้
-  if (asked && isAndroid) { await pause(2500); if (autoGet && !installEvent) { openGet(false, true); autoGet = true; waitSheet = $('dlg-get').open; } }   // สแกนมาครั้งแรก Chrome ยังไม่พร้อม : บอกทางติดตั้งที่กดได้ทันที
+$('gt-no').onclick = () => $('dlg-get').close();
+$('gt-have').onclick = () => { $('dlg-get').close(); wasInstalled.set(true); showInstallButton(); openApp(); };   // จำไว้ ครั้งหน้าไม่ชวนติดตั้งอีก
+// เฉพาะคนที่สแกนบาร์โค้ดหรือเปิดลิงก์ติดตั้งมา (?install=1) : ขึ้นกล่องติดตั้งให้ครั้งเดียว   เปิดลิงก์ธรรมดาไม่เด้งอะไร
+async function autoInstall() {
+  // ลบคำสั่งติดตั้งออกจากที่อยู่ รีเฟรชหรือเปิดแท็บเดิมจะได้ไม่เด้งซ้ำ
+  try { const u = new URL(location.href); ['install', 'web', 'openExternalBrowser'].forEach(k => u.searchParams.delete(k)); history.replaceState(history.state, '', u.pathname + u.search + u.hash); } catch {}
+  if (!inApp()) promptNow(isIOS);
 }
 /* บาร์โค้ดให้เพื่อนติดตั้งแอป */
 function qrLib() {
@@ -3716,10 +3703,21 @@ async function mtSend(rows) {
   $('mt-ok').hidden = false;
 }
 $('mt-save').onclick = () => { const rows = mtRows.filter(r => r.on); setErr2($('mt-err'), ''); if (rows.some(r => !r.code)) return setErr2($('mt-err'), 'มีคนที่ติ๊กไว้แต่ยังไม่ได้เลือกสนาม: ' + rows.filter(r => !r.code).map(r => r.bib).join(', ')); run({ querySelector: () => $('mt-err') }, $('mt-save'), 'กำลังบันทึก', () => mtSend(rows)).then(mtFoot); };
+// ข้อมูลตั้งต้น : ใช้ชุดที่จำไว้ในเครื่องก่อนทันที แล้วขอชุดล่าสุดมาแทน
+function useBoot(o) {
+  venueOpts = o.venues || []; venueFront = o.front || ''; PERMS_CAT = o.perms || []; LEVEL_PERMS = o.levels || null; appConfig = o.config || {};
+  fillVenueSelects(); applyConfig(); if (board && board.groups) renderBoard(board);
+}
 async function loadVenues() {
-  try { const o = await api('venues'); venueOpts = o.venues || []; venueFront = o.front || ''; fillVenueSelects(); if (board && board.groups) renderBoard(board); } catch {}
-  try { const p = await api('permsCatalog'); PERMS_CAT = p.perms || []; LEVEL_PERMS = p.levels || null; } catch {}
-  try { const c = await api('config'); appConfig = c.config || {}; applyConfig(); } catch {}
+  const pick = o => ({ venues: o.venues, front: o.front, perms: o.perms, levels: o.levels, config: o.config });
+  let was = ''; try { was = localStorage.getItem('wr_boot') || ''; if (was) useBoot(JSON.parse(was)); } catch {}
+  let o = null;
+  try { o = await api('boot'); } catch (e) {
+    if (!/ไม่รู้จักคำสั่ง/.test(e.message)) return;
+    const [v, p, c] = await Promise.all(['venues', 'permsCatalog', 'config'].map(x => api(x).catch(() => ({})))); o = { ...v, ...p, ...c };   // Code.gs รุ่นก่อน
+  }
+  const now = JSON.stringify(pick(o)); if (now === was) return;
+  useBoot(o); try { localStorage.setItem('wr_boot', now); } catch {}
 }
 
 
@@ -3772,14 +3770,21 @@ const SVG_DOWN = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" str
 const clubMsg = e => /ไม่รู้จักคำสั่ง/.test(e.message) ? 'ยังไม่ได้อัปเดต Code.gs รุ่นใหม่ จึงยังแสดงสมาชิกแต่ละสนามไม่ได้' : e.message;
 let clubOpen = '', clubRows = {}, checkCode = '';
 function openClubs() { clubOpen = ''; clubRows = {}; session = store.get(); show('clubs'); loadClubs(); }
+function paintClubs(o) {
+  const sum = o.venues.reduce((a, v) => a + v.members, 0);
+  $('club-sum').textContent = !o.venues.length ? 'ยังไม่มีสนาม บล็อกสนามจะขึ้นที่นี่เมื่อผู้ดูแลสร้างรหัสและชื่อสนาม' :
+    o.venues.length + ' สนาม สมาชิกรวม ' + num(sum) + ' คน' + (o.none ? ' (อีก ' + num(o.none) + ' คนยังไม่ระบุสนาม)' : '');
+  $('club-list').replaceChildren(...o.venues.map(clubCard));
+}
 async function loadClubs() {
-  setErr2($('club-err'), ''); $('club-sum').textContent = 'กำลังโหลดรายชื่อสนาม';
+  setErr2($('club-err'), ''); let was = '';
+  // รายชื่อสนามชุดก่อนขึ้นทันที แล้วแทนด้วยชุดล่าสุดถ้ามีอะไรเปลี่ยน
+  try { was = localStorage.getItem('wr_clubs') || ''; if (was) paintClubs(JSON.parse(was)); } catch {}
+  if (!was) $('club-sum').textContent = 'กำลังโหลดรายชื่อสนาม';
   try {
-    const o = await api('clubs'), sum = o.venues.reduce((a, v) => a + v.members, 0);
-    $('club-sum').textContent = !o.venues.length ? 'ยังไม่มีสนาม บล็อกสนามจะขึ้นที่นี่เมื่อผู้ดูแลสร้างรหัสและชื่อสนาม' :
-      o.venues.length + ' สนาม สมาชิกรวม ' + num(sum) + ' คน' + (o.none ? ' (อีก ' + num(o.none) + ' คนยังไม่ระบุสนาม)' : '');
-    $('club-list').replaceChildren(...o.venues.map(clubCard));
-  } catch (e) { $('club-sum').textContent = ''; setErr2($('club-err'), clubMsg(e)); }
+    const o = await api('clubs'); if (JSON.stringify(o) !== was && !(was && clubOpen)) paintClubs(o);
+    try { localStorage.setItem('wr_clubs', JSON.stringify({ ok: true, venues: o.venues.map(v => ({ ...v, canCheck: false })), none: 0 })); } catch {}
+  } catch (e) { if (!was) $('club-sum').textContent = ''; setErr2($('club-err'), clubMsg(e)); }
 }
 function clubCard(v) {
   const box = el('div', 'vcard'), b = el('button', 'club-b'), inn = el('div', 'club-in');
@@ -4515,7 +4520,8 @@ $('gu-file').onchange = async () => {
   if (isLine && !q.has('openExternalBrowser')) {
     const u = new URL(location.href); u.searchParams.set('openExternalBrowser', '1'); location.replace(u.href); return;
   }
-  const looked = checkUpdate();
+  // หน้าเว็บได้รุ่นล่าสุดมาแล้ว ตรวจทีหลังได้ ให้ข้อมูลที่ต้องใช้โหลดก่อน   แอปที่ติดตั้งตรวจทันที
+  if (inApp()) checkUpdate(); else setTimeout(checkUpdate, 4000);
   // เพิ่งได้เวอร์ชันใหม่มา (หน้าเว็บได้รุ่นล่าสุดเสมอ จึงบอกให้รู้ แอปที่ติดตั้งจะถามก่อนอัปเดต)
   try { const was = localStorage.getItem('runner-ver'); localStorage.setItem('runner-ver', APP_VERSION); if (was && was !== APP_VERSION) bar('อัปเดตเป็นเวอร์ชัน ' + APP_VERSION + ' แล้ว', 6000); } catch {}
   // ปลุกระบบและเตรียมรายชื่อไว้ก่อน การค้นครั้งแรกจะได้ไม่ช้า
@@ -4527,7 +4533,7 @@ $('gu-file').onchange = async () => {
   applyStyle();
   // สแกน/ลิงก์ BIB หรือดีปลิงก์ ?member=1 เข้าโหมดสมาชิกเลย ที่เหลือมาหน้าแรกก่อน
   if (bib || q.has('member')) enterMember(); else goHome();
-  if (q.has('install') || !(bib || q.has('member'))) { await Promise.race([looked, pause(2500)]); autoInstall(q.has('install')); }
+  if (scanned) autoInstall();
 })();
 </script>
 </body>
