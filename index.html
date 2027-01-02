@@ -177,6 +177,18 @@ input.bib-num::placeholder{color:var(--rule)}
 .card-bib .bib-num{font-size:clamp(5rem,22vw,7.5rem);white-space:nowrap}
 .card-bib h1{font-size:1.35rem;line-height:1.35;text-align:center;overflow-wrap:anywhere}
 dl.info{border-top:3px dashed var(--rule);margin:1.1rem -1.6rem 1rem;padding:1rem 1.6rem 0}
+/* ช่องว่างขวามือของบัตร : สถานะข้อมูล และปุ่มแก้ไข */
+.own-row{display:grid;grid-template-columns:minmax(0,1fr) 8.2rem;gap:.8rem;border-top:3px dashed var(--rule);margin:1.1rem -1.6rem 1rem;padding:1rem 1.1rem 0 1.6rem;align-items:start}
+.own-row dl.info{border:0;margin:0;padding:0;min-width:0}
+.own-side{display:grid;gap:.6rem} .own-side .btn{width:100%;padding-left:.3rem;padding-right:.3rem;font-size:.95rem}
+.own-state{min-height:76px;padding:.7rem .5rem;border:0;border-radius:16px;color:#fff;font:inherit;font-weight:700;line-height:1.35;text-align:center;cursor:pointer}
+.own-state small{display:block;font-weight:500;font-size:.8rem;margin-top:.15rem}
+.own-state.miss{background:linear-gradient(160deg,#D93A32,#B3261E);box-shadow:0 6px 16px rgba(179,38,30,.3);animation:ownsoft 3.2s ease-in-out infinite}
+.own-state.done{background:linear-gradient(160deg,#1E9E58,#13753F);box-shadow:0 6px 16px rgba(19,117,63,.26);cursor:default}
+@keyframes ownsoft{50%{opacity:.8;box-shadow:0 0 0 7px rgba(217,58,50,.16)}} @media (prefers-reduced-motion:reduce){.own-state.miss{animation:none}}
+/* ฟอร์มแก้ไขของเจ้าของ : ข้อมูลที่มีอยู่เป็นสีเขียว */
+#f-edit input.f,#f-edit .idb input:not([type=hidden]),#f-edit .vb-geo input.f{color:#0B7A3B;font-weight:600} #f-edit input::placeholder{font-weight:400}
+#dlg-fill .field[hidden]{display:none}
 dl.info dt{color:var(--muted);font-size:.9rem}
 dl.info dd{font-weight:600;margin-bottom:.7rem;overflow-wrap:anywhere}
 .side{display:grid;grid-template-columns:minmax(0,1fr);gap:1.5rem}
@@ -203,8 +215,6 @@ dl.info dd{font-weight:600;margin-bottom:.7rem;overflow-wrap:anywhere}
 table{border-collapse:collapse;width:100%;font-size:.9rem}
 th,td{text-align:left;padding:.5rem .5rem;border-bottom:1px solid var(--rule);white-space:nowrap}
 th{background:var(--track);color:#fff;font-weight:600;white-space:normal;line-height:1.35;vertical-align:bottom}
-.swipe{display:none;font-weight:600;margin-top:.6rem}
-@media (max-width:1000px){.swipe{display:block}}
 td.new{background:#FFF3BF;font-weight:700}
 tr.last td:first-child{font-weight:700}
 .unlock{background:var(--mat);border-radius:6px;padding:1.1rem clamp(1rem,3vw,1.6rem);display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap}
@@ -1052,7 +1062,7 @@ dialog{border-radius:18px}
     <h1 class="bib-top" style="font-size:1.1rem">แก้ไขข้อมูลสมาชิก</h1>
     <form id="f-edit" novalidate>
       <p class="hint" style="margin:.2rem 0 .9rem">แก้ได้ทุกช่อง เสร็จแล้วกดบันทึก ระบบจะให้ใส่เลขประชาชน 8 ตัวท้ายเพื่อยืนยัน ข้อมูลเดิมยังเก็บไว้ในประวัติ</p>
-      <p class="edit-no" id="edit-no" hidden>ยังบันทึกการแก้ไขไม่ได้ เพราะในระบบยังไม่มีเลขประชาชน 8 ตัวท้ายของท่าน ติดต่อแอดมินให้เพิ่มก่อน</p>
+      <p class="edit-no" id="edit-no" hidden>ยังบันทึกการแก้ไขไม่ได้ เพราะในระบบยังไม่มีเลขประชาชน 8 ตัวท้ายของท่าน กลับไปกดบล็อกสีแดง “กรุณาเพิ่มข้อมูล” เพื่อเติมเลขก่อน</p>
       <div class="field"><label for="e-bib">เลข BIB</label><input class="f" id="e-bib" name="newBib" maxlength="30" autocomplete="off" autocapitalize="characters" spellcheck="false"></div>
       <div class="two">
         <div class="field"><label for="e-first">ชื่อ</label><input class="f" id="e-first" name="first" maxlength="60" autocomplete="given-name"></div>
@@ -1061,9 +1071,9 @@ dialog{border-radius:18px}
       <div class="field"><label for="e-id" id="e-id-l">เลขประจำตัวประชาชน 8 ตัวท้าย</label><div class="idb" data-idb role="group" aria-labelledby="e-id-l"><i>X</i><i>X</i><i>X</i><i>X</i><i>X</i><em>-</em><input id="e-id" inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 6"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 7"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 8"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 9"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 10"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 11"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 12"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 13"><input type="hidden" name="id8"></div><p class="hint" id="e-id-h"></p></div>
       <div class="field"><label for="e-email">อีเมล</label><input class="f" id="e-email" name="email" type="email" autocomplete="email"></div>
       <div class="field"><label for="e-phone">เบอร์โทร</label><input class="f" id="e-phone" name="phone" type="tel" autocomplete="tel"></div>
-      <div class="field"><label for="e-venue">สนามวิ่งที่สังกัด</label><div class="vbox" data-vbox><input class="f" id="e-venue" name="venueText" maxlength="80" autocomplete="off" spellcheck="false" placeholder="แตะเพื่อเลือก หรือพิมพ์ชื่อสนาม" role="combobox" aria-expanded="false" aria-autocomplete="list"><input type="hidden" name="venue"><button type="button" class="vb-go" tabindex="-1" aria-label="เปิดรายชื่อสนาม"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="vb-list" role="listbox" hidden></div></div><p class="hint">ถ้าไม่มีสนามของท่านในรายการ พิมพ์ชื่อสนามได้เลย ผู้ดูแลจะจับคู่กับสนามจริงให้ภายหลัง</p></div>
       <div class="field"><label for="e-pass">รหัสผ่าน</label><input class="f" id="e-pass" name="password" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="e-pass-h">
         <p class="hint" id="e-pass-h">ใส่ได้ทุกแบบ ไม่มีขั้นต่ำ ระบบเข้ารหัสไว้ ดูย้อนหลังได้เมื่อใส่เลขประชาชน 8 ตัวท้ายถูกต้อง อย่าใช้รหัสเดียวกับอีเมล ธนาคาร หรือ We Run Thailand</p></div>
+      <div class="field"><label for="e-venue">สนามวิ่งที่สังกัด</label><div class="vbox" data-vbox><input class="f" id="e-venue" name="venueText" maxlength="80" autocomplete="off" spellcheck="false" placeholder="แตะเพื่อเลือก หรือพิมพ์ชื่อสนาม" role="combobox" aria-expanded="false" aria-autocomplete="list"><input type="hidden" name="venue"><button type="button" class="vb-go" tabindex="-1" aria-label="เปิดรายชื่อสนาม"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="vb-list" role="listbox" hidden></div></div><p class="hint">ถ้าไม่มีสนามของท่านในรายการ พิมพ์ชื่อสนามได้เลย ผู้ดูแลจะจับคู่กับสนามจริงให้ภายหลัง</p></div>
       <fieldset class="tasks" id="e-tasks" hidden><legend>งานที่จัดการแล้ว (ติ๊กหรือไม่ติ๊กก็ได้)</legend><div></div></fieldset>
       <p class="err" role="alert" hidden></p>
       <button class="btn wide">บันทึกข้อมูล</button>
@@ -1086,7 +1096,7 @@ dialog{border-radius:18px}
       <div class="in">
         <div class="bib-num" id="d-bib"></div>
         <h1 id="d-name"></h1>
-        <dl class="info">
+        <div class="own-row"><dl class="info">
           <dt>เลขประจำตัวประชาชน</dt><dd id="d-id"></dd>
           <dt>อีเมล</dt><dd id="d-email"></dd>
           <dt>เบอร์โทร</dt><dd id="d-phone"></dd>
@@ -1095,7 +1105,10 @@ dialog{border-radius:18px}
           <dt id="d-tasks-t" hidden>งานที่จัดการแล้ว</dt><dd id="d-tasks" class="tasks" hidden></dd>
           <dt>ระยะสะสม</dt><dd id="d-total"></dd>
         </dl>
-        <button class="btn line wide" id="open-edit">แก้ไขข้อมูล</button>
+        <div class="own-side">
+          <button type="button" class="own-state" id="own-state" hidden></button>
+          <button type="button" class="btn line" id="open-edit">แก้ไขข้อมูล</button>
+        </div></div>
         <div class="bio-box" id="bio-box" hidden>
           <button type="button" class="btn line wide" id="bio-enable" hidden>เปิดใช้ลายนิ้วมือในเครื่องนี้</button>
           <p class="bio-on" id="bio-on" hidden>เปิดลายนิ้วมือในเครื่องนี้แล้ว · <button type="button" class="text-btn" id="bio-off">ปิดในเครื่องนี้</button></p>
@@ -1112,16 +1125,14 @@ dialog{border-radius:18px}
       </section>
     </div>
     <section class="log history" id="hist" hidden>
-      <h2>ประวัติข้อมูล <span id="hist-eye"></span></h2>
-      <p class="hint">เรียงจากเก่าไปใหม่ ช่องสีเหลืองคือข้อมูลที่เปลี่ยนในครั้งนั้น อีเมล เบอร์โทร และรหัสผ่านทุกแถวใช้เข้าระบบได้ ถ้ารหัสใดรั่วให้ลบแถวนั้น</p>
-      <p class="swipe">เลื่อนตารางไปทางขวา เพื่อดูอีเมล เบอร์โทร รหัสผ่าน และปุ่มลบ</p>
-      <div class="scroll" tabindex="0" role="region" aria-label="ตารางประวัติข้อมูล"><table>
+      <h2>ประวัติแก้ไข/อัพเดทข้อมูล <span id="hist-eye"></span></h2>
+      <p class="hint">แตะตารางแล้วเลื่อนไปทางขวาเพื่อดูประวัติแก้ไข/อัพเดทข้อมูล</p>
+      <div class="scroll" tabindex="0" role="region" aria-label="ตารางประวัติแก้ไข/อัพเดทข้อมูล"><table>
         <thead><tr><th>แถวที่</th><th>วันที่</th><th>เวลา</th><th>เลข BIB</th><th>ชื่อ</th><th>นามสกุล</th><th>เลขประจำตัวประชาชน</th><th>อีเมล</th><th>เบอร์โทร</th><th>รหัสผ่าน</th><th>ลบ</th></tr></thead>
         <tbody id="rows"></tbody></table></div>
     </section>
     <section class="log watch" id="v-watch" hidden>
-      <h2>ประวัติการเข้าดูข้อมูลของคุณ</h2>
-      <p class="hint">เมื่อ AD/RD ของสนามเปิดดูข้อมูลของคุณ ระบบบันทึกไว้ที่นี่ (ไม่รวมผู้ดูแลระบบ)</p>
+      <h2>ประวัติผู้เข้าดูข้อมูลของคุณ</h2>
       <ul id="watch-list"></ul>
     </section>
   </section>
@@ -1306,6 +1317,22 @@ dialog{border-radius:18px}
   <p class="hint" style="margin-top:.6rem">เล็งกล้องไปที่ QR หรือบาร์โค้ดบนป้าย BIB</p>
   <p class="err" role="alert" hidden style="margin-top:.7rem"></p>
   <div class="acts"><button class="btn line" data-close>ปิด แล้วพิมพ์เลขเอง</button></div>
+</dialog>
+
+<dialog id="dlg-fill" aria-labelledby="fl-h">
+  <form id="f-fill" novalidate>
+  <h2 id="fl-h">เติมข้อมูลที่ยังขาด</h2>
+  <div class="field" data-miss="first" hidden><label for="m-first">ชื่อ</label><input class="f" id="m-first" name="first" maxlength="60" autocomplete="given-name"></div>
+  <div class="field" data-miss="last" hidden><label for="m-last">นามสกุล</label><input class="f" id="m-last" name="last" maxlength="60" autocomplete="family-name"></div>
+  <div class="field" data-miss="idcard" hidden><label for="m-id" id="m-id-l">เลขประจำตัวประชาชน 8 ตัวท้าย</label><div class="idb" data-idb role="group" aria-labelledby="m-id-l"><i>X</i><i>X</i><i>X</i><i>X</i><i>X</i><em>-</em><input id="m-id" inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 6"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 7"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 8"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 9"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 10"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 11"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 12"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 13"><input type="hidden" name="id8"></div><p class="hint" id="m-id-h"></p></div>
+  <div class="field" data-miss="email" hidden><label for="m-email">อีเมล</label><input class="f" id="m-email" name="email" type="email" autocomplete="email"></div>
+  <div class="field" data-miss="phone" hidden><label for="m-phone">เบอร์โทร</label><input class="f" id="m-phone" name="phone" type="tel" autocomplete="tel"></div>
+  <div class="field" data-miss="password" hidden><label for="m-pass">รหัสผ่าน</label><input class="f" id="m-pass" name="password" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="m-pass-h">
+        <p class="hint" id="m-pass-h">ใส่ได้ทุกแบบ ไม่มีขั้นต่ำ ระบบเข้ารหัสไว้ ดูย้อนหลังได้เมื่อใส่เลขประชาชน 8 ตัวท้ายถูกต้อง อย่าใช้รหัสเดียวกับอีเมล ธนาคาร หรือ We Run Thailand</p></div>
+  <div class="field" data-miss="venue" hidden><label for="m-venue">สนามวิ่งที่สังกัด</label><div class="vbox" data-vbox><input class="f" id="m-venue" name="venueText" maxlength="80" autocomplete="off" spellcheck="false" placeholder="แตะเพื่อเลือก หรือพิมพ์ชื่อสนาม" role="combobox" aria-expanded="false" aria-autocomplete="list"><input type="hidden" name="venue"><button type="button" class="vb-go" tabindex="-1" aria-label="เปิดรายชื่อสนาม"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="vb-list" role="listbox" hidden></div></div><p class="hint">ถ้าไม่มีสนามของท่านในรายการ พิมพ์ชื่อสนามได้เลย ผู้ดูแลจะจับคู่กับสนามจริงให้ภายหลัง</p></div>
+  <p class="err" role="alert" hidden></p>
+  <div class="acts"><button type="button" class="btn line" data-close>ไว้ทีหลัง</button><button class="btn">บันทึกข้อมูล</button></div>
+  </form>
 </dialog>
 
 <dialog id="dlg-run" aria-labelledby="ru-h">
@@ -1551,7 +1578,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '8.6';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '8.7';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -1685,7 +1712,7 @@ function signOut(msg) {
   $('notice').onclose = $('ask').onclose = null; matchAsked = false;
   document.querySelectorAll('dialog[open]:not(#dlg-update)').forEach(d => d.close());
   ['d-bib', 'd-name', 'd-id', 'd-email', 'd-phone', 'd-pass', 'd-total', 'pb', 'runs', 'rows'].forEach(i => $(i).textContent = '');
-  ['f-edit', 'f-verify', 'f-run'].forEach(i => $(i).reset());
+  ['f-edit', 'f-fill', 'f-verify', 'f-run'].forEach(i => $(i).reset());
   $('v-watch').hidden = true;
   show('login'); setErr($('f-login'), msg); loadCounts();
 }
@@ -1842,7 +1869,7 @@ function eyeButton() {
   const b = el('button', 'text-btn eye', seenPass ? 'ซ่อนรหัส' : 'ดูรหัส'); b.type = 'button';
   b.onclick = () => {
     if (seenPass) { seenPass = null; return render(); }
-    if (member.idState !== 'full') return say('ยังดูรหัสผ่านไม่ได้', 'ในระบบยังไม่มีเลขประชาชน 8 ตัวท้ายของท่าน ติดต่อแอดมินให้เพิ่มก่อน แล้วจึงกดดูรหัสได้');
+    if (member.idState !== 'full') return say('ยังดูรหัสผ่านไม่ได้', 'ในระบบยังไม่มีเลขประชาชน 8 ตัวท้ายของท่าน กดบล็อกสีแดง “กรุณาเพิ่มข้อมูล” เพื่อเติมเลขก่อน');
     askId('ยืนยันตัวเพื่อดูรหัสผ่าน', 'ดูรหัสผ่าน', async id8 => { seenPass = (await api('showPassword', { id8 })).passwords; render(); });
   };
   return b;
@@ -1902,6 +1929,7 @@ function render() {
     $('d-pass').append(b);
   }
   $('unlock').hidden = full; $('hist').hidden = !full;
+  ownState();
   renderMyTasks();
   renderHistory();
   $('d-total').textContent = num(runs.reduce((a, r) => a + r.km, 0)) + ' กม. จาก ' + runs.length + ' รายการ';
@@ -1955,19 +1983,61 @@ function needFull(next) {
   afterVerify = next;
   $('f-verify').reset(); setErr($('f-verify'), ''); $('dlg-verify').showModal();
 }
+// ช่องที่เจ้าของยังไม่มีข้อมูล   สนามที่ระบบจัดให้จากเลข BIB หรือพิมพ์ไว้รอจับคู่ ถือว่ามีแล้ว
+function missing() {
+  const no = ['first', 'last', 'email', 'phone'].filter(k => !member[k]);
+  if (member.idState !== 'full') no.push('idcard'); if (!member.hasPass) no.push('password');
+  if (!member.venue && !member.vtext && !(me && me.venue)) no.push('venue');
+  return no;
+}
+function ownState() {
+  const b = $('own-state'), no = full ? missing() : []; b.hidden = !full; b.disabled = !no.length;
+  b.className = 'own-state ' + (no.length ? 'miss' : 'done');
+  b.replaceChildren(no.length ? 'กรุณาเพิ่มข้อมูล' : 'ข้อมูลครบ', ...(no.length ? [el('small', '', 'ข้อมูลไม่ครบถ้วน'), el('small', '', 'ขาด ' + no.length + ' ช่อง')] : []));
+}
+$('own-state').onclick = () => {
+  const no = missing(), f = $('f-fill'); if (!no.length) return;
+  f.reset(); setErr(f, ''); setVenue($('m-venue'), '', '');
+  f.querySelectorAll('[data-miss]').forEach(d => { d.hidden = !no.includes(d.dataset.miss); });
+  $('m-id-h').textContent = member.idState === 'part' ? '4 ตัวท้ายต้องตรงกับเลขเดิม ' + member.idcard : 'ใช้ยืนยันตัวท่านเมื่อแก้ไขข้อมูลหรือดูรหัสผ่าน';
+  $('dlg-fill').showModal();
+};
+onSubmit('f-fill', 'กำลังบันทึก', async (d, f) => {
+  const no = missing(), out = {}; ['first', 'last', 'email', 'phone', 'password'].forEach(k => { if (no.includes(k) && d[k].trim()) out[k] = d[k]; });
+  if (out.email) checkMail(out.email);
+  if (no.includes('idcard')) out.id8 = readId(f.querySelector('[data-idb]'), true);
+  if (no.includes('venue') && (d.venue || d.venueText.trim())) { out.venue = d.venue; out.venueText = d.venueText; }
+  if (!Object.keys(out).length) throw new Error('เติมอย่างน้อยหนึ่งช่อง');
+  const send = async proof8 => { apply(await api('fillMissing', { ...out, proof8 })); $('dlg-fill').close(); };
+  if (member.idState !== 'full') return send('');
+  askId('ยืนยันตัวเพื่อบันทึกข้อมูล', 'ยืนยันและบันทึก', send, e => setErr(f, e.message));
+});
 function openEdit() {
   const f = $('f-edit');
   f.reset(); setErr(f, '');
   $('e-bib').value = member.bib;
   ['first', 'last', 'email', 'phone'].forEach(k => f.elements[k].value = member[k] || '');
-  f.elements.password.value = seenPass && seenPass[member.id] || '';
-  $('e-id-h').textContent = member.idcard ? 'เลขเดิม ' + member.idcard + ' เว้นว่างไว้ถ้าไม่เปลี่ยน' : 'ยังไม่มีเลขในระบบ';
+  const idb = f.querySelector('[data-idb]'); if (member.idState === 'full') setId(idb, '*******' + member.idcard.slice(-1));
+  $('e-id-h').textContent = member.idState === 'full' ? 'ถ้าไม่เปลี่ยนให้ปล่อยไว้ ถ้าเปลี่ยนให้แตะช่องแรกแล้วพิมพ์ใหม่ทั้ง 8 ตัว' : 'ยังไม่มีเลขครบ 8 ตัวในระบบ';
   $('edit-no').hidden = member.idState === 'full';
-  setVenue($('e-venue'), member.venue, member.vtext);
+  const at = venueOf(member.venue || (me && me.venue) || '');
+  setVenue($('e-venue'), member.venue || (me && me.venue) || '', member.vtext); editPlace(at);
   fillTasks('e', tasks);
-  f.elements.password.placeholder = member.hashed ? 'พิมพ์รหัสที่ต้องการเก็บไว้ดู' : member.hasPass ? 'มีรหัสเดิมอยู่ พิมพ์ใหม่เมื่อต้องการเปลี่ยน' : 'ยังไม่มีรหัสผ่าน';
+  $('e-pass').value = $('e-pass').dataset.mask = member.passMask || '';
+  f.elements.password.placeholder = member.hasPass ? 'พิมพ์ใหม่เมื่อต้องการเปลี่ยน' : 'ยังไม่มีรหัสผ่าน';
   show('edit');
 }
+// จังหวัด อำเภอ/เขต ตำบล/แขวง ของสนามที่เลือกอยู่
+function editPlace(v) {
+  const bar = $('e-venue').closest('.field').querySelector('[data-geobar]');
+  if (bar && bar._geo) bar._geo.set(v && v.p ? [v.p, v.a, v.t].filter(Boolean).join('-') : '');
+}
+$('f-edit').addEventListener('venue', () => editPlace(venueOf($('f-edit').elements.venue.value)));
+// รหัสที่เป็นดาว : ลบหรือพิมพ์ต่อท้าย ให้เหลือเฉพาะที่พิมพ์ใหม่
+$('e-pass').addEventListener('input', e => {
+  const t = e.target, m = t.dataset.mask; if (!m || t.value === m) return;
+  t.value = t.value.replace(m, '').replace(m.slice(0, -1), ''); t.dataset.mask = '';
+});
 $('open-verify').onclick = () => needFull(() => {});
 $('open-edit').onclick = () => needFull(openEdit);
 $('ask-yes').onclick = () => { if ($('ask-mute').checked) mute.set('ask'); $('ask').onclose = null; $('ask').close(); needFull(openEdit); };
@@ -1980,7 +2050,7 @@ onSubmit('f-verify', 'กำลังตรวจข้อมูล', async (d, 
 onSubmit('f-edit', 'กำลังบันทึก', async d => {
   checkMail(d.email, true);
   if (!bibFrom(d.newBib)) throw new Error('เลข BIB ใช้ได้เฉพาะตัวเลข ตัวอักษรอังกฤษ และขีด -');
-  d.id8 = readId($('f-edit').querySelector('[data-idb]'));
+  d.id8 = readId($('f-edit').querySelector('[data-idb]')); if (d.password && d.password === $('e-pass').dataset.mask) d.password = '';   // ไม่ได้แตะช่องรหัส = ใช้รหัสเดิม
   if (member.idState !== 'full') throw new Error($('edit-no').textContent);
   askId('ยืนยันตัวเพื่อบันทึกการแก้ไข', 'ยืนยันและบันทึก', async proof8 => {
     const out = await api('update', { ...d, ticks: readTasks('e'), proof8 });
@@ -3335,7 +3405,7 @@ document.addEventListener('reset', e => { e.target.querySelectorAll('[data-vbox]
 let selFresh = null;   // ช่องที่เพิ่งแตะและยังไม่ได้พิมพ์
 const selAll = t => { t.select(); try { t.setSelectionRange(0, t.value.length); } catch { /* ช่องอีเมลไม่รองรับ ใช้ select() พอ */ } };
 document.addEventListener('focusin', e => {
-  const t = e.target; if (!t.matches || !t.matches('#f-pedit input.f, #f-edit input.f, [data-vbox] input.f')) return;
+  const t = e.target; if (!t.matches || !t.matches('#f-pedit input.f, #f-edit input.f, #f-fill input.f, [data-vbox] input.f')) return;
   selFresh = t; selAll(t);
 });
 // การแตะจะวางเคอร์เซอร์ทับหลังโฟกัส จึงเลือกซ้ำอีกครั้งเฉพาะการแตะครั้งแรก
@@ -3348,14 +3418,15 @@ function setId(box, digits, start) { const s = String(digits || ''); idBoxes(box
 // คืน 8 ตัว หรือ '' ถ้าไม่ได้แตะ   ใส่ไม่ครบ = แจ้งและชี้กล่องที่ขาด
 function readId(box, need) {
   const v = box.querySelector('[type=hidden]').value, all = idBoxes(box);
-  if (all.every(x => x.value)) return v;
   if (!need && (!v || v === box.dataset.init)) return '';
-  const miss = all.filter(x => !x.value); miss.forEach(x => x.classList.add('miss')); miss[0].focus();
+  if (all.every(x => /\d/.test(x.value))) return v;
+  const miss = all.filter(x => !/\d/.test(x.value)); miss.forEach(x => x.classList.add('miss')); miss[0].focus();
   throw new Error('ใส่เลขประจำตัวประชาชน 8 ตัวท้ายให้ครบทุกช่อง');
 }
 document.addEventListener('input', e => {
   const box = e.target.closest && e.target.closest('[data-idb]'); if (!box) return;
   const all = idBoxes(box), at = all.indexOf(e.target), d = e.target.value.replace(/[๐-๙]/g, c => c.charCodeAt(0) - 0x0E50).replace(/\D/g, '');
+  if (/\*/.test(box.dataset.init || '') && box.querySelector('[type=hidden]').value === box.dataset.init) all.forEach((x, i) => { if (i !== at) x.value = ''; });   // เริ่มพิมพ์เลขใหม่ ล้างดาวทั้งแถว
   if (d.length >= 8) { const last = d.slice(-8); all.forEach((x, i) => { x.value = last[i]; }); all[7].focus(); }
   else { e.target.value = d[0] || ''; [...d.slice(1)].forEach((c, i) => { if (all[at + 1 + i]) all[at + 1 + i].value = c; }); if (d) all[Math.min(7, at + d.length)].focus(); }
   idSync(box);
@@ -3378,7 +3449,7 @@ function mailHint(t) {
   if (!p) { p = el('p', 'mail-bad', 'อีเมลไม่ถูกต้อง ต้องอยู่ในรูปแบบ name@example.com'); p.setAttribute('role', 'alert'); t.after(p); }
   t.setAttribute('aria-invalid', 'true');
 }
-const isMail = t => t.matches && t.matches('#f-register [name=email], #f-edit [name=email], #f-add [name=email], #f-pedit [name=email]');
+const isMail = t => t.matches && t.matches('#f-register [name=email], #f-edit [name=email], #f-add [name=email], #f-pedit [name=email], #f-fill [name=email]');
 document.addEventListener('focusout', e => { if (isMail(e.target)) afterPress(() => mailHint(e.target)); });
 document.addEventListener('input', e => { if (isMail(e.target) && e.target.parentNode.querySelector('.mail-bad')) mailHint(e.target); });
 
