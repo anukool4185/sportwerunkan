@@ -335,6 +335,9 @@ footer{ padding-bottom:calc(.8rem + var(--navh,0px)) !important }   /* เผื
 .mode.big .mode-txt{ flex:1 }
 .mode-go{ position:absolute; top:.8rem; right:.8rem; width:30px; height:30px; border-radius:999px; background:var(--mist); color:var(--track); display:inline-flex; align-items:center; justify-content:center }
 .mode-go svg{ width:17px; height:17px }
+.mode-stop{ display:block; align-self:stretch; margin-top:.2rem; padding:.55rem .6rem; border-radius:12px; background:#D31F1F; color:#fff; font-size:.95rem; font-weight:800; line-height:1.35; text-align:center; box-shadow:0 4px 12px rgba(211,31,31,.35) }
+.mode-stop[hidden]{ display:none } @media (max-width:479px){ .mode-stop{ font-size:.82rem; padding:.55rem .2rem; margin-left:-.4rem; margin-right:-.4rem } }
+.mode.closed{ outline:3px solid #D31F1F; outline-offset:-3px }
 .mode.big .mode-go{ position:static; margin-left:auto }
 /* เฉดสีต่อโหมด */
 .tint-mint .mode-ic{ background:#DCF3EA; color:#139B63 } .tint-mint{ background:linear-gradient(180deg,#F2FBF7,#E4F6EE) }
@@ -679,7 +682,7 @@ fieldset.tasks{ border:1px solid var(--rule); border-radius:14px; padding:.5rem 
 .lv label{ display:inline-flex; align-items:center; justify-content:center; width:44px; max-width:100%; height:44px; margin:0; cursor:pointer }
 .lv input{ width:22px; height:22px; accent-color:var(--track) }
 #f-perms .check{ margin-bottom:.8rem }
-@media (max-width:759px){ .lv{ table-layout:fixed; font-size:.88rem } .lv th,.lv td{ padding-left:0; padding-right:0 } .lv th:first-child,.lv td:first-child{ min-width:0; padding-left:.6rem } .lv thead th{ width:11.4%; font-size:.66rem } .lv thead th:first-child{ width:31.6% } .lv label{ width:100% } }
+@media (max-width:759px){ .lv{ table-layout:fixed; font-size:.88rem } .lv th,.lv td{ padding-left:0; padding-right:0 } .lv th:first-child,.lv td:first-child{ min-width:0; padding-left:.6rem } .lv thead th{ width:13.5%; font-size:.76rem } .lv thead th:first-child{ width:32.5% } .lv label{ width:100% } }
 @media (max-width:359px){ .lv{ font-size:.8rem } .lv thead th{ font-size:.56rem } .lv th,.lv td{ overflow-wrap:anywhere } .lv input{ width:20px; height:20px } }
 .perm-grid .pg-h{ grid-column:1/-1; flex-basis:100%; font-weight:800; margin-top:.4rem }
 /* GALLERY */
@@ -866,6 +869,7 @@ dialog{border-radius:18px}
       <button type="button" class="mode tint-mint" data-mode="register">
         <span class="mode-ic"><svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="rg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FE3BE"/><stop offset="1" stop-color="#35B681"/></linearGradient></defs><ellipse cx="32" cy="55" rx="20" ry="3.4" fill="#0B1B5C" opacity=".08"/><rect x="12" y="13" width="34" height="40" rx="6" fill="url(#rg)"/><rect x="16" y="18" width="26" height="31" rx="3" fill="#fff"/><rect x="22" y="9" width="14" height="8" rx="3" fill="#2A9A6C"/><rect x="20" y="24" width="18" height="3" rx="1.5" fill="#9ADBC0"/><rect x="20" y="31" width="18" height="3" rx="1.5" fill="#CDEEDF"/><rect x="20" y="38" width="11" height="3" rx="1.5" fill="#CDEEDF"/><circle cx="46" cy="44" r="10" fill="#1FA56F"/><path d="M46 39v10M41 44h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg></span>
         <span class="mode-txt"><b>เพิ่มข้อมูลในระบบสำรองข้อมูล</b><span class="en">Add Backup</span><span class="desc">บันทึกข้อมูลสมาชิกเก็บไว้กันลืม</span></span>
+        <strong class="mode-stop" id="home-closed" hidden>ปิดรับสมัครชั่วคราว<br>ระบบกำลังปรับปรุง</strong>
         <span class="mode-go" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
       </button>
       <button type="button" class="mode tint-blue" data-mode="member">
@@ -1316,6 +1320,8 @@ dialog{border-radius:18px}
     <section class="panel" id="panel-settings" hidden style="margin-top:1rem">
       <h2>ตั้งค่าระบบ</h2>
       <form id="f-config">
+        <label class="check"><input type="checkbox" id="cf-closed" aria-describedby="cf-closed-h"><span>ปิดรับสมัครชั่วคราว ระบบกำลังปรับปรุง</span></label>
+        <p class="hint" id="cf-closed-h">ติ๊ก = ขึ้นข้อความนี้สีแดงที่หน้าแรก และคนใหม่เติมข้อมูลเองไม่ได้ สมาชิกเดิมใช้งานได้ตามปกติ ผู้ดูแลยังเพิ่มสมาชิกได้</p>
         <div class="field" style="margin-top:.6rem"><label for="cf-club">ชื่อระบบ</label><input class="f" id="cf-club" name="clubName" maxlength="60"></div>
         <div class="field"><label for="cf-notice">ข้อความแจ้งเตือนหน้าแรก</label><input class="f" id="cf-notice" name="notice" maxlength="400"></div>
         <div class="field"><label for="cf-ack">ข้อความเงื่อนไขก่อนเปิดดูข้อมูล</label><textarea class="f" id="cf-ack" name="ackText" maxlength="600" rows="4" style="resize:vertical"></textarea></div>
@@ -1657,7 +1663,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '9.8';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '9.9';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -1905,6 +1911,7 @@ onSubmit('f-register', 'กำลังบันทึก', async (d, f) => {
   };
   try { await save(); }
   catch (e) {
+    if (e.code === 'closed') { appConfig.allowRegister = false; applyConfig(); }   // เพิ่งปิดรับระหว่างที่กรอกอยู่ : ข้อมูลที่กรอกยังอยู่
     if (e.code !== 'dup') throw e;
     // มีข้อมูลแล้ว : ไม่บันทึกซ้ำ พาไปหน้าเข้าระบบพร้อมเลข BIB เดิม
     f.reset(); $('l-bib').value = bibFrom(d.bib); show('login'); setErr($('f-login'), e.message);
@@ -2870,12 +2877,12 @@ function permGroups() {
   return g.map(([head, re]) => [head, PERMS_CAT.filter(p => re.test(p.key)).sort((a, b) => (b.key === 'vLog') - (a.key === 'vLog')).map(p => ({ ...p, short: p.name.replace(/^(GALLERY|เอกสาร|ติดตามงาน): /, '') }))]);
 }
 /* สิทธิ์ของแต่ละระดับ : แอดมินหลักติ๊กครั้งเดียว ใช้กับทุกคนในระดับนั้น */
-let lvData = [], lvMember = null;   // lvMember = สิทธิ์ของสมาชิกทั่วไป (คนที่ยังไม่มีข้อมูลในระบบก็นับด้วย)
+let lvData = [];
 async function loadLevels() {
   setErr($('f-perms'), ''); $('lv-ok').hidden = true;
   try {
     if (!PERMS_CAT.some(p => p.key === 'vLog')) { const p = await api('permsCatalog'); PERMS_CAT = p.perms || []; LEVEL_PERMS = p.levels || null; }
-    const o = await api('levelPerms'); lvMember = o.member || null; renderLevels(o.levels); renderStaff(o.staff);
+    const o = await api('levelPerms'); renderLevels(o.levels); renderStaff(o.staff);
   } catch (e) { if (e.code === 'session') return signOut(e.message); $('lv-save').hidden = true; setErr($('f-perms'), /ไม่รู้จักคำสั่ง/.test(e.message) ? 'ยังไม่ได้อัปเดต Code.gs รุ่นใหม่ จึงยังตั้งสิทธิ์ตรงนี้ไม่ได้' : e.message); }
 }
 function showPermTab(people) {
@@ -2920,10 +2927,10 @@ function renderStaff(staff, openBib, note) {
 }
 function renderLevels(levels) {
   lvData = levels; $('lv-save').hidden = false;
-  const hr = el('tr'); hr.append(el('th', '', 'ทำอะไรได้'), ...levels.map(l => el('th', '', l.name)), ...(lvMember ? [el('th', '', 'สมาชิกทั่วไป')] : [])); $('lv-head').replaceChildren(hr);
+  const hr = el('tr'); hr.append(el('th', '', 'ทำอะไรได้'), ...levels.map(l => el('th', '', l.name))); $('lv-head').replaceChildren(hr);
   $('lv-body').replaceChildren(...permGroups().flatMap(([head, list]) => {
     list = list.filter(p => levels.some(l => l.allowed.includes(p.key))); if (!list.length) return [];
-    const g = el('tr', 'grp'), td = el('td', '', head); td.colSpan = levels.length + (lvMember ? 2 : 1); g.append(td);
+    const g = el('tr', 'grp'), td = el('td', '', head); td.colSpan = levels.length + 1; g.append(td);
     return [g, ...list.map(p => {
       const tr = el('tr'); tr.append(el('td', '', p.short));
       levels.forEach(l => {
@@ -2932,15 +2939,9 @@ function renderLevels(levels) {
         else { const lb = el('label'), x = document.createElement('input'); x.type = 'checkbox'; x.dataset.lv = l.key; x.value = p.key; x.checked = l.perms.includes(p.key); x.setAttribute('aria-label', l.name + ': ' + head + ' ' + p.short); lb.append(x); c.append(lb); }
         tr.append(c);
       });
-      if (lvMember) tr.append(p.key === 'add' ? selfAdd() : el('td', 'muted', '–'));
       return tr;
     })];
   }));
-  // ช่องของสมาชิกทั่วไปในแถวเดียวกัน = ให้คนที่ยังไม่มีข้อมูลเติมของตนเองได้
-  function selfAdd() {
-    const c = el('td'), lb = el('label'), x = document.createElement('input');
-    x.type = 'checkbox'; x.id = 'lv-self'; x.checked = !!lvMember.selfAdd; x.setAttribute('aria-label', 'สมาชิกทั่วไป: เติมข้อมูลสำรองของตนเองผ่านเว็บ'); lb.append(x); c.append(lb); return c;
-  }
   const own = levels.filter(l => l.custom), n = own.reduce((a, l) => a + l.custom, 0);
   $('lv-all').checked = false; $('lv-allw').hidden = !n;
   $('lv-allt').textContent = 'ให้ใช้ค่านี้กับ ' + num(n) + ' คนที่เคยติ๊กสิทธิ์เฉพาะคนไว้ด้วย (' + own.map(l => l.name + ' ' + l.custom + ' คน').join(', ') + ') ถ้าไม่ติ๊ก คนกลุ่มนี้จะใช้สิทธิ์เดิมของตัวเอง';
@@ -2949,8 +2950,7 @@ $('f-perms').addEventListener('change', () => { $('lv-ok').hidden = true; });
 onSubmit('f-perms', 'กำลังบันทึก', async () => {
   $('lv-ok').hidden = true;
   const levels = {}; lvData.forEach(l => { levels[l.key] = [...$('lv-body').querySelectorAll('input[data-lv="' + l.key + '"]:checked')].map(x => x.value); });
-  const o = await api('saveLevelPerms', { levels, everyone: $('lv-all').checked, ...($('lv-self') ? { member: { selfAdd: $('lv-self').checked } } : {}) });
-  lvMember = o.member || null; if (lvMember) appConfig.allowRegister = lvMember.selfAdd;
+  const o = await api('saveLevelPerms', { levels, everyone: $('lv-all').checked });
   LEVEL_PERMS = Object.fromEntries(o.levels.map(l => [l.key, l.perms])); renderLevels(o.levels); renderStaff(o.staff);
   $('lv-ok').textContent = 'บันทึกสิทธิ์แล้ว ผู้ดูแลที่เปิดแอปค้างอยู่ให้รีเฟรชหน้า 1 ครั้ง'; $('lv-ok').hidden = false;
 });
@@ -3653,18 +3653,30 @@ async function openLogPerson(p, tr, b, old) {
 
 /* ตั้งค่าระบบ */
 function fillConfigForm() {
+  $('cf-closed').checked = appConfig.allowRegister === false;
   $('cf-club').value = appConfig.clubName || CLUB_NAME;
   $('cf-notice').value = appConfig.notice || '';
   $('cf-ack').value = appConfig.ackText || '';
 }
 onSubmit('f-config', 'กำลังบันทึก', async () => {
-  const d = { clubName: $('cf-club').value, notice: $('cf-notice').value, ackText: $('cf-ack').value };
+  const d = { allowRegister: !$('cf-closed').checked, clubName: $('cf-club').value, notice: $('cf-notice').value, ackText: $('cf-ack').value };
   const res = await api('saveConfig', d);
   appConfig = res.config; applyConfig();
 });
 
+const CLOSED = ['ปิดรับสมัครชั่วคราว', 'ระบบกำลังปรับปรุง ลองใหม่ภายหลัง หรือติดต่อผู้ดูแล'];
+let cfgAt = Date.now();
+// สวิตช์ปิดรับสมัครอาจเปลี่ยนระหว่างที่เปิดแอปค้างไว้ : ถามใหม่เมื่อกลับมาหน้าแรก ไม่เกินนาทีละครั้ง
+function freshConfig(now) {
+  if (!now && (Date.now() - cfgAt < 60000 || document.hidden || $('v-home').hidden)) return;
+  cfgAt = Date.now();
+  api('config').then(o => { appConfig = o.config; applyConfig(); }).catch(() => {});
+}
+document.addEventListener('visibilitychange', () => freshConfig());
 function applyConfig() {
   if (!appConfig) return;
+  const shut = appConfig.allowRegister === false;
+  $('home-closed').hidden = !shut; $('home-closed').closest('.mode').classList.toggle('closed', shut);
   if (appConfig.clubName) { CLUB_NAME = appConfig.clubName; document.title = appConfig.clubName; if ($('club')) $('club').textContent = appConfig.clubName; }
   if (appConfig.notice && $('notice-text')) $('notice-text').textContent = appConfig.notice;
 }
@@ -4235,7 +4247,7 @@ function setNavActive(view) {
   const k = view === 'home' ? 'home' : (['login', 'dash', 'staff', 'edit', 'loading'].indexOf(view) >= 0 ? 'profile' : navKey);
   [...$('appnav').children].forEach(b => b.classList.toggle('on', b.dataset.nav === k));
 }
-function goHome() { navKey = 'home'; show('home'); }
+function goHome() { navKey = 'home'; show('home'); freshConfig(); }
 function openSoon(title, tint, svg) {
   $('soon-title').textContent = title;
   const ic = $('soon-ic'); ic.className = 'mode-ic tint-' + (tint || 'blue'); ic.innerHTML = svg || '';
@@ -4343,7 +4355,7 @@ function openMode(mode) {
   if (mode === 'member') { navKey = 'profile'; return enterMember(); }
   if (mode === 'register') {
     loadTasks('r');
-    if (appConfig && appConfig.allowRegister === false) return say('ปิดรับข้อมูลชั่วคราว', 'ขณะนี้ปิดรับการเพิ่มข้อมูลผ่านเว็บ ติดต่อผู้ดูแล');
+    if (appConfig && appConfig.allowRegister === false) { freshConfig(true); return say(...CLOSED); }
     const typed = typedBib();   // เลขที่เพิ่งพิมพ์หรือสแกนแล้วไม่พบ ไม่ต้องพิมพ์ซ้ำ
     if (!$('r-bib').value && typed && typed !== lastBib.get()) $('r-bib').value = typed;
     navKey = 'home'; return show('register');
