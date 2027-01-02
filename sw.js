@@ -32,3 +32,35 @@ self.addEventListener('fetch', e => {
     ? isApp().then(app => app ? saved().then(hit => hit || fromNet()) : netFirst())
     : netFirst());
 });
+
+/* ---------- แจ้งเตือนเมื่อมีผู้ดูแลเข้ามาดูหรือจัดการข้อมูล (แม้ปิดแอปอยู่) ----------
+   สัญญาณที่ส่งมาไม่มีข้อมูลใด ๆ เครื่องนี้ถามจำนวนจากระบบเอง แล้วแสดงที่ไอคอนแอป */
+const NOTE = 'note-v1';   // note-n = จำนวนที่ยังไม่ได้ดู   note-api = ที่อยู่ระบบ   note-test = เวลาที่กดเปิดแจ้งเตือน
+const noteGet = k => caches.open(NOTE).then(c => c.match('note-' + k)).then(r => r ? r.text() : '');
+const notePut = (k, v) => caches.open(NOTE).then(c => c.put('note-' + k, new Response(String(v))));
+async function countNew() {
+  const was = Number(await noteGet('n')) || 0;
+  try {
+    const api = await noteGet('api'), sub = await self.registration.pushManager.getSubscription();
+    const ask = fetch(api, { method: 'POST', body: JSON.stringify({ action: 'pushCount', endpoint: sub.endpoint }) }).then(r => r.json());
+    const out = await Promise.race([ask, new Promise((ok, no) => setTimeout(() => no(new Error('ช้า')), 10000))]);
+    if (out.ok) return Number(out.n) || 0;
+  } catch (e) { /* ถามไม่ได้ : นับเพิ่มเอง */ }
+  return was + 1;
+}
+self.addEventListener('push', e => e.waitUntil((async () => {
+  const n = await countNew(), test = Date.now() - (Number(await noteGet('test')) || 0) < 60000;
+  await notePut('n', n);
+  try { if (self.navigator.setAppBadge) await (n ? self.navigator.setAppBadge(n) : self.navigator.clearAppBadge()); } catch (x) { /* เครื่องไม่รองรับ */ }
+  const body = n ? 'มีผู้ดูแลเข้ามาดูหรือจัดการข้อมูลของท่าน ' + n + ' รายการ แตะเพื่อตรวจสอบ' : test ? 'เปิดการแจ้งเตือนในเครื่องนี้แล้ว' : 'ตรวจสอบรายการทั้งหมดแล้ว';
+  await self.registration.showNotification('DATA WERUN KAN', { body, tag: 'log', renotify: true, icon: 'icon-192.png', lang: 'th' });
+  (await self.clients.matchAll({ type: 'window', includeUncontrolled: true })).forEach(c => c.postMessage({ t: 'log' }));
+})()));
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  e.waitUntil((async () => {
+    const win = (await self.clients.matchAll({ type: 'window', includeUncontrolled: true }))[0];
+    if (win) { try { await win.focus(); } catch (x) { /* เบราว์เซอร์ไม่ให้สลับ */ } return win.postMessage({ t: 'open-log' }); }
+    return self.clients.openWindow('./?app=1&go=log');
+  })());
+});
