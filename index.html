@@ -782,7 +782,27 @@ input.bib-num{border-bottom:2px solid var(--rule);color:var(--ink)}
 .pb .t{color:var(--track)}
 .pb li.none .t{color:var(--muted)}
 /* ตาราง : กรอบโค้ง หัวตารางอ่อน */
-.scroll{border:1px solid var(--rule);border-radius:14px;overflow:hidden auto}
+.scroll{border:1px solid var(--rule);border-radius:14px;overflow:auto;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y pinch-zoom;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.scroll.can{cursor:grab}
+.scroll.drag{cursor:grabbing;user-select:none;-webkit-user-select:none}
+/* ตรวจสอบการเข้าระบบ */
+.lg td.by{font-weight:700}
+.lg tr.other td{background:#FFF7DB}
+.lg-more{margin-top:.7rem}
+#log-q{margin:.2rem 0 .9rem}
+.lg-people{table-layout:fixed}
+.lg-people>thead th{white-space:normal;font-size:.84rem;padding-left:.5rem;padding-right:.3rem}
+.lg-people>tbody>tr:not(.lg-open)>td{padding-left:.5rem;padding-right:.3rem}
+.lg-people>thead th:nth-child(1){width:30%}.lg-people>thead th:nth-child(3){width:32%}
+.lg-people>tbody>tr>td{white-space:normal;overflow-wrap:anywhere;vertical-align:top}
+.lg-name{font:inherit;font-weight:600;color:var(--track);background:none;border:0;padding:.15rem 0;min-height:32px;text-align:left;cursor:pointer;width:100%}
+.lg-name::before{content:"";display:inline-block;width:.42em;height:.42em;margin:0 .5em .12em .1em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(-45deg);transition:transform .15s}
+.lg-name[aria-expanded=true]::before{transform:rotate(45deg)}
+.lg-last{display:block;font-size:.8rem;color:var(--muted)}
+.lg-people>tbody>tr.lg-open>td{padding:.2rem 0 1rem}
+.lg-open .scroll{margin-top:.3rem}
+.lg-people>tbody>tr.lg-open:hover td{background:#fff}.lg-people>tbody>tr.lg-open tr.other td{background:#FFF7DB}
 th,table.board th{background:var(--mist);color:var(--ink);border-bottom:1px solid var(--rule)}
 td.new{background:#FFF6D6}
 .unlock{background:linear-gradient(180deg,#FFFBEA,#FFF3C4);border:1px solid #F3E4A8}
@@ -1128,15 +1148,17 @@ dialog{border-radius:18px}
       </section>
     </div>
     <section class="log history" id="hist" hidden>
-      <h2>ประวัติแก้ไข/อัพเดทข้อมูล <span id="hist-eye"></span></h2>
+      <h2>ประวัติแก้ไข/อัพเดทข้อมูล</h2>
       <p class="hint">แตะตารางแล้วเลื่อนไปทางขวาเพื่อดูประวัติแก้ไข/อัพเดทข้อมูล</p>
       <div class="scroll" tabindex="0" role="region" aria-label="ตารางประวัติแก้ไข/อัพเดทข้อมูล"><table>
         <thead><tr><th>แถวที่</th><th>วันที่</th><th>เวลา</th><th>เลข BIB</th><th>ชื่อ</th><th>นามสกุล</th><th>เลขประจำตัวประชาชน</th><th>อีเมล</th><th>เบอร์โทร</th><th>รหัสผ่าน</th><th>ลบ</th></tr></thead>
         <tbody id="rows"></tbody></table></div>
     </section>
     <section class="log watch" id="v-watch" hidden>
-      <h2>ประวัติผู้เข้าดูข้อมูลของคุณ</h2>
-      <ul id="watch-list"></ul>
+      <h2>ตรวจสอบการเข้าระบบ</h2>
+      <p class="hint">การเข้าระบบและการใช้งานของท่าน รวมถึงผู้ดูแลที่เข้ามาดูหรือจัดการข้อมูลของท่าน เก็บไว้ 1 เดือน</p>
+      <p class="err" id="my-log-err" role="alert" hidden></p>
+      <div id="my-log"></div>
     </section>
   </section>
 
@@ -1238,10 +1260,12 @@ dialog{border-radius:18px}
     </section>
 
     <section class="panel" id="panel-log" hidden style="margin-top:1rem">
-      <h2>ประวัติการเข้าดูข้อมูล</h2>
-      <p class="hint">ใครเปิดดูข้อมูลของใคร เมื่อไร (เรียงจากใหม่ไปเก่า)</p>
+      <h2>ตรวจสอบการล็อกอินสมาชิก</h2>
+      <p class="hint" id="log-hint"></p>
       <p class="err" id="log-err" role="alert" hidden></p>
-      <div class="btable-wrap"><table class="board"><thead><tr><th>วันเวลา</th><th>ผู้เปิดดู</th><th>บทบาท</th><th>สนาม</th><th>เจ้าของ</th></tr></thead><tbody id="log-body"></tbody></table></div>
+      <input class="f" id="log-q" type="search" placeholder="ค้นหาเลข BIB ชื่อ หรือสนาม" aria-label="ค้นหาเลข BIB ชื่อ หรือสนาม" autocomplete="off">
+      <table class="board lg-people"><thead><tr><th>รหัส BIB</th><th>ชื่อผู้ที่เคยเข้าระบบ</th><th>สนามที่สังกัด</th></tr></thead><tbody id="log-body"></tbody></table>
+      <p class="hint" id="log-more" hidden></p>
     </section>
 
     <section class="panel" id="panel-settings" hidden style="margin-top:1rem">
@@ -1581,7 +1605,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '8.8';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '8.9';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -1707,10 +1731,10 @@ function apply(out) {
   if (out.tasks) tasks = out.tasks;
   applyZone();
   render();
-  if ('watchers' in out) renderWatchers(out.watchers);
+  if (out.me) loadMyLog();
 }
 function signOut(msg) {
-  session = member = afterVerify = me = seenPass = null; tasks = { topics: [], done: [] }; tkData = tkMade = null; runs = []; records = []; full = false; board = null; store.set(null);
+  myLogRun++; logRun++; logPeople = []; $('my-log').replaceChildren(); $('log-body').replaceChildren(); $('log-q').value = ''; $('v-watch').hidden = true; session = member = afterVerify = me = seenPass = null; tasks = { topics: [], done: [] }; tkData = tkMade = null; runs = []; records = []; full = false; board = null; store.set(null);
   applyZone();
   $('notice').onclose = $('ask').onclose = null; matchAsked = false;
   document.querySelectorAll('dialog[open]:not(#dlg-update)').forEach(d => d.close());
@@ -1924,7 +1948,6 @@ function render() {
   $('d-id').textContent = full ? member.idcard || 'ยังไม่มีข้อมูล' : locked;
   $('d-pass').textContent = full ? passText(member) : locked;
   if (full && member.hasPass) $('d-pass').append(eyeButton());
-  $('hist-eye').replaceChildren(...(full && records.some(m => m.hasPass) ? [eyeButton()] : []));
   if (full && (member.hashed || !member.hasPass)) {
     // รหัสที่แสดงไม่ได้หรือยังไม่มี : ให้เจ้าของใส่ได้จากตรงนี้
     const b = el('button', 'text-btn', 'ใส่รหัสผ่าน'); b.type = 'button'; b.style.marginLeft = '.6rem';
@@ -2554,7 +2577,7 @@ function renderStaffTabs() {
   if (me && me.main) tabs.push(['perms', 'สิทธิ์ผู้ดูแล']);
   if (can('venue')) tabs.push(['venues', 'จัดการสนาม']);
   if (can('tTopic')) tabs.push(['topics', 'จัดการหัวข้อติดตามงาน']);
-  if (can('log')) tabs.push(['log', 'ประวัติการเข้าดู']);
+  if (can('log')) tabs.push(['log', 'ตรวจสอบการล็อกอินสมาชิก']);
   if (can('settings')) tabs.push(['settings', 'ตั้งค่าระบบ']);
   if (me && me.main) tabs.push(['admin', 'รหัสแอดมิน']);
   $('staff-tabs').replaceChildren(...tabs.map(t => {
@@ -2741,7 +2764,7 @@ function permGridChecked() { return [...$('rl-perms').querySelectorAll('input:ch
 let LEVEL_PERMS = null;
 function defaultsForZone(role, tier) {
   const lv = LEVEL_PERMS && LEVEL_PERMS[tier > 0 ? 'T' + Math.min(3, tier) : role]; if (lv) return lv;
-  if (tier > 0) return ['view', 'detail', 'edit', 'add', 'del', 'log', 'ad', 'rd', 'statusAD', 'statusRD', 'venue', 'gAlbum', 'gUpload', 'gMove', 'gDel', 'dAlbum', 'dUpload', 'dMove', 'dDel', 'tCheck', 'tTopic'];
+  if (tier > 0) return ['view', 'detail', 'edit', 'add', 'del', 'log', 'logAll', 'ad', 'rd', 'statusAD', 'statusRD', 'venue', 'gAlbum', 'gUpload', 'gMove', 'gDel', 'dAlbum', 'dUpload', 'dMove', 'dDel', 'tCheck', 'tTopic'];
   if (role === 'AD') return ['view', 'detail', 'edit', 'add', 'del', 'log', 'rd', 'statusRD', 'venue', 'gAlbum', 'gUpload', 'gMove', 'gDel', 'dAlbum', 'dUpload', 'dMove', 'dDel', 'tCheck', 'tTopic'];
   if (role === 'RD') return ['view', 'detail', 'edit', 'add', 'log', 'gAlbum', 'gUpload', 'gMove', 'dAlbum', 'dUpload', 'dMove', 'tCheck', 'tTopic'];
   return ['view', 'detail', 'edit', 'add', 'log'];
@@ -3180,12 +3203,64 @@ onSubmit('f-admin', 'กำลังเข้าสู่ระบบ', async d 
   $('dlg-admin').close(); enter(out, false);
 });
 
-function renderWatchers(list) {
-  if (!list || !list.length) { $('v-watch').hidden = true; return; }
+/* ตารางการเข้าระบบ : ใช้ทั้งหน้าของสมาชิกและหน้าผู้ดูแล   แถวพื้นเหลือง = ผู้อื่นทำ */
+function logTable(rows, more) {
+  const box = el('div'), wrap = el('div', 'scroll'), t = el('table', 'lg'), h = el('tr'), tb = el('tbody'), th = el('thead');
+  wrap.tabIndex = 0; wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', 'ตารางการเข้าระบบ');
+  h.append(...['วันที่', 'เวลา', 'ผู้ใช้เข้าระบบ', 'บทบาทของผู้เข้าระบบ', 'สนามของผู้เข้าระบบ', 'การทำงานของผู้เข้าระบบ'].map(x => { const c = el('th', '', x); c.style.whiteSpace = 'nowrap'; return c; }));
+  th.append(h); t.append(th, tb); wrap.append(t); box.append(wrap);
+  let at = 0;
+  const b = el('button', 'btn lg-more'); b.type = 'button';
+  const next = () => {
+    rows.slice(at, at += at ? 50 : 10).forEach(x => {
+      const tr = el('tr', x.other ? 'other' : ''), d = String(x.time).split(' ');
+      tr.append(el('td', '', day(d[0])), el('td', '', d[1] || '-'), el('td', 'by', x.who), el('td', '', x.role || '-'), el('td', '', x.venue || '-'), el('td', '', x.act));
+      tb.append(tr);
+    });
+    b.hidden = at >= rows.length; b.textContent = 'แสดงเพิ่ม (เหลือ ' + (rows.length - at) + ')';
+    if (b.hidden && more) box.append(el('p', 'hint', 'แสดง ' + rows.length + ' รายการล่าสุด'));
+  };
+  b.onclick = next; next(); box.append(b);
+  return box;
+}
+const oldGs = e => /ไม่รู้จักคำสั่ง/.test(e.message);
+let myLogRun = 0;
+async function loadMyLog() {
+  const n = ++myLogRun;
+  if (!full || !member) { $('v-watch').hidden = true; return; }
+  setErr2($('my-log-err'), '');
+  if (!$('my-log').firstChild) $('my-log').replaceChildren(el('p', 'muted', 'กำลังโหลด'));
   $('v-watch').hidden = false;
-  $('watch-list').replaceChildren(...list.slice(0, 50).map(w => {
-    const li = el('li'); li.innerHTML = '<b>' + esc(w.viewer) + '</b> · ' + esc(w.role) + ' · ' + esc(w.venueName || w.venue || '') + ' <span class="muted">' + esc(w.time) + '</span>'; return li;
-  }));
+  try {
+    const res = await api('myLog');
+    if (n === myLogRun) $('my-log').replaceChildren(res.rows.length ? logTable(res.rows, res.more) : el('p', 'muted', 'ยังไม่มีรายการใน 1 เดือนนี้'));
+  } catch (e) {
+    if (n !== myLogRun) return;
+    if (e.code === 'session') return signOut(e.message);
+    $('my-log').replaceChildren();
+    if (oldGs(e)) $('v-watch').hidden = true; else setErr2($('my-log-err'), e.message);
+  }
+}
+/* ลากตารางด้วยเมาส์ได้เหมือนใช้นิ้ว (นิ้วใช้การเลื่อนของเครื่องเอง) */
+{
+  let box = null, x = 0, y = 0, left = 0, top = 0, moved = false;
+  const wide = n => n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > n.clientHeight + 1;
+  document.addEventListener('pointerover', e => { const n = e.target.closest && e.target.closest('.scroll'); if (n) n.classList.toggle('can', wide(n)); });
+  document.addEventListener('pointerdown', e => {
+    moved = false; box = null;
+    const n = e.pointerType === 'mouse' && e.button === 0 && e.target.closest('.scroll');
+    if (n && wide(n)) { box = n; x = e.clientX; y = e.clientY; left = n.scrollLeft; top = n.scrollTop; }
+  });
+  document.addEventListener('pointermove', e => {
+    if (!box) return;
+    if (!e.buttons) { box.classList.remove('drag'); box = null; return; }
+    if (!moved && Math.abs(e.clientX - x) < 6 && Math.abs(e.clientY - y) < 6) return;
+    moved = true; box.classList.add('drag');
+    box.scrollLeft = left - (e.clientX - x); box.scrollTop = top - (e.clientY - y);
+  });
+  const end = () => { if (box) box.classList.remove('drag'); box = null; };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  document.addEventListener('click', e => { if (moved) { moved = false; if (e.target.closest('.scroll')) { e.preventDefault(); e.stopPropagation(); } } }, true);
 }
 
 /* เพิ่มสมาชิก (เจ้าหน้าที่) */
@@ -3215,18 +3290,47 @@ function askDelete2(bib, name) {
   setErr($('dlg-del'), ''); $('dlg-del').showModal();
 }
 
-/* ประวัติการเข้าดู (ภาพรวม) */
+/* ตรวจสอบการล็อกอินสมาชิก : รายชื่อก่อน แตะชื่อแล้วจึงโหลดประวัติของคนนั้น */
+let logPeople = [], logRun = 0;
 async function loadAccessLog() {
+  const n = ++logRun;
   setErr2($('log-err'), '');
+  $('log-hint').textContent = 'กำลังโหลด';
   try {
     const res = await api('accessLog');
-    $('log-body').replaceChildren(...(res.rows.length ? res.rows.map(a => {
-      const tr = el('tr');
-      tr.append(el('td', '', a.time), el('td', '', a.viewer), el('td', '', a.role),
-        el('td', '', a.venueName || a.venue || '-'), el('td', '', (a.owner || '') + ' (' + a.ownerBib + ')'));
-      return tr;
-    }) : [(() => { const tr = el('tr'), td = el('td', 'empty', 'ยังไม่มีประวัติ'); td.colSpan = 5; tr.append(td); return tr; })()]));
-  } catch (e) { if (e.code === 'session') return signOut(e.message); setErr2($('log-err'), e.message); }
+    if (n !== logRun) return;
+    if (!res.people) throw new Error('ไม่รู้จักคำสั่ง');
+    logPeople = res.people;
+    $('log-hint').textContent = (res.all ? 'ทุกสนาม' : 'เฉพาะสนาม ' + res.venue) + ' แตะชื่อเพื่อดูประวัติการเข้าระบบ ผู้ที่ใช้งานล่าสุดอยู่บนสุด เก็บไว้ 1 เดือน';
+    drawLogPeople();
+  } catch (e) {
+    if (n !== logRun) return;
+    if (e.code === 'session') return signOut(e.message);
+    $('log-hint').textContent = ''; $('log-body').replaceChildren();
+    setErr2($('log-err'), oldGs(e) ? 'ยังไม่ได้อัปเดต Code.gs รุ่นใหม่ จึงยังตรวจสอบการล็อกอินไม่ได้' : e.message);
+  }
+}
+function drawLogPeople() {
+  const q = $('log-q').value.trim().toLowerCase(), hit = logPeople.filter(p => !q || (p.bib + ' ' + p.name + ' ' + p.venue).toLowerCase().includes(q)), list = hit.slice(0, 200);
+  $('log-body').replaceChildren(...(list.length ? list.map(p => {
+    const tr = el('tr'), td = el('td'), b = el('button', 'lg-name', p.name || p.bib), d = p.last.split(' ');
+    b.type = 'button'; b.setAttribute('aria-expanded', 'false');
+    b.onclick = () => openLogPerson(p, tr, b);
+    td.append(b, el('span', 'lg-last', 'ล่าสุด ' + day(d[0]) + ' ' + (d[1] || '')));
+    tr.append(el('td', '', p.bib), td, el('td', '', p.venue || 'ยังไม่ระบุสนาม'));
+    return tr;
+  }) : [(() => { const tr = el('tr'), td = el('td', 'empty', q ? 'ไม่พบผู้ที่ค้นหา' : 'ยังไม่มีผู้เข้าระบบใน 1 เดือนนี้'); td.colSpan = 3; tr.append(td); return tr; })()]));
+  $('log-more').hidden = hit.length <= list.length;
+  $('log-more').textContent = 'แสดง ' + list.length + ' จาก ' + hit.length + ' คน พิมพ์ค้นหาเพื่อดูคนอื่น';
+}
+$('log-q').oninput = drawLogPeople;
+async function openLogPerson(p, tr, b) {
+  const nx = tr.nextElementSibling;
+  if (nx && nx.classList.contains('lg-open')) { nx.remove(); b.setAttribute('aria-expanded', 'false'); return; }
+  const row = el('tr', 'lg-open'), td = el('td'); td.colSpan = 3; td.append(el('p', 'muted', 'กำลังโหลด')); row.append(td); tr.after(row);
+  b.setAttribute('aria-expanded', 'true');
+  try { const res = await api('accessLog', { bib: p.bib }); td.replaceChildren(logTable(res.rows, res.more)); }
+  catch (e) { if (e.code === 'session') return signOut(e.message); const m = el('p', 'err', e.message); m.setAttribute('role', 'alert'); td.replaceChildren(m); }
 }
 
 /* ตั้งค่าระบบ */
