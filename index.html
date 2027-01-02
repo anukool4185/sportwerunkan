@@ -1634,7 +1634,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '9.4';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '9.5';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -2091,7 +2091,11 @@ function editPlace(v, input) {
   if (bar && bar._geo) bar._geo.set(v && v.p ? [v.p, v.a, v.t].filter(Boolean).join('-') : '');
 }
 document.addEventListener('venue', e => {
-  const f = e.target.closest && e.target.closest('#f-edit, #f-pedit'); if (f) editPlace(venueOf(f.elements.venue.value), f.elements.venueText);
+  const f = e.target.closest && e.target.closest('#f-edit, #f-pedit, #f-register, #f-add'); if (!f) return;
+  const v = venueOf(f.elements.venue.value), bar = f.querySelector('[data-geobar]');
+  // เพิ่มสมาชิกใหม่ : เลือกสนามแล้วพื้นที่ขึ้นให้เอง แต่ถ้าเลือกจังหวัดไว้เองแล้วกำลังพิมพ์หาสนาม ไม่ล้างที่เลือกไว้
+  if (!v && f.matches('#f-register, #f-add') && !(bar && bar._byVenue)) return;
+  editPlace(v, f.elements.venueText); if (bar) bar._byVenue = !!v;
 });
 // รหัสที่เป็นดาว : ลบหรือพิมพ์ต่อท้าย ให้เหลือเฉพาะที่พิมพ์ใหม่ และแสดงตัวที่พิมพ์จนกว่าจะบันทึก
 document.addEventListener('input', e => {
@@ -3571,7 +3575,7 @@ function geoBar(box) {
   if (!venueOpts.some(v => v.p)) { if (bar) bar.remove(); return; }
   if (!bar) {
     bar = el('div', 'vb-geo'); bar.dataset.geobar = ''; box.before(bar);
-    bar._geo = geoCombo(bar, () => vbShow(box, true), 'ทั้งหมด');
+    bar._geo = geoCombo(bar, () => { bar._byVenue = false; vbShow(box, true); }, 'ทั้งหมด');
   }
   bar._geo.load(venueOpts.filter(v => v.p).map(v => geoPath([v.p, v.a, v.t], [v.pn, v.an, v.tn], [v.pe, v.ae, v.te])));
 }
