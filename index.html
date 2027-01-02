@@ -673,10 +673,12 @@ fieldset.tasks{ border:1px solid var(--rule); border-radius:14px; padding:.5rem 
 .lv thead th:first-child{ width:auto }
 .lv .grp td{ background:var(--mist); font-weight:800; padding-top:.5rem; padding-bottom:.5rem }
 .lv tr:last-child td{ border-bottom:0 }
+
 .lv label{ display:inline-flex; align-items:center; justify-content:center; width:44px; max-width:100%; height:44px; margin:0; cursor:pointer }
 .lv input{ width:22px; height:22px; accent-color:var(--track) }
 #f-perms .check{ margin-bottom:.8rem }
-@media (max-width:759px){ .lv{ table-layout:fixed; font-size:.88rem } .lv th,.lv td{ padding-left:0; padding-right:0 } .lv th:first-child,.lv td:first-child{ min-width:0; padding-left:.6rem } .lv thead th{ width:13.5%; font-size:.76rem } .lv thead th:first-child{ width:32.5% } .lv label{ width:100% } }
+@media (max-width:759px){ .lv{ table-layout:fixed; font-size:.88rem } .lv th,.lv td{ padding-left:0; padding-right:0 } .lv th:first-child,.lv td:first-child{ min-width:0; padding-left:.6rem } .lv thead th{ width:11.4%; font-size:.66rem } .lv thead th:first-child{ width:31.6% } .lv label{ width:100% } }
+@media (max-width:359px){ .lv{ font-size:.8rem } .lv thead th{ font-size:.56rem } .lv th,.lv td{ overflow-wrap:anywhere } .lv input{ width:20px; height:20px } }
 .perm-grid .pg-h{ grid-column:1/-1; flex-basis:100%; font-weight:800; margin-top:.4rem }
 /* GALLERY */
 input.g-q{ width:100%; min-height:46px; border:1px solid var(--rule); border-radius:14px; background:#fff; padding:.5rem 1rem; margin:0 0 .7rem; font:inherit }
@@ -1298,8 +1300,6 @@ dialog{border-radius:18px}
     <section class="panel" id="panel-settings" hidden style="margin-top:1rem">
       <h2>ตั้งค่าระบบ</h2>
       <form id="f-config">
-        <label class="check"><input type="checkbox" id="cf-reg" name="allowRegister"><span>เปิดให้สมาชิกเติมข้อมูลสำรองเองผ่านเว็บ</span></label>
-        <label class="check" style="margin-top:.5rem"><input type="checkbox" id="cf-access" name="accessCheck"><span>เปิดการตรวจสอบ/บันทึก เมื่อ AD/RD/แอดมิน 1 2 3 เปิดดูข้อมูลผู้อื่น (ปิดชั่วคราวเพื่อทดสอบให้เร็วขึ้น)</span></label>
         <div class="field" style="margin-top:.6rem"><label for="cf-club">ชื่อระบบ</label><input class="f" id="cf-club" name="clubName" maxlength="60"></div>
         <div class="field"><label for="cf-notice">ข้อความแจ้งเตือนหน้าแรก</label><input class="f" id="cf-notice" name="notice" maxlength="400"></div>
         <div class="field"><label for="cf-ack">ข้อความเงื่อนไขก่อนเปิดดูข้อมูล</label><textarea class="f" id="cf-ack" name="ackText" maxlength="600" rows="4" style="resize:vertical"></textarea></div>
@@ -1632,7 +1632,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '9.2';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '9.3';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -2703,14 +2703,17 @@ function renderBoard(res) {
 /* เปิดดูเชิงลึก : ต้องรับทราบเงื่อนไขก่อน */
 async function openPersonNow(bib) {
   setErr2($('board-err'), '');
-  try { renderPerson(await api('staffOpen', { bib: bib, ack: true })); }
-  catch (e) { if (e.code === 'session') return signOut(e.message); setErr2($('board-err'), e.message); }
+  try { renderPerson(await api('staffOpen', { bib: bib })); }
+  catch (e) { if (e.code === 'ack') return askAck(); if (e.code === 'session') return signOut(e.message); setErr2($('board-err'), e.message); }
 }
 function askOpen(bib, name) {
   openBib = bib; openName = name;
-  // ปิดการตรวจสอบ หรือดูข้อมูลของตนเอง : เปิดดูได้เลย ไม่ต้องรับทราบ ไม่บันทึก
-  if (appConfig.accessCheck === false || (me && me.bib && bib === me.bib)) { openPersonNow(bib); return; }
-  $('ack-text').textContent = (appConfig.ackText || 'ข้อมูลที่ท่านกำลังจะเปิดดูเป็นข้อมูลส่วนบุคคล ท่านตกลงใช้เพื่อการดูแลสมาชิกเท่านั้น จะไม่นำไปใช้ให้เจ้าของข้อมูลเสียหาย หากพบการละเมิด เจ้าของข้อมูลสามารถดำเนินการตามกฎหมาย ระบบจะบันทึกการเข้าดูและแจ้งเจ้าของได้') + ' (เจ้าของข้อมูล: ' + (name || bib) + ')';
+  // บทบาทที่ไม่ได้ติ๊กให้บันทึกและแจ้งเตือน หรือดูข้อมูลของตนเอง : เปิดดูได้เลย ไม่ต้องรับทราบ ไม่บันทึก
+  if (!can('vLog') || (me && me.bib && bib === me.bib)) { openPersonNow(bib); return; }
+  askAck();
+}
+function askAck() {
+  $('ack-text').textContent = (appConfig.ackText || 'ข้อมูลที่ท่านกำลังจะเปิดดูเป็นข้อมูลส่วนบุคคล ท่านตกลงใช้เพื่อการดูแลสมาชิกเท่านั้น จะไม่นำไปใช้ให้เจ้าของข้อมูลเสียหาย หากพบการละเมิด เจ้าของข้อมูลสามารถดำเนินการตามกฎหมาย ระบบจะบันทึกการเข้าดูและแจ้งเจ้าของได้') + ' (เจ้าของข้อมูล: ' + (openName || openBib) + ')';
   $('ack-ok').checked = false; setErr2($('ack-err'), '');
   $('dlg-ack').showModal();
 }
@@ -2794,9 +2797,9 @@ function permGridChecked() { return [...$('rl-perms').querySelectorAll('input:ch
 let LEVEL_PERMS = null;
 function defaultsForZone(role, tier) {
   const lv = LEVEL_PERMS && LEVEL_PERMS[tier > 0 ? 'T' + Math.min(3, tier) : role]; if (lv) return lv;
-  if (tier > 0) return ['view', 'detail', 'edit', 'add', 'del', 'log', 'logAll', 'ad', 'rd', 'statusAD', 'statusRD', 'venue', 'gAlbum', 'gUpload', 'gMove', 'gDel', 'dAlbum', 'dUpload', 'dMove', 'dDel', 'tCheck', 'tTopic'];
-  if (role === 'AD') return ['view', 'detail', 'edit', 'add', 'del', 'log', 'rd', 'statusRD', 'venue', 'gAlbum', 'gUpload', 'gMove', 'gDel', 'dAlbum', 'dUpload', 'dMove', 'dDel', 'tCheck', 'tTopic'];
-  if (role === 'RD') return ['view', 'detail', 'edit', 'add', 'log', 'gAlbum', 'gUpload', 'gMove', 'dAlbum', 'dUpload', 'dMove', 'tCheck', 'tTopic'];
+  if (tier > 0) return ['view', 'detail', 'edit', 'add', 'del', 'log', 'vLog', 'logAll', 'ad', 'rd', 'statusAD', 'statusRD', 'venue', 'gAlbum', 'gUpload', 'gMove', 'gDel', 'dAlbum', 'dUpload', 'dMove', 'dDel', 'tCheck', 'tTopic'];
+  if (role === 'AD') return ['view', 'detail', 'edit', 'add', 'del', 'log', 'vLog', 'rd', 'statusRD', 'venue', 'gAlbum', 'gUpload', 'gMove', 'gDel', 'dAlbum', 'dUpload', 'dMove', 'dDel', 'tCheck', 'tTopic'];
+  if (role === 'RD') return ['view', 'detail', 'edit', 'add', 'log', 'vLog', 'gAlbum', 'gUpload', 'gMove', 'dAlbum', 'dUpload', 'dMove', 'tCheck', 'tTopic'];
   return ['view', 'detail', 'edit', 'add', 'log'];
 }
 function zoneLabelOf(role, tier) { return tier > 0 ? 'แอดมินย่อย' : role === 'AD' ? 'AD WeRun' : role === 'RD' ? 'RD WeRun' : 'ผู้ใช้ทั่วไป'; }
@@ -2816,16 +2819,16 @@ function renderPermGrid(checked) {
   }));
 }
 function permGroups() {
-  const g = [['GALLERY (รูปภาพ วีดีโอ คำแนะนำ)', /^g[A-Z]/], ['ไฟล์เอกสาร', /^d[A-Z]/], ['ติดตามการจัดการข้อมูล', /^t[A-Z]/], ['สมาชิกและสนาม', /^(?![gdt][A-Z])/]];
+  const g = [['การแจ้งเตือนและการเติมข้อมูล', /^vLog$/], ['GALLERY (รูปภาพ วีดีโอ คำแนะนำ)', /^g[A-Z]/], ['ไฟล์เอกสาร', /^d[A-Z]/], ['ติดตามการจัดการข้อมูล', /^t[A-Z]/], ['สมาชิกและสนาม', /^(?![gdtv][A-Z])/]];
   return g.map(([head, re]) => [head, PERMS_CAT.filter(p => re.test(p.key)).map(p => ({ ...p, short: p.name.replace(/^(GALLERY|เอกสาร|ติดตามงาน): /, '') }))]);
 }
 /* สิทธิ์ของแต่ละระดับ : แอดมินหลักติ๊กครั้งเดียว ใช้กับทุกคนในระดับนั้น */
-let lvData = [];
+let lvData = [], lvMember = null;   // lvMember = สิทธิ์ของสมาชิกทั่วไป (คนที่ยังไม่มีข้อมูลในระบบก็นับด้วย)
 async function loadLevels() {
   setErr($('f-perms'), ''); $('lv-ok').hidden = true;
   try {
-    if (!PERMS_CAT.some(p => p.key === 'tCheck')) { const p = await api('permsCatalog'); PERMS_CAT = p.perms || []; LEVEL_PERMS = p.levels || null; }
-    const o = await api('levelPerms'); renderLevels(o.levels); renderStaff(o.staff);
+    if (!PERMS_CAT.some(p => p.key === 'vLog')) { const p = await api('permsCatalog'); PERMS_CAT = p.perms || []; LEVEL_PERMS = p.levels || null; }
+    const o = await api('levelPerms'); lvMember = o.member || null; renderLevels(o.levels); renderStaff(o.staff);
   } catch (e) { if (e.code === 'session') return signOut(e.message); $('lv-save').hidden = true; setErr($('f-perms'), /ไม่รู้จักคำสั่ง/.test(e.message) ? 'ยังไม่ได้อัปเดต Code.gs รุ่นใหม่ จึงยังตั้งสิทธิ์ตรงนี้ไม่ได้' : e.message); }
 }
 function showPermTab(people) {
@@ -2870,10 +2873,10 @@ function renderStaff(staff, openBib, note) {
 }
 function renderLevels(levels) {
   lvData = levels; $('lv-save').hidden = false;
-  const hr = el('tr'); hr.append(el('th', '', 'ทำอะไรได้'), ...levels.map(l => el('th', '', l.name))); $('lv-head').replaceChildren(hr);
+  const hr = el('tr'); hr.append(el('th', '', 'ทำอะไรได้'), ...levels.map(l => el('th', '', l.name)), ...(lvMember ? [el('th', '', 'สมาชิกทั่วไป')] : [])); $('lv-head').replaceChildren(hr);
   $('lv-body').replaceChildren(...permGroups().flatMap(([head, list]) => {
     list = list.filter(p => levels.some(l => l.allowed.includes(p.key))); if (!list.length) return [];
-    const g = el('tr', 'grp'), td = el('td', '', head); td.colSpan = levels.length + 1; g.append(td);
+    const g = el('tr', 'grp'), td = el('td', '', head); td.colSpan = levels.length + (lvMember ? 2 : 1); g.append(td);
     return [g, ...list.map(p => {
       const tr = el('tr'); tr.append(el('td', '', p.short));
       levels.forEach(l => {
@@ -2882,9 +2885,15 @@ function renderLevels(levels) {
         else { const lb = el('label'), x = document.createElement('input'); x.type = 'checkbox'; x.dataset.lv = l.key; x.value = p.key; x.checked = l.perms.includes(p.key); x.setAttribute('aria-label', l.name + ': ' + head + ' ' + p.short); lb.append(x); c.append(lb); }
         tr.append(c);
       });
+      if (lvMember) tr.append(el('td', 'muted', '–'));
       return tr;
-    })];
+    }), ...(lvMember && head === 'การแจ้งเตือนและการเติมข้อมูล' ? [selfAddRow()] : [])];
   }));
+  function selfAddRow() {
+    const tr = el('tr'), c = el('td'), lb = el('label'), x = document.createElement('input');
+    x.type = 'checkbox'; x.id = 'lv-self'; x.checked = !!lvMember.selfAdd; x.setAttribute('aria-label', 'สมาชิกทั่วไป: เติมข้อมูลสำรองเองผ่านเว็บ'); lb.append(x); c.append(lb);
+    tr.append(el('td', '', 'เติมข้อมูลสำรองเองผ่านเว็บ'), ...levels.map(() => el('td', 'muted', '–')), c); return tr;
+  }
   const own = levels.filter(l => l.custom), n = own.reduce((a, l) => a + l.custom, 0);
   $('lv-all').checked = false; $('lv-allw').hidden = !n;
   $('lv-allt').textContent = 'ให้ใช้ค่านี้กับ ' + num(n) + ' คนที่เคยติ๊กสิทธิ์เฉพาะคนไว้ด้วย (' + own.map(l => l.name + ' ' + l.custom + ' คน').join(', ') + ') ถ้าไม่ติ๊ก คนกลุ่มนี้จะใช้สิทธิ์เดิมของตัวเอง';
@@ -2893,7 +2902,8 @@ $('f-perms').addEventListener('change', () => { $('lv-ok').hidden = true; });
 onSubmit('f-perms', 'กำลังบันทึก', async () => {
   $('lv-ok').hidden = true;
   const levels = {}; lvData.forEach(l => { levels[l.key] = [...$('lv-body').querySelectorAll('input[data-lv="' + l.key + '"]:checked')].map(x => x.value); });
-  const o = await api('saveLevelPerms', { levels, everyone: $('lv-all').checked });
+  const o = await api('saveLevelPerms', { levels, everyone: $('lv-all').checked, ...($('lv-self') ? { member: { selfAdd: $('lv-self').checked } } : {}) });
+  lvMember = o.member || null; if (lvMember) appConfig.allowRegister = lvMember.selfAdd;
   LEVEL_PERMS = Object.fromEntries(o.levels.map(l => [l.key, l.perms])); renderLevels(o.levels); renderStaff(o.staff);
   $('lv-ok').textContent = 'บันทึกสิทธิ์แล้ว ผู้ดูแลที่เปิดแอปค้างอยู่ให้รีเฟรชหน้า 1 ครั้ง'; $('lv-ok').hidden = false;
 });
@@ -3477,8 +3487,9 @@ async function loadAccessLog(quiet) {
   const n = ++logRun;
   setErr2($('log-err'), '');
   if (!quiet) $('log-hint').textContent = 'กำลังโหลด';
-  $('log-off').hidden = appConfig.accessCheck !== false;
-  $('log-off').textContent = 'ขณะนี้ปิดการบันทึกการเปิดดูข้อมูลอยู่ การที่ AD/RD/แอดมิน 1 2 3 เปิดดูข้อมูลสมาชิกจึงไม่ขึ้นที่นี่และไม่แจ้งเตือน ' + (can('settings') ? 'เปิดได้ที่แท็บ "ตั้งค่าระบบ"' : 'แอดมินหลักเปิดได้ที่แท็บ "ตั้งค่าระบบ"');
+  const quietRoles = LEVEL_PERMS && PERMS_CAT.some(p => p.key === 'vLog') ? [['T1', 'แอดมิน 1'], ['T2', 'แอดมิน 2'], ['T3', 'แอดมิน 3'], ['AD', 'AD'], ['RD', 'RD']].filter(x => LEVEL_PERMS[x[0]] && !LEVEL_PERMS[x[0]].includes('vLog')).map(x => x[1]) : [];
+  $('log-off').hidden = !quietRoles.length;
+  $('log-off').textContent = 'บทบาทที่ไม่ได้ติ๊กให้บันทึกและแจ้งเตือน: ' + quietRoles.join(', ') + ' การเปิดดูข้อมูลสมาชิกของบทบาทนี้จึงไม่ขึ้นที่นี่ (แอดมินหลักตั้งได้ที่แท็บ "สิทธิ์ผู้ดูแล")';
   try {
     const res = await api('accessLog');
     if (n !== logRun) return;
@@ -3522,14 +3533,12 @@ async function openLogPerson(p, tr, b, old) {
 
 /* ตั้งค่าระบบ */
 function fillConfigForm() {
-  $('cf-reg').checked = appConfig.allowRegister !== false;
-  $('cf-access').checked = appConfig.accessCheck !== false;
   $('cf-club').value = appConfig.clubName || CLUB_NAME;
   $('cf-notice').value = appConfig.notice || '';
   $('cf-ack').value = appConfig.ackText || '';
 }
 onSubmit('f-config', 'กำลังบันทึก', async () => {
-  const d = { allowRegister: $('cf-reg').checked, accessCheck: $('cf-access').checked, clubName: $('cf-club').value, notice: $('cf-notice').value, ackText: $('cf-ack').value };
+  const d = { clubName: $('cf-club').value, notice: $('cf-notice').value, ackText: $('cf-ack').value };
   const res = await api('saveConfig', d);
   appConfig = res.config; applyConfig();
 });
