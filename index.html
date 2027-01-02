@@ -1657,7 +1657,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '9.7';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '9.8';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -2866,8 +2866,8 @@ function renderPermGrid(checked) {
   }));
 }
 function permGroups() {
-  const g = [['การแจ้งเตือนและการเติมข้อมูล', /^vLog$/], ['GALLERY (รูปภาพ วีดีโอ คำแนะนำ)', /^g[A-Z]/], ['ไฟล์เอกสาร', /^d[A-Z]/], ['ติดตามการจัดการข้อมูล', /^t[A-Z]/], ['สมาชิกและสนาม', /^(?![gdtv][A-Z])/]];
-  return g.map(([head, re]) => [head, PERMS_CAT.filter(p => re.test(p.key)).map(p => ({ ...p, short: p.name.replace(/^(GALLERY|เอกสาร|ติดตามงาน): /, '') }))]);
+  const g = [['การแจ้งเตือนและการเติมข้อมูล', /^(vLog|add)$/], ['GALLERY (รูปภาพ วีดีโอ คำแนะนำ)', /^g[A-Z]/], ['ไฟล์เอกสาร', /^d[A-Z]/], ['ติดตามการจัดการข้อมูล', /^t[A-Z]/], ['สมาชิกและสนาม', /^(?!add$|[gdtv][A-Z])/]];
+  return g.map(([head, re]) => [head, PERMS_CAT.filter(p => re.test(p.key)).sort((a, b) => (b.key === 'vLog') - (a.key === 'vLog')).map(p => ({ ...p, short: p.name.replace(/^(GALLERY|เอกสาร|ติดตามงาน): /, '') }))]);
 }
 /* สิทธิ์ของแต่ละระดับ : แอดมินหลักติ๊กครั้งเดียว ใช้กับทุกคนในระดับนั้น */
 let lvData = [], lvMember = null;   // lvMember = สิทธิ์ของสมาชิกทั่วไป (คนที่ยังไม่มีข้อมูลในระบบก็นับด้วย)
@@ -2932,14 +2932,14 @@ function renderLevels(levels) {
         else { const lb = el('label'), x = document.createElement('input'); x.type = 'checkbox'; x.dataset.lv = l.key; x.value = p.key; x.checked = l.perms.includes(p.key); x.setAttribute('aria-label', l.name + ': ' + head + ' ' + p.short); lb.append(x); c.append(lb); }
         tr.append(c);
       });
-      if (lvMember) tr.append(el('td', 'muted', '–'));
+      if (lvMember) tr.append(p.key === 'add' ? selfAdd() : el('td', 'muted', '–'));
       return tr;
-    }), ...(lvMember && head === 'การแจ้งเตือนและการเติมข้อมูล' ? [selfAddRow()] : [])];
+    })];
   }));
-  function selfAddRow() {
-    const tr = el('tr'), c = el('td'), lb = el('label'), x = document.createElement('input');
-    x.type = 'checkbox'; x.id = 'lv-self'; x.checked = !!lvMember.selfAdd; x.setAttribute('aria-label', 'สมาชิกทั่วไป: เติมข้อมูลสำรองเองผ่านเว็บ'); lb.append(x); c.append(lb);
-    tr.append(el('td', '', 'เติมข้อมูลสำรองเองผ่านเว็บ'), ...levels.map(() => el('td', 'muted', '–')), c); return tr;
+  // ช่องของสมาชิกทั่วไปในแถวเดียวกัน = ให้คนที่ยังไม่มีข้อมูลเติมของตนเองได้
+  function selfAdd() {
+    const c = el('td'), lb = el('label'), x = document.createElement('input');
+    x.type = 'checkbox'; x.id = 'lv-self'; x.checked = !!lvMember.selfAdd; x.setAttribute('aria-label', 'สมาชิกทั่วไป: เติมข้อมูลสำรองของตนเองผ่านเว็บ'); lb.append(x); c.append(lb); return c;
   }
   const own = levels.filter(l => l.custom), n = own.reduce((a, l) => a + l.custom, 0);
   $('lv-all').checked = false; $('lv-allw').hidden = !n;
@@ -3570,7 +3570,7 @@ async function loadBackup(done) {
   try {
     const res = await api('backupList'); if (n !== backRun) return;
     backData = res;
-    $('bk-hint').textContent = 'สมาชิกที่ถูกลบ ข้อมูลเดิมยังอยู่ครบจนกว่าจะลบจากที่นี่อีกครั้ง' + (res.restore ? '' : ' (ท่านดูได้อย่างเดียว การกู้คืนต้องมีสิทธิ์เพิ่มสมาชิก)');
+    $('bk-hint').textContent = 'สมาชิกที่ถูกลบ ข้อมูลเดิมยังอยู่ครบจนกว่าจะลบจากที่นี่อีกครั้ง' + (res.restore ? '' : ' (ท่านดูได้อย่างเดียว การกู้คืนต้องมีสิทธิ์เติมข้อมูลสำรอง/เพิ่มสมาชิก)');
     drawBackup();
   } catch (e) {
     if (n !== backRun) return; if (e.code === 'session') return signOut(e.message);
@@ -3608,7 +3608,7 @@ async function loadAccessLog(quiet) {
   if (!quiet) $('log-hint').textContent = 'กำลังโหลด';
   const quietRoles = LEVEL_PERMS && PERMS_CAT.some(p => p.key === 'vLog') ? [['T1', 'แอดมิน 1'], ['T2', 'แอดมิน 2'], ['T3', 'แอดมิน 3'], ['AD', 'AD'], ['RD', 'RD']].filter(x => LEVEL_PERMS[x[0]] && !LEVEL_PERMS[x[0]].includes('vLog')).map(x => x[1]) : [];
   $('log-off').hidden = !quietRoles.length;
-  $('log-off').textContent = 'บทบาทที่ไม่ได้ติ๊กให้บันทึกและแจ้งเตือน: ' + quietRoles.join(', ') + ' การเปิดดูข้อมูลสมาชิกของบทบาทนี้จึงไม่ขึ้นที่นี่ (แอดมินหลักตั้งได้ที่แท็บ "สิทธิ์ผู้ดูแล")';
+  $('log-off').textContent = 'บทบาทที่ไม่ได้ติ๊กให้บันทึกและแจ้งเตือน: ' + quietRoles.join(', ') + ' การดูและจัดการข้อมูลสมาชิกของบทบาทนี้จึงไม่ขึ้นที่นี่ (แอดมินหลักตั้งได้ที่แท็บ "สิทธิ์ผู้ดูแล")';
   try {
     const res = await api('accessLog');
     if (n !== logRun) return;
