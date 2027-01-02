@@ -187,7 +187,9 @@ dl.info{border-top:3px dashed var(--rule);margin:1.1rem -1.6rem 1rem;padding:1re
 .own-state.done{background:linear-gradient(160deg,#1E9E58,#13753F);box-shadow:0 6px 16px rgba(19,117,63,.26);cursor:default}
 @keyframes ownsoft{50%{opacity:.8;box-shadow:0 0 0 7px rgba(217,58,50,.16)}} @media (prefers-reduced-motion:reduce){.own-state.miss{animation:none}}
 /* ฟอร์มแก้ไขของเจ้าของ : ข้อมูลที่มีอยู่เป็นสีเขียว */
-#f-edit input.f,#f-edit .idb input:not([type=hidden]),#f-edit .vb-geo input.f{color:#0B7A3B;font-weight:600} #f-edit input::placeholder{font-weight:400}
+/* สีตัวอักษรที่แก้ไขได้ ตามบทบาทของผู้แก้ : สมาชิกน้ำเงิน AD แดง RD เขียว */
+body{--edit:#1B3FD6} body[data-zone=ad]{--edit:#C62828} body[data-zone=rd]{--edit:#15784A} body[data-zone=admin]{--edit:#3B4252}
+#f-edit input.f,#f-edit .idb input:not([type=hidden]),#f-edit .vb-geo input.f,#f-pedit input.f,#f-pedit .idb input:not([type=hidden]),#f-pedit .vb-geo input.f{color:var(--edit);font-weight:600} #f-edit input::placeholder,#f-pedit input::placeholder{font-weight:400;color:var(--muted)}
 #dlg-fill .field[hidden]{display:none}
 dl.info dt{color:var(--muted);font-size:.9rem}
 dl.info dd{font-weight:600;margin-bottom:.7rem;overflow-wrap:anywhere}
@@ -1632,7 +1634,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '9.3';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '9.4';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -2083,15 +2085,17 @@ function openEdit() {
   f.elements.password.placeholder = member.hasPass ? 'พิมพ์ใหม่เมื่อต้องการเปลี่ยน' : 'ยังไม่มีรหัสผ่าน';
   show('edit');
 }
-// จังหวัด อำเภอ/เขต ตำบล/แขวง ของสนามที่เลือกอยู่
-function editPlace(v) {
-  const bar = $('e-venue').closest('.field').querySelector('[data-geobar]');
+// จังหวัด อำเภอ/เขต ตำบล/แขวง ของสนามที่เลือกอยู่ : ใช้ทั้งฟอร์มของสมาชิกและของผู้ดูแล
+function editPlace(v, input) {
+  const bar = (input || $('e-venue')).closest('.field').querySelector('[data-geobar]');
   if (bar && bar._geo) bar._geo.set(v && v.p ? [v.p, v.a, v.t].filter(Boolean).join('-') : '');
 }
-$('f-edit').addEventListener('venue', () => editPlace(venueOf($('f-edit').elements.venue.value)));
-// รหัสที่เป็นดาว : ลบหรือพิมพ์ต่อท้าย ให้เหลือเฉพาะที่พิมพ์ใหม่
-$('e-pass').addEventListener('input', e => {
-  const t = e.target, m = t.dataset.mask; if (!m || t.value === m) return;
+document.addEventListener('venue', e => {
+  const f = e.target.closest && e.target.closest('#f-edit, #f-pedit'); if (f) editPlace(venueOf(f.elements.venue.value), f.elements.venueText);
+});
+// รหัสที่เป็นดาว : ลบหรือพิมพ์ต่อท้าย ให้เหลือเฉพาะที่พิมพ์ใหม่ และแสดงตัวที่พิมพ์จนกว่าจะบันทึก
+document.addEventListener('input', e => {
+  const t = e.target, m = t.matches && t.matches('#e-pass, #pe-password') && t.dataset.mask; if (!m || t.value === m) return;
   t.value = t.value.replace(m, '').replace(m.slice(0, -1), ''); t.dataset.mask = '';
 });
 $('open-verify').onclick = () => needFull(() => {});
@@ -2762,16 +2766,19 @@ $('pp-edit-btn').onclick = () => {
   $('pp-edit-wrap').innerHTML = '<form id="f-pedit" novalidate><p class="hint" style="margin-bottom:.8rem">แตะช่องที่ต้องการแก้ ระบบจะเลือกข้อความเดิมให้ทั้งหมด พิมพ์ทับได้เลย</p>' +
     field('เลข BIB', { name: 'newBib', maxlength: 30, autocapitalize: 'characters' }, personBib) +
     '<div class="two">' + field('ชื่อ', { name: 'first', maxlength: 60 }, cur.first) + field('นามสกุล', { name: 'last', maxlength: 60 }, cur.last) + '</div>' +
-    '<div class="field"><label for="pe-id8" id="pe-id8-l">เลขประจำตัวประชาชน 8 ตัวท้าย</label><div class="idb" data-idb role="group" aria-labelledby="pe-id8-l"><i>X</i><i>X</i><i>X</i><i>X</i><i>X</i><em>-</em><input id="pe-id8" inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 6"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 7"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 8"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 9"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 10"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 11"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 12"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 13"><input type="hidden" name="id8"></div><p class="hint">' + (cur.seen && cur.id8 ? 'แตะกล่องแล้วพิมพ์ทับได้' : cur.idState === 'none' ? 'ยังไม่มีเลขในระบบ' : cur.idState === 'part' ? 'เดิมมีแค่ 4 ตัวท้าย ใส่เพิ่มให้ครบ 8 ตัว สมาชิกจึงจะกดดูรหัสผ่านได้' : 'มีเลขเดิมอยู่ ' + esc(cur.idcard.toLowerCase()) + ' เว้นว่างไว้ถ้าไม่เปลี่ยน') + '</p></div>' +
+    '<div class="field"><label for="pe-id8" id="pe-id8-l">เลขประจำตัวประชาชน 8 ตัวท้าย</label><div class="idb" data-idb role="group" aria-labelledby="pe-id8-l"><i>X</i><i>X</i><i>X</i><i>X</i><i>X</i><em>-</em><input id="pe-id8" inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 6"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 7"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 8"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 9"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 10"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 11"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 12"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 13"><input type="hidden" name="id8"></div><p class="hint">' + (cur.seen && cur.id8 ? 'แตะกล่องแล้วพิมพ์ทับได้' : cur.idState === 'none' ? 'ยังไม่มีเลขในระบบ' : cur.idState === 'part' ? 'เดิมมีแค่ 4 ตัวท้าย ใส่เพิ่มให้ครบ 8 ตัว สมาชิกจึงจะกดดูรหัสผ่านได้' : 'ถ้าไม่เปลี่ยนให้ปล่อยไว้ ถ้าเปลี่ยนให้แตะช่องแรกแล้วพิมพ์ใหม่ทั้ง 8 ตัว') + '</p></div>' +
     field('อีเมล', { name: 'email', type: 'email' }, cur.email) +
     field('เบอร์โทร', { name: 'phone', type: 'tel' }, cur.phone) +
-    field('รหัสผ่าน', { name: 'password', maxlength: 200, autocapitalize: 'none', placeholder: !cur.hasPass ? 'ยังไม่มีรหัสผ่าน' : cur.hashed ? 'รหัสเก่าแสดงไม่ได้ พิมพ์รหัสใหม่ทับได้' : 'มีรหัสเดิมอยู่ ' + esc(cur.passMask || '') }, cur.password || '') +
+    field('รหัสผ่าน', { name: 'password', maxlength: 200, autocapitalize: 'none', placeholder: !cur.hasPass ? 'ยังไม่มีรหัสผ่าน' : cur.hashed ? 'รหัสเก่าแสดงไม่ได้ พิมพ์รหัสใหม่ทับได้' : 'พิมพ์ใหม่เมื่อต้องการเปลี่ยน' }, cur.password || cur.passMask || '') +
     '<div class="field"><label for="pe-venue">สนามวิ่งที่สังกัด</label><div class="vbox" data-vbox><input class="f" id="pe-venue" name="venueText" maxlength="80" autocomplete="off" spellcheck="false" placeholder="แตะเพื่อเลือก หรือพิมพ์ชื่อสนาม" role="combobox" aria-expanded="false" aria-autocomplete="list"><input type="hidden" name="venue"><button type="button" class="vb-go" tabindex="-1" aria-label="เปิดรายชื่อสนาม"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="vb-list" role="listbox" hidden></div></div></div>' +
     '<fieldset class="tasks" id="pe-tasks" hidden><legend>งานที่จัดการแล้ว (ติ๊กหรือไม่ติ๊กก็ได้)</legend><div></div></fieldset>' +
     '<p class="err" role="alert" hidden></p><div class="acts"><button type="button" class="btn line" id="pe-back">ยกเลิก</button><button class="btn">บันทึกข้อมูล</button></div></form>';
-  setVenue($('pe-venue'), cur.venue, cur.vtext); geoBar($('pe-venue').parentNode);
+  const at = cur.venue || (cur.vtext ? '' : personData.venue || '');
+  setVenue($('pe-venue'), at, cur.vtext); geoBar($('pe-venue').parentNode); editPlace(venueOf(at), $('pe-venue'));
+  if (!cur.password) $('pe-password').dataset.mask = cur.passMask || '';
   fillTasks('pe', personData.tasks || { topics: [], done: [] });
   if (cur.seen) setId($('f-pedit').querySelector('[data-idb]'), cur.id8 || (cur.idcard || '').slice(-4).replace(/\D/g, ''), cur.id8 ? 0 : 4);
+  else if (cur.idState === 'full') setId($('f-pedit').querySelector('[data-idb]'), '*******' + cur.idcard.slice(-1));
   $('dlg-person').classList.add('editing'); $('dlg-person').scrollTop = 0;
   $('pe-back').onclick = () => renderPerson(personData);
   const f = $('f-pedit');
@@ -2779,6 +2786,7 @@ $('pp-edit-btn').onclick = () => {
     ev.preventDefault();
     run(f, f.querySelector('button.btn:not([type=button])'), 'กำลังบันทึก', async () => {
       const d = Object.fromEntries(new FormData(f)), was = personBib; d.id8 = readId(f.querySelector('[data-idb]')); checkMail(d.email);
+      if (d.password && d.password === $('pe-password').dataset.mask) d.password = '';   // ไม่ได้แตะช่องรหัส = ใช้รหัสเดิม
       if (!bibFrom(d.newBib)) throw new Error('เลข BIB ใช้ได้เฉพาะตัวเลข ตัวอักษรอังกฤษ และขีด -');
       const res = await api('staffEdit', { ...d, ticks: readTasks('pe'), bib: was });
       if (me && me.bib === was && res.bib !== was) { me.bib = res.bib; session.bib = res.bib; store.set(session); lastBib.set(res.bib); if (member) apply(await api('me')); }
@@ -3364,7 +3372,8 @@ setInterval(async () => {
   if (!seenNow()) { seeing = 0; return; }
   if (++seeing < 4) return;
   const id = freshId; freshId = ''; seeing = 0;
-  try { const res = await api('myLogSeen', { id }); if (!freshId) myStamp = res.stamp; setUnread(res.unread || 0); }
+  try { const res = await api('myLogSeen', { id, stamp: myStamp }); setUnread(res.unread || 0);
+    if (res.unread || res.known === false) loadMyLog(true); else if (!freshId) myStamp = res.stamp; }
   catch (e) { if (!freshId && e.code !== 'session') setTimeout(() => { if (!freshId) freshId = id; }, 15000); }
 }, 500);
 /* ถามทุก 15 วินาทีว่ามีรายการใหม่ไหม เฉพาะตอนเปิดหน้าจออยู่ */
@@ -3553,6 +3562,7 @@ function applyConfig() {
 function fillVenueSelects() {
   document.querySelectorAll('[data-vbox] input[type=hidden]').forEach(x => { if (!x.value) return; const v = venueOf(x.value); if (v) x.value = v.code; x.parentNode.querySelector('input.f').value = venueLabel(x.value); });
   document.querySelectorAll('[data-vbox]:not([data-strict])').forEach(geoBar);
+  ['f-edit', 'f-pedit'].forEach(i => { const f = $(i), bar = f && f.querySelector('[data-geobar]'); if (bar && bar._geo && !bar._geo.active() && f.elements.venue.value) editPlace(venueOf(f.elements.venue.value), f.elements.venueText); });   // รายชื่อสนามมาทีหลัง
 }
 /* จังหวัด อำเภอ ตำบล เหนือช่องสนาม : ใช้กรองชื่อสนามเท่านั้น ไม่บันทึกเป็นข้อมูลสมาชิก
    เลือกช่องไหนก่อนก็ได้ มีเฉพาะพื้นที่ที่มีสนามแล้ว */
