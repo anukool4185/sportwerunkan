@@ -582,7 +582,7 @@ body[data-view="music"] #v-music{flex:1;min-height:0;display:flex;flex-direction
 @media (prefers-reduced-motion:reduce){ .bg-h svg{ transition:none } }
 .vn-next{ margin:.6rem 0; padding:.55rem .8rem; border-radius:10px; background:#FFF3BF; color:var(--ink) } .vn-next b{ font-variant-numeric:tabular-nums }
 .geo-check{ margin-top:.8rem; padding:.8rem; border:1.5px solid var(--rule); border-radius:12px } .geo-check ul{ margin:.4rem 0 .8rem; padding-left:1.2rem } .geo-check .bad{ color:#B3261E }
-.vbox{ position:relative } .vbox input.f{ padding-right:3.2rem }
+.vbox{ position:relative } [inert] input.f{ background:var(--mist) } [inert] .gb-x,[inert] .vb-go{ display:none } #am-venue-h:empty{ display:none } #am-venue-h{ margin:-.6rem 0 1rem } .vbox input.f{ padding-right:3.2rem }
 .vb-go{ position:absolute; right:2px; top:2px; width:44px; height:44px; border:0; background:none; color:var(--muted); display:flex; align-items:center; justify-content:center; cursor:pointer } .vb-go svg{ width:20px; height:20px }
 .vb-list{ margin-top:.3rem; max-height:230px; overflow:auto; background:#fff; border:1.5px solid var(--track); border-radius:12px; text-align:left }
 .vb-list button{ display:block; width:100%; min-height:44px; padding:.45rem .85rem; border:0; border-top:1px solid var(--rule); background:#fff; color:var(--ink); text-align:left; overflow-wrap:anywhere; cursor:pointer }
@@ -1474,9 +1474,10 @@ dialog{border-radius:18px}
       <div class="field"><label for="am-last">นามสกุล</label><input class="f" id="am-last" name="last" maxlength="60"></div></div>
     <div class="field"><label for="am-phone">เบอร์โทร</label><input class="f" id="am-phone" name="phone" type="tel"></div>
     <div class="field"><label for="am-email">อีเมล</label><input class="f" id="am-email" name="email" type="email"></div>
-    <div class="field"><label for="am-id" id="am-id-l">เลขประจำตัวประชาชน 8 ตัวท้าย (ไม่ใส่ก็ได้)</label><div class="idb" data-idb role="group" aria-labelledby="am-id-l"><i>X</i><i>X</i><i>X</i><i>X</i><i>X</i><em>-</em><input id="am-id" inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 6"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 7"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 8"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 9"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 10"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 11"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 12"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 13"><input type="hidden" name="id8"></div></div>
+    <div class="field"><label for="am-id" id="am-id-l">เลขประจำตัวประชาชน 8 ตัวท้าย</label><div class="idb" data-idb role="group" aria-labelledby="am-id-l"><i>X</i><i>X</i><i>X</i><i>X</i><i>X</i><em>-</em><input id="am-id" inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 6"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 7"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 8"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 9"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 10"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 11"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 12"><input inputmode="numeric" maxlength="13" autocomplete="off" data-lpignore="true" aria-label="เลขตัวที่ 13"><input type="hidden" name="id8"></div></div>
     <div class="field"><label for="am-pass">รหัสผ่าน (ไม่ใส่ก็ได้)</label><input class="f" id="am-pass" name="password" maxlength="200" autocomplete="off" autocapitalize="none" spellcheck="false"></div>
-    <div class="field" id="am-venue-wrap"><label for="am-venue">สนาม</label><div class="vbox" data-vbox><input class="f" id="am-venue" name="venueText" maxlength="80" autocomplete="off" spellcheck="false" placeholder="แตะเพื่อเลือก หรือพิมพ์ชื่อสนาม" role="combobox" aria-expanded="false" aria-autocomplete="list"><input type="hidden" name="venue"><button type="button" class="vb-go" tabindex="-1" aria-label="เปิดรายชื่อสนาม"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="vb-list" role="listbox" hidden></div></div></div>
+    <div class="field" id="am-venue-wrap"><label for="am-venue">สนามวิ่งที่สังกัด</label><div class="vbox" data-vbox><input class="f" id="am-venue" name="venueText" maxlength="80" autocomplete="off" spellcheck="false" placeholder="แตะเพื่อเลือก หรือพิมพ์ชื่อสนาม" role="combobox" aria-expanded="false" aria-autocomplete="list"><input type="hidden" name="venue"><button type="button" class="vb-go" tabindex="-1" aria-label="เปิดรายชื่อสนาม"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button><div class="vb-list" role="listbox" hidden></div></div></div>
+    <p class="hint" id="am-venue-h"></p>
     <p class="err" role="alert" hidden></p>
     <div class="acts"><button type="button" class="btn line" data-close>ยกเลิก</button><button class="btn">เพิ่มสมาชิก</button></div>
   </form>
@@ -1634,7 +1635,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '9.5';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '9.6';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -3471,12 +3472,15 @@ async function syncPush() {
 $('add-member').onclick = () => {
   $('f-add').reset(); setErr($('dlg-add'), '');
   const admin = me && (me.main || me.tier > 0);
-  $('am-venue-wrap').style.display = admin ? '' : 'none';
-  setVenue($('am-venue'), !admin && me ? me.venue : '', '');
+  // ขึ้นสนามของผู้เพิ่มไว้ให้   แอดมินเปลี่ยนเป็นสนามอื่นได้   AD/RD เพิ่มได้เฉพาะสนามตนเอง จึงแสดงให้เห็นแต่แก้ไม่ได้
+  const at = (me && me.venue) || '', bar = $('am-venue-wrap').querySelector('[data-geobar]');
+  $('am-venue-wrap').inert = !admin;
+  setVenue($('am-venue'), at, ''); editPlace(venueOf(at), $('am-venue')); if (bar) bar._byVenue = !!at;
+  $('am-venue-h').textContent = admin ? 'เลือกสนามให้สมาชิกใหม่ จังหวัด อำเภอ ตำบล จะขึ้นให้เอง' : at ? 'เพิ่มได้เฉพาะสนามที่ท่านสังกัด' : 'ท่านยังไม่ได้สังกัดสนาม ให้แอดมินกำหนดสนามให้ก่อนจึงเพิ่มสมาชิกได้';
   $('dlg-add').showModal();
 };
 onSubmit('f-add', 'กำลังเพิ่ม', async d => {
-  d.id8 = readId($('f-add').querySelector('[data-idb]'));
+  d.id8 = readId($('f-add').querySelector('[data-idb]'), true);
   checkMail(d.email);
   await api('staffAdd', d);
   $('dlg-add').close(); loadBoard();
