@@ -222,6 +222,9 @@ tr.last td:first-child{font-weight:700}
 .unlock .btn{background:var(--ink);color:#fff}
 dialog{border:0;border-radius:6px;padding:1.5rem;width:min(460px,calc(100vw - 2rem));color:var(--ink);max-height:calc(100vh - 2rem);overflow:auto}
 dialog::backdrop{background:rgba(8,18,70,.72)}
+/* แป้นพิมพ์มือถือเปิดอยู่ : กล่องขยับขึ้นไปอยู่ในส่วนของจอที่มองเห็น (ค่า --vvt --vvh ตั้งใน keyboardRoom) */
+html.kb dialog[open]{position:fixed;top:calc(var(--vvt) + 8px) !important;bottom:auto !important;margin-top:0 !important;margin-bottom:0 !important;max-height:calc(var(--vvh) - 16px) !important;overflow:auto !important;scroll-padding:1rem}
+html.kb dialog[open]:not(#dlg-login){padding-top:1.1rem;padding-bottom:1.1rem}
 dialog h2{font-size:1.3rem;line-height:1.35;margin-bottom:.7rem}
 dialog .acts{display:flex;gap:.7rem;margin-top:1.1rem;flex-wrap:wrap}
 dialog .acts .btn{flex:1}
@@ -1578,7 +1581,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '8.7';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '8.8';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -3938,6 +3941,19 @@ function openMode(mode) {
 document.querySelectorAll('.mode[data-mode]').forEach(b => b.onclick = () => openMode(b.dataset.mode));
 document.querySelectorAll('.back-home').forEach(b => b.onclick = goHome);
 $('to-home').onclick = goHome;
+/* แป้นพิมพ์มือถือไม่ย่อหน้าเว็บ แต่บังครึ่งล่าง : วัดส่วนที่ยังมองเห็น แล้วให้กล่องทุกกล่องอยู่ในส่วนนั้น */
+function keyboardRoom() {
+  const v = window.visualViewport, root = document.documentElement; if (!v) return;
+  const t = document.activeElement, typing = !!t && t.matches('input:not([type=checkbox]):not([type=radio]):not([type=file]):not([type=button]), textarea');
+  const on = typing && v.scale < 1.05 && root.clientHeight - v.height > 120, was = root.classList.contains('kb');
+  root.style.setProperty('--vvt', Math.max(0, Math.round(v.offsetTop)) + 'px'); root.style.setProperty('--vvh', Math.round(v.height) + 'px');
+  root.classList.toggle('kb', on);
+  const box = on && !was && t.closest('dialog[open]'); if (box) requestAnimationFrame(() => t.scrollIntoView({ block: 'nearest' }));
+}
+if (window.visualViewport) {
+  ['resize', 'scroll'].forEach(k => visualViewport.addEventListener(k, keyboardRoom));
+  ['focusin', 'focusout'].forEach(k => document.addEventListener(k, () => setTimeout(keyboardRoom, 60)));
+}
 function navSpace() {
   const r = $('appnav').getBoundingClientRect(), low = r.height && r.top > innerHeight / 2;
   document.body.style.setProperty('--navh', (low ? Math.ceil(innerHeight - r.top) : 0) + 'px');
