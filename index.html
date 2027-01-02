@@ -787,6 +787,12 @@ input.bib-num{border-bottom:2px solid var(--rule);color:var(--ink)}
 .scroll.can{cursor:grab}
 .scroll.drag{cursor:grabbing;user-select:none;-webkit-user-select:none}
 /* ตรวจสอบการเข้าระบบ */
+.nav-ic{position:relative}
+.nav-dot{position:absolute;top:-6px;left:calc(50% + 4px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#D92D20;color:#fff;font-size:.68rem;font-weight:700;line-height:18px;text-align:center;box-shadow:0 0 0 2px #fff}
+.nav-dot[hidden]{display:none}
+#v-watch{scroll-margin-top:5rem}
+.lg-new{display:inline-block;margin-left:.45rem;padding:0 .45rem;border-radius:8px;background:#D92D20;color:#fff;font-size:.72rem;font-weight:700;line-height:1.5}
+.push-row{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem .8rem;margin:.7rem 0 0}
 .lg td.by{font-weight:700}
 .lg tr.other td{background:#FFF7DB}
 .lg-more{margin-top:.7rem}
@@ -1157,6 +1163,7 @@ dialog{border-radius:18px}
     <section class="log watch" id="v-watch" hidden>
       <h2>ตรวจสอบการเข้าระบบ</h2>
       <p class="hint">การเข้าระบบและการใช้งานของท่าน รวมถึงผู้ดูแลที่เข้ามาดูหรือจัดการข้อมูลของท่าน เก็บไว้ 1 เดือน</p>
+      <div class="push-row"><button type="button" class="btn" id="push-btn">เปิดการแจ้งเตือนในเครื่องนี้</button><span class="hint" id="push-msg" role="status"></span></div>
       <p class="err" id="my-log-err" role="alert" hidden></p>
       <div id="my-log"></div>
     </section>
@@ -1321,7 +1328,7 @@ dialog{border-radius:18px}
   <nav class="appnav" id="appnav" hidden>
     <button type="button" class="nav-item" data-nav="home"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9h12v-9"/></svg></span><span class="nav-lb">หน้าหลัก</span></button>
     <button type="button" class="nav-item" data-nav="activity"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5 6 4-13 2.5 7H21"/></svg></span><span class="nav-lb">กิจกรรม</span></button>
-    <button type="button" class="nav-item" data-nav="alerts"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg></span><span class="nav-lb">แจ้งเตือน</span></button>
+    <button type="button" class="nav-item" data-nav="alerts"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9a6 6 0 0 1 12 0c0 5 2 6 2 6H4s2-1 2-6"/><path d="M10 20a2 2 0 0 0 4 0"/></svg><b class="nav-dot" id="nav-dot" hidden></b></span><span class="nav-lb">แจ้งเตือน</span></button>
     <button type="button" class="nav-item" data-nav="profile"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-3.5 3-5.5 7-5.5s7 2 7 5.5"/></svg></span><span class="nav-lb">โปรไฟล์</span></button>
     <button type="button" class="nav-item" data-nav="qr"><span class="nav-ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM18 14h2M14 18v2"/></svg></span><span class="nav-lb">ติดตั้งแอปให้เพื่อน</span></button>
   </nav>
@@ -1605,7 +1612,7 @@ dialog{border-radius:18px}
 const API = 'https://script.google.com/macros/s/AKfycbyULuqoos6zIPtWJYY8tyhJoOzs8UAYre9uh9iMZaZ87l3dlAPsGO5Gq_CfntuXpsVQ/exec';
 let CLUB_NAME = 'DATA WERUN KAN';
 let appConfig = {};
-const APP_VERSION = '8.9';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
+const APP_VERSION = '9.0';   // เปลี่ยนเลขทุกครั้งที่แก้ไฟล์นี้ แอปจึงจะถามให้อัปเดต
 // ===================
 
 const $ = id => document.getElementById(id);
@@ -1622,6 +1629,7 @@ const lastBib = {
 let session = null, member = null, records = [], runs = [], full = false, toDelete = null, afterVerify = null;
 let me = null, board = null, personBib = null, personData = null, openBib = null, openName = '', venueOpts = [], PERMS_CAT = [];
 
+const OWN_ACTS = ['addRun', 'deleteRun', 'myTick', 'showPassword', 'enableDevice', 'removeDevice'];
 async function api(action, data = {}) {
   let out;
   try {
@@ -1632,6 +1640,7 @@ async function api(action, data = {}) {
     throw new Error('เชื่อมต่อระบบไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่');
   }
   if (!out.ok) { const e = new Error(out.error || 'ทำรายการไม่สำเร็จ'); e.code = out.code; throw e; }
+  if (OWN_ACTS.indexOf(action) >= 0) setTimeout(logTick, 50);   // สิ่งที่เพิ่งทำขึ้นในตารางทันที
   return out;
 }
 
@@ -1687,8 +1696,8 @@ function enter(out, isNew) {
   apply(out);
   const staff = isStaff();
   if (staff) { renderZoneBanner(); renderStaffTabs(); $('to-mydata').hidden = !member; loadBoard(); }
-  const track = trackWait; trackWait = false;
-  if (track) { navKey = 'home'; openTrack(); } else show(staff ? 'staff' : 'dash');
+  const track = trackWait, toLog = logWait && !!member; trackWait = logWait = false; tickOff = false; syncPush();
+  if (toLog) gotoLog(); else if (track) { navKey = 'home'; openTrack(); } else show(staff ? 'staff' : 'dash');
   if (isNew && installEvent && !inApp()) installAfterSave(); else showNotice(isNew);
 }
 // เติมข้อมูลเสร็จ : ติดตั้งก่อน แล้วแจ้งทุกเรื่องรวมในหน้าต่างเดียวเมื่อติดตั้งเสร็จ
@@ -1734,7 +1743,7 @@ function apply(out) {
   if (out.me) loadMyLog();
 }
 function signOut(msg) {
-  myLogRun++; logRun++; logPeople = []; $('my-log').replaceChildren(); $('log-body').replaceChildren(); $('log-q').value = ''; $('v-watch').hidden = true; session = member = afterVerify = me = seenPass = null; tasks = { topics: [], done: [] }; tkData = tkMade = null; runs = []; records = []; full = false; board = null; store.set(null);
+  myLogRun++; logRun++; logPeople = []; myStamp = allStamp = null; freshId = ''; $('my-log').replaceChildren(); $('log-body').replaceChildren(); $('log-q').value = ''; $('v-watch').hidden = true; session = member = afterVerify = me = seenPass = null; tasks = { topics: [], done: [] }; tkData = tkMade = null; runs = []; records = []; full = false; board = null; store.set(null);
   applyZone();
   $('notice').onclose = $('ask').onclose = null; matchAsked = false;
   document.querySelectorAll('dialog[open]:not(#dlg-update)').forEach(d => d.close());
@@ -3204,42 +3213,159 @@ onSubmit('f-admin', 'กำลังเข้าสู่ระบบ', async d 
 });
 
 /* ตารางการเข้าระบบ : ใช้ทั้งหน้าของสมาชิกและหน้าผู้ดูแล   แถวพื้นเหลือง = ผู้อื่นทำ */
-function logTable(rows, more) {
+function logTable(rows, more, old) {
   const box = el('div'), wrap = el('div', 'scroll'), t = el('table', 'lg'), h = el('tr'), tb = el('tbody'), th = el('thead');
   wrap.tabIndex = 0; wrap.setAttribute('role', 'region'); wrap.setAttribute('aria-label', 'ตารางการเข้าระบบ');
   h.append(...['วันที่', 'เวลา', 'ผู้ใช้เข้าระบบ', 'บทบาทของผู้เข้าระบบ', 'สนามของผู้เข้าระบบ', 'การทำงานของผู้เข้าระบบ'].map(x => { const c = el('th', '', x); c.style.whiteSpace = 'nowrap'; return c; }));
   th.append(h); t.append(th, tb); wrap.append(t); box.append(wrap);
+  // โหลดซ้ำ : คงจำนวนแถวและตำแหน่งที่ลากไว้   รายการใหม่ที่ยังไม่ได้ดูต้องเห็นครบ
+  const was = old && old.querySelector('.scroll'), first = Math.max(10, rows.reduce((m, x, i) => x.fresh ? i + 1 : m, 0), was ? old.querySelectorAll('tbody tr').length : 0);
   let at = 0;
   const b = el('button', 'btn lg-more'); b.type = 'button';
   const next = () => {
-    rows.slice(at, at += at ? 50 : 10).forEach(x => {
+    rows.slice(at, at += at ? 50 : first).forEach(x => {
       const tr = el('tr', x.other ? 'other' : ''), d = String(x.time).split(' ');
-      tr.append(el('td', '', day(d[0])), el('td', '', d[1] || '-'), el('td', 'by', x.who), el('td', '', x.role || '-'), el('td', '', x.venue || '-'), el('td', '', x.act));
+      const d1 = el('td', '', day(d[0])); if (x.fresh) d1.append(el('b', 'lg-new', 'ใหม่'));
+      tr.append(d1, el('td', '', d[1] || '-'), el('td', 'by', x.who), el('td', '', x.role || '-'), el('td', '', x.venue || '-'), el('td', '', x.act));
       tb.append(tr);
     });
     b.hidden = at >= rows.length; b.textContent = 'แสดงเพิ่ม (เหลือ ' + (rows.length - at) + ')';
     if (b.hidden && more) box.append(el('p', 'hint', 'แสดง ' + rows.length + ' รายการล่าสุด'));
   };
   b.onclick = next; next(); box.append(b);
+  if (was) { const left = was.scrollLeft; requestAnimationFrame(() => { wrap.scrollLeft = left; }); }
   return box;
 }
 const oldGs = e => /ไม่รู้จักคำสั่ง/.test(e.message);
-let myLogRun = 0;
-async function loadMyLog() {
+let myLogRun = 0, myStamp = null, allStamp = null, unread = 0, freshId = '', seeing = 0, tickOff = false, ticking = false;
+// quiet = เรียกเบื้องหลัง ไม่เด้งหน้าเข้าระบบเมื่อหมดเวลา
+async function loadMyLog(quiet) {
   const n = ++myLogRun;
-  if (!full || !member) { $('v-watch').hidden = true; return; }
+  if (!session || !session.bib || (member && !full)) { $('v-watch').hidden = true; return; }
   setErr2($('my-log-err'), '');
   if (!$('my-log').firstChild) $('my-log').replaceChildren(el('p', 'muted', 'กำลังโหลด'));
-  $('v-watch').hidden = false;
+  $('v-watch').hidden = false; paintPush();
   try {
     const res = await api('myLog');
-    if (n === myLogRun) $('my-log').replaceChildren(res.rows.length ? logTable(res.rows, res.more) : el('p', 'muted', 'ยังไม่มีรายการใน 1 เดือนนี้'));
+    if (n !== myLogRun) return;
+    myStamp = res.stamp || ''; freshId = (res.rows.find(x => x.fresh) || {}).id || '';
+    $('my-log').replaceChildren(res.rows.length ? logTable(res.rows, res.more, $('my-log')) : el('p', 'muted', 'ยังไม่มีรายการใน 1 เดือนนี้'));
+    setUnread(res.unread || 0);
   } catch (e) {
     if (n !== myLogRun) return;
-    if (e.code === 'session') return signOut(e.message);
+    if (e.code === 'session') { if (quiet) { tickOff = true; return; } return signOut(e.message); }
+    if (quiet && $('my-log').querySelector('table')) { myStamp = null; return; }   // เน็ตสะดุด : รอบถัดไปลองใหม่ ตารางเดิมยังอยู่
     $('my-log').replaceChildren();
-    if (oldGs(e)) $('v-watch').hidden = true; else setErr2($('my-log-err'), e.message);
+    if (oldGs(e) || e.code === 'verify') $('v-watch').hidden = true; else setErr2($('my-log-err'), e.message);
   }
+}
+/* ตัวเลขที่กระดิ่งและไอคอนแอป */
+const note = {
+  async get(k) { try { const r = await (await caches.open('note-v1')).match('note-' + k); return r ? await r.text() : ''; } catch { return ''; } },
+  async put(k, v) { try { await (await caches.open('note-v1')).put('note-' + k, new Response(String(v))); } catch {} }
+};
+function paintDot(n) {
+  unread = n;
+  $('nav-dot').textContent = n > 99 ? '99+' : n; $('nav-dot').hidden = !n;
+  $('appnav').querySelector('[data-nav=alerts]').setAttribute('aria-label', n ? 'แจ้งเตือน มีรายการใหม่ ' + n + ' รายการ' : 'แจ้งเตือน');
+}
+async function setUnread(n) {
+  paintDot(n); note.put('n', n);
+  try { if (navigator.setAppBadge) await (n ? navigator.setAppBadge(n) : navigator.clearAppBadge()); } catch {}
+  if (!n) try { const reg = await navigator.serviceWorker.getRegistration(); (await reg.getNotifications({ tag: 'log' })).forEach(x => x.close()); } catch {}
+}
+// ยังไม่ได้เข้าระบบ : แสดงจำนวนล่าสุดที่เครื่องนี้ได้รับแจ้งไว้
+note.get('n').then(v => { if (!myStamp && Number(v) > 0) paintDot(Number(v)); });
+/* กระดิ่ง และการแตะแจ้งเตือน พาไปที่ตารางตรวจสอบการเข้าระบบ */
+async function gotoLog() {
+  session = store.get();
+  const login = () => { navKey = 'profile'; show('login'); logWait = true; };
+  if (!session) return login();
+  if (!me || (!member && !me.main)) {
+    show('loading');
+    try { apply(await api('me')); } catch (e) { store.set(null); session = null; return login(); }
+  } else if (member) loadMyLog();
+  if (!member) { openConsole(); if (can('log')) showPanel('log'); return; }
+  $('to-mydata').hidden = false; show('dash');
+  if (!$('v-watch').hidden) $('v-watch').scrollIntoView({ block: 'start' });
+}
+// เห็นตารางบนจอจริงครบ 1.5 วินาที จึงถือว่าเจ้าของตรวจสอบแล้ว
+function seenNow() {
+  if (!freshId || document.hidden || document.querySelector('dialog[open]') || $('v-dash').hidden || $('v-watch').hidden) return false;
+  const t = $('my-log').getBoundingClientRect();
+  return t.height > 0 && t.top < innerHeight - 140 && t.bottom > 120;
+}
+setInterval(async () => {
+  if (!seenNow()) { seeing = 0; return; }
+  if (++seeing < 4) return;
+  const id = freshId; freshId = ''; seeing = 0;
+  try { const res = await api('myLogSeen', { id }); if (!freshId) myStamp = res.stamp; setUnread(res.unread || 0); }
+  catch (e) { if (!freshId && e.code !== 'session') setTimeout(() => { if (!freshId) freshId = id; }, 15000); }
+}, 500);
+/* ถามทุก 15 วินาทีว่ามีรายการใหม่ไหม เฉพาะตอนเปิดหน้าจออยู่ */
+async function logTick() {
+  if (ticking || tickOff || document.hidden || !session) return;
+  ticking = true;
+  const t = session.token;
+  try {
+    const res = await api('logTick');
+    if (!session || session.token !== t) return;
+    if (session.bib && res.mine !== myStamp && (res.mine || myStamp === null)) await loadMyLog(true);
+    if (!$('v-staff').hidden && !$('panel-log').hidden && allStamp !== null && res.all && res.all !== allStamp) await loadAccessLog(true);
+  } catch (e) { if (e.code === 'session' || oldGs(e)) tickOff = true; }
+  finally { ticking = false; }
+}
+setInterval(logTick, 15000);
+document.addEventListener('visibilitychange', logTick);
+addEventListener('focus', logTick);
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => {
+  const t = e.data && e.data.t;
+  if (t === 'open-log') gotoLog();
+  if (t === 'log') { if (session && !tickOff) logTick(); else note.get('n').then(v => paintDot(Number(v) || 0)); }
+});
+/* เปิด/ปิดการแจ้งเตือนของเครื่องนี้ */
+const pushOk = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const pushMark = { get() { try { return localStorage.getItem('runner-push') || ''; } catch { return ''; } }, set(v) { try { v ? localStorage.setItem('runner-push', v) : localStorage.removeItem('runner-push'); } catch {} } };
+const pushIsOn = () => pushOk() && Notification.permission === 'granted' && !!session && pushMark.get() === session.bib;
+function paintPush(msg) {
+  const on = pushIsOn(), b = $('push-btn');
+  b.textContent = on ? 'ปิดการแจ้งเตือนในเครื่องนี้' : 'เปิดการแจ้งเตือนในเครื่องนี้'; b.classList.toggle('line', on);
+  $('push-msg').textContent = msg != null ? msg : on ? 'เปิดอยู่ จะแจ้งที่เครื่องนี้แม้ปิดแอป' : '';
+}
+const swReady = () => Promise.race([navigator.serviceWorker.ready, pause(8000).then(() => { throw new Error('เปิดการแจ้งเตือนไม่สำเร็จ ปิดแอปแล้วเปิดใหม่อีกครั้ง'); })]);
+async function pushSub() {
+  const key = (await api('pushKey')).key, reg = await swReady(), raw = Uint8Array.from(atob(key.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+  let sub = await reg.pushManager.getSubscription();
+  const same = sub && sub.options && sub.options.applicationServerKey && String(new Uint8Array(sub.options.applicationServerKey)) === String(raw);
+  if (sub && !same) { await sub.unsubscribe(); sub = null; }
+  return sub || reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: raw });
+}
+const pushName = () => (/iPhone|iPad/.test(navigator.userAgent) ? 'iPhone/iPad' : /Android/.test(navigator.userAgent) ? 'Android' : 'คอมพิวเตอร์');
+$('push-btn').onclick = async () => {
+  const b = $('push-btn'); if (b.disabled) return;
+  if (!pushOk()) return paintPush(/iPhone|iPad|Macintosh/.test(navigator.userAgent) && !inApp() ? 'iPhone/iPad ต้องติดตั้งแอปก่อน แล้วเปิดจากไอคอนแอปจึงเปิดการแจ้งเตือนได้' : 'เบราว์เซอร์นี้ยังรับการแจ้งเตือนไม่ได้');
+  b.disabled = true;
+  try {
+    if (pushIsOn()) {
+      const reg = await swReady(), sub = await reg.pushManager.getSubscription();
+      if (sub) { await api('pushDrop', { endpoint: sub.endpoint }); await sub.unsubscribe(); }
+      pushMark.set(''); return paintPush('ปิดแล้ว');
+    }
+    const ok = await Notification.requestPermission();
+    if (ok !== 'granted') return paintPush(ok === 'denied' ? 'เครื่องนี้ปิดกั้นการแจ้งเตือนไว้ เปิดได้ที่การตั้งค่าของเครื่อง > แอปหรือเบราว์เซอร์นี้ > การแจ้งเตือน' : 'ยังไม่ได้อนุญาตการแจ้งเตือน');
+    paintPush('กำลังเปิด');
+    await note.put('api', API); await note.put('test', Date.now());
+    const sub = await pushSub(), res = await api('pushSave', { endpoint: sub.endpoint, name: pushName(), test: true });
+    pushMark.set(session.bib);
+    paintPush(res.sent >= 200 && res.sent < 300 ? 'เปิดแล้ว จะมีข้อความทดสอบขึ้นที่เครื่องนี้' : 'เปิดแล้ว แต่ส่งข้อความทดสอบไม่สำเร็จ (รหัส ' + res.sent + ') แจ้งผู้ดูแลระบบ');
+    setUnread(unread);
+  } catch (e) { if (e.code === 'session') return signOut(e.message); paintPush(oldGs(e) ? 'ยังไม่ได้อัปเดต Code.gs รุ่นใหม่ จึงยังเปิดไม่ได้' : e.name === 'AbortError' || e.name === 'NotAllowedError' ? 'เบราว์เซอร์นี้ไม่ให้เปิดการแจ้งเตือน' : e.message); }
+  finally { b.disabled = false; }
+};
+// เข้าระบบใหม่ : ที่อยู่ของเครื่องอาจเปลี่ยนไปแล้ว ส่งให้ระบบอีกครั้งเงียบ ๆ
+async function syncPush() {
+  if (!pushIsOn()) return;
+  try { await note.put('api', API); const sub = await pushSub(); await api('pushSave', { endpoint: sub.endpoint, name: pushName() }); } catch {}
 }
 /* ลากตารางด้วยเมาส์ได้เหมือนใช้นิ้ว (นิ้วใช้การเลื่อนของเครื่องเอง) */
 {
@@ -3292,19 +3418,20 @@ function askDelete2(bib, name) {
 
 /* ตรวจสอบการล็อกอินสมาชิก : รายชื่อก่อน แตะชื่อแล้วจึงโหลดประวัติของคนนั้น */
 let logPeople = [], logRun = 0;
-async function loadAccessLog() {
+async function loadAccessLog(quiet) {
   const n = ++logRun;
   setErr2($('log-err'), '');
-  $('log-hint').textContent = 'กำลังโหลด';
+  if (!quiet) $('log-hint').textContent = 'กำลังโหลด';
   try {
     const res = await api('accessLog');
     if (n !== logRun) return;
     if (!res.people) throw new Error('ไม่รู้จักคำสั่ง');
-    logPeople = res.people;
+    logPeople = res.people; allStamp = res.stamp || '';
     $('log-hint').textContent = (res.all ? 'ทุกสนาม' : 'เฉพาะสนาม ' + res.venue) + ' แตะชื่อเพื่อดูประวัติการเข้าระบบ ผู้ที่ใช้งานล่าสุดอยู่บนสุด เก็บไว้ 1 เดือน';
     drawLogPeople();
   } catch (e) {
     if (n !== logRun) return;
+    if (quiet) { if (e.code === 'session') tickOff = true; else allStamp = ''; return; }
     if (e.code === 'session') return signOut(e.message);
     $('log-hint').textContent = ''; $('log-body').replaceChildren();
     setErr2($('log-err'), oldGs(e) ? 'ยังไม่ได้อัปเดต Code.gs รุ่นใหม่ จึงยังตรวจสอบการล็อกอินไม่ได้' : e.message);
@@ -3312,6 +3439,7 @@ async function loadAccessLog() {
 }
 function drawLogPeople() {
   const q = $('log-q').value.trim().toLowerCase(), hit = logPeople.filter(p => !q || (p.bib + ' ' + p.name + ' ' + p.venue).toLowerCase().includes(q)), list = hit.slice(0, 200);
+  const open = $('log-body').querySelector('.lg-open'), openBibNow = open && open.dataset.bib;   // กางไว้ : กางต่อและโหลดรายการใหม่
   $('log-body').replaceChildren(...(list.length ? list.map(p => {
     const tr = el('tr'), td = el('td'), b = el('button', 'lg-name', p.name || p.bib), d = p.last.split(' ');
     b.type = 'button'; b.setAttribute('aria-expanded', 'false');
@@ -3320,16 +3448,18 @@ function drawLogPeople() {
     tr.append(el('td', '', p.bib), td, el('td', '', p.venue || 'ยังไม่ระบุสนาม'));
     return tr;
   }) : [(() => { const tr = el('tr'), td = el('td', 'empty', q ? 'ไม่พบผู้ที่ค้นหา' : 'ยังไม่มีผู้เข้าระบบใน 1 เดือนนี้'); td.colSpan = 3; tr.append(td); return tr; })()]));
+  const i = open ? list.findIndex(p => p.bib === openBibNow) : -1;
+  if (i >= 0) { const tr = $('log-body').children[i]; openLogPerson(list[i], tr, tr.querySelector('.lg-name'), open.firstChild.firstChild); }
   $('log-more').hidden = hit.length <= list.length;
   $('log-more').textContent = 'แสดง ' + list.length + ' จาก ' + hit.length + ' คน พิมพ์ค้นหาเพื่อดูคนอื่น';
 }
 $('log-q').oninput = drawLogPeople;
-async function openLogPerson(p, tr, b) {
+async function openLogPerson(p, tr, b, old) {
   const nx = tr.nextElementSibling;
   if (nx && nx.classList.contains('lg-open')) { nx.remove(); b.setAttribute('aria-expanded', 'false'); return; }
-  const row = el('tr', 'lg-open'), td = el('td'); td.colSpan = 3; td.append(el('p', 'muted', 'กำลังโหลด')); row.append(td); tr.after(row);
+  const row = el('tr', 'lg-open'), td = el('td'); row.dataset.bib = p.bib; td.colSpan = 3; td.append(old || el('p', 'muted', 'กำลังโหลด')); row.append(td); tr.after(row);
   b.setAttribute('aria-expanded', 'true');
-  try { const res = await api('accessLog', { bib: p.bib }); td.replaceChildren(logTable(res.rows, res.more)); }
+  try { const res = await api('accessLog', { bib: p.bib }); td.replaceChildren(logTable(res.rows, res.more, old)); }
   catch (e) { if (e.code === 'session') return signOut(e.message); const m = el('p', 'err', e.message); m.setAttribute('role', 'alert'); td.replaceChildren(m); }
 }
 
@@ -3561,7 +3691,7 @@ document.addEventListener('focusout', e => { if (isMail(e.target)) afterPress(()
 document.addEventListener('input', e => { if (isMail(e.target) && e.target.parentNode.querySelector('.mail-bad')) mailHint(e.target); });
 
 /* ---------- ติดตามการจัดการข้อมูล ---------- */
-let tasks = { topics: [], done: [] }, trackWait = false, tkData = null, tkMax = 100, tkSeq = 0;
+let tasks = { topics: [], done: [] }, trackWait = false, logWait = false, tkData = null, tkMax = 100, tkSeq = 0;
 const trackMsg = e => /ไม่รู้จักคำสั่ง/.test(e.message) ? 'ยังไม่ได้อัปเดต Code.gs รุ่นใหม่ โหมดนี้จึงยังใช้ไม่ได้' : e.message;
 function taskLabel(t, on, change) {
   const l = el('label'), x = el('input'); x.type = 'checkbox'; x.checked = on; x.dataset.topic = t.id;
@@ -3942,7 +4072,7 @@ $('login-x').onclick = () => $('dlg-login').close();
 $('dlg-login').addEventListener('click', e => { if (e.target === $('dlg-login')) $('dlg-login').close(); });
 $('dlg-login').addEventListener('close', () => {
   if ($('dlg-login').open) return;
-  $('v-login').hidden = true; closePicks(); $('login-for').hidden = true; if (!$('dlg-admin').open) trackWait = false;
+  $('v-login').hidden = true; closePicks(); $('login-for').hidden = true; if (!$('dlg-admin').open) trackWait = logWait = false;
   if (navKey === 'profile') { navKey = 'home'; setNavActive(document.body.dataset.view); }
 });
 
@@ -4065,12 +4195,12 @@ function navSpace() {
 if (window.ResizeObserver) new ResizeObserver(navSpace).observe($('appnav'));
 addEventListener('resize', navSpace); navSpace();
 $('appnav').querySelectorAll('[data-nav]').forEach(b => b.onclick = () => {
-  const k = b.dataset.nav, svg = b.querySelector('.nav-ic').innerHTML;
+  const k = b.dataset.nav, svg = b.querySelector('.nav-ic svg').outerHTML;
   if (k === 'home') return goHome();
   if (k === 'qr') return openQr();
   if (k === 'profile') { navKey = 'profile'; return enterMember(); }
   if (k === 'activity') { navKey = 'activity'; return openSoon('กิจกรรม', 'peach', svg); }
-  if (k === 'alerts') { navKey = 'alerts'; return openSoon('แจ้งเตือน', 'purple', svg); }
+  if (k === 'alerts') return gotoLog();
 });
 
 /* ---------- ปุ่มติดตั้ง/แชร์ หน้าแรก ---------- */
@@ -4732,7 +4862,8 @@ $('gu-file').onchange = async () => {
   if (session && bib && session.bib !== bib) { api('logout').catch(() => {}); session = null; store.set(null); }
   applyStyle();
   // สแกน/ลิงก์ BIB หรือดีปลิงก์ ?member=1 เข้าโหมดสมาชิกเลย ที่เหลือมาหน้าแรกก่อน
-  if (bib || q.has('member')) enterMember(); else goHome();
+  if (q.get('go') === 'log') { q.delete('go'); history.replaceState(null, '', location.pathname + (String(q) ? '?' + q : '')); goHome(); gotoLog(); }
+  else if (bib || q.has('member')) enterMember(); else { goHome(); if (session && session.bib) loadMyLog(true); }
   if (scanned) autoInstall();
 })();
 </script>
